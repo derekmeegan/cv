@@ -1,5 +1,6 @@
 import browserbase from "@/data/articles/browserbase.json";
 import mediumSnapshot from "@/data/articles/medium.json";
+import posts from "@/data/articles/posts.json";
 import { mediumArticle, plainText } from "@/lib/article-html.mjs";
 import type { Article, Block, RSSResponse } from "@/types/articles";
 
@@ -113,6 +114,7 @@ async function load(): Promise<Article[]> {
   return orderArticlesChronologically([
     ...bySlug.values(),
     ...(browserbase as unknown as Article[]),
+    ...(posts as unknown as Article[]),
   ]);
 }
 
@@ -177,6 +179,7 @@ const SOURCE_NAMES = {
   browserbase: "the Browserbase blog",
 } as const;
 
-export function sourceName(article: Article): string {
-  return SOURCE_NAMES[article.source];
+/** Where the article first appeared; null for one written for this site. */
+export function sourceName(article: Article): string | null {
+  return article.source === "site" ? null : SOURCE_NAMES[article.source];
 }

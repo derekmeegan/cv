@@ -1,0 +1,282 @@
+[
+  {
+    "slug": "on-my-mind",
+    "title": "On My Mind",
+    "source": "site",
+    "pubDate": "2026-12-01",
+    "categories": [
+      "AI"
+    ],
+    "authors": [
+      "Derek Meegan"
+    ],
+    "blocks": [
+      {
+        "type": "paragraph",
+        "children": [
+          "I’d be remiss to open this without an emphatic thank you to Browserbase. Working there truly changed my life, and it’s incredible how much I learned and grew in such a short time. It’s a privilege to face challenges, and at Browserbase, like any startup, we naturally faced many."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "I learned something from each and every person I worked with, and I’m lucky to have made so many friends along the way."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "I am so incredibly excited to join the Applied AI team at Anthropic. I believe there’s nothing more important to work on right now than the application of frontier intelligence. We’re at a clear inflection point, and I’m humbled to be participating in it."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "Below are some things I’ve recently observed. They’re not a single argument, but I find them interesting, and I’m noticing how they inform the way I act and think about the world today."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "children": [
+          "The Seriousness of Now"
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "It’s difficult to convince someone of the impact of something only by describing its effects. There’s a natural hurdle of skepticism, likely stemming from the human propensity to be wrong. However, if you give someone the totality of facts and forces at play, and allow them to arrive at their own conclusion, the conclusion becomes theirs. Consensus is derived, not declared."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "We have broadly failed to create a collective understanding about how artificial intelligence should and will change society. Most people are only exposed to clickbaity headlines or low-quality rage bait, and arrive at pretty bleak conclusions on extremely limited information. This is directly at odds with the evolution of the underlying technology, which at every step requires an increasing level of nuance, reflection, and collective conversation."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "Now is not just serious because we are developing the most transformative technology in human history, but because doing it demands two things we are historically bad at: changing and working together. We can’t coordinate around something we haven’t learned how to use. The continued development of this technology has the power to change humanity, but could very well be hindered by our own flaws. Now is the moment to step up to the plate as a species."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "children": [
+          "Human Problems"
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "I have a sneaking suspicion that the capacity of human problems is ",
+          {
+            "type": "em",
+            "children": [
+              "functionally"
+            ]
+          },
+          " infinite. A few friends recently visited my apartment for the first time. They first marveled at the existence of an elevator in my building. When we were leaving, we took the elevator back down to the first floor, and they, rightfully, complained about its sluggishness."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "From marvel to dissatisfaction in less than two full rides."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "Such is the case across an ever-expanding set of human experiences. We have a problem, experience a solution, recalibrate our expectations, and become yet again dissatisfied. A former manager first explained this phenomenon in relation to compensation, and I thought to myself how it was such a strange bug in our psyche: this stubborn dissatisfaction in the face of improving circumstances. But lately, I’ve wondered if this is a bug at all. Could this be a feature that actually propels our advancement, improves our material means, and creates happier, more fulfilling lives for ourselves and our successors? In any case, there is little doubt in my mind that our continuous dissatisfaction and the infiniteness of human problems are related."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "As a result, we have oriented our society around solving problems; we created markets. Markets offer solutions which we value; therefore, value exists in relation to human problems. If we believe the capacity of human problems to be ",
+          {
+            "type": "em",
+            "children": [
+              "functionally"
+            ]
+          },
+          " infinite, then such are the opportunities to create value."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "AI will accelerate our ability to solve problems. In fact, we will use it to eliminate entire classes of problems, and we will be left to focus on our hardest challenges. These problems will be complex and require human action in the world, which takes time. And once solved, they will reveal new problems that are more complex still, and take even more time and resources to solve."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "We will still need humans; we just need to set our sights higher. We need to question the theoretical limits of human achievement, and aim perhaps beyond what we can comprehend today. And while doing so will yet again reveal new problems, it ",
+          {
+            "type": "em",
+            "children": [
+              "will"
+            ]
+          },
+          " propel our advancement, it ",
+          {
+            "type": "em",
+            "children": [
+              "will"
+            ]
+          },
+          " improve our material means, and it ",
+          {
+            "type": "em",
+            "children": [
+              "will"
+            ]
+          },
+          " create happier, more fulfilling lives for ourselves and our successors."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "children": [
+          "The Capability Overhang is Real"
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "The fundamental factor driving this dynamic is how much faster AI is being developed than humans have the capacity to change. It’s perhaps the most lopsided race since the tortoise and the hare, except the hare isn’t stopping for a nap. There are incredibly powerful forces, including forces beyond capital, driving the development of AI across the world. Compare this to the human tendency to resist change. Even those firmly entrenched in the AI zeitgeist of San Francisco report exhaustion from reinventing their job every three months."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "Pride is a human behavior, but so is awe, and I’ve been feeling more of the latter as I’ve worked with recent models. Perhaps broad perception is still warped by the shortcomings of previous generations, but at a certain point it becomes a hindrance to underestimate the capabilities of today’s frontier AI."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "It’s hard. As we spend more time using AI, we develop theories about it and try to understand how, in its current form, it can be shaped into products or leveraged directly to complete work. Yet, at an increasing pace, AI is changing, more often than not advancing in capability, which subsequently forces us to reexamine and reinvent our theories and understandings."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "We can only do two things. For one, we should recognize that we are likely, in general, underestimating the capability of today’s frontier AI. And second, we should get used to rebuilding our understanding, again and again, as capability evolves."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "children": [
+          "The Pace of Play is Accelerating"
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "Even if diffusion lags progress, it is still diffusing. And as more individuals and companies adopt AI, they ",
+          {
+            "type": "em",
+            "children": [
+              "are"
+            ]
+          },
+          " completing more work faster. Nowhere is this more pronounced than in software, where agentic AI has had a dual effect. On one side, it has demanded incredible shifts in product shapes from software companies. On the other, it has completely reinvented the process of developing software. There’s probably only one word to describe navigating an industry where product direction is broadly ambiguous and the means of production are undergoing metamorphosis: suffering."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "On the product side, competitors race to earn market share by satiating the new preferences of AI-forward customers. On the production side, agents are catalyzing software creation, sometimes increasing developer productivity by multiple orders of magnitude. This is allowing us to create so much more software than ever before. So much so, we have ",
+          {
+            "type": "em",
+            "children": [
+              "personal"
+            ]
+          },
+          " software. Complex, boutique software that’s sometimes used just once!"
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "We have always known the power of code. It’s able to represent complex systems, execute reliably, scale horizontally, and construct powerful tools for generating value. With agents, custom code can be written on demand for many kinds of knowledge work, from simple to complex. Of course the software industry adopted agents first. It’s composed of individuals who not only strongly understand the benefits of code, but are also well versed in its application. And while diffusion might lag in other industries, it will eventually diffuse. In short, I expect the pace of play to keep accelerating."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "children": [
+          "Self Worth"
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "Since the dawn of society, scarcity has shaped our relationships with each other. So much so, that, through the course of history, we have developed a value system strongly dominated by one’s economic contributions to society. One of the most common questions we ask children is, “What are you going to do when you grow up?”"
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "And while I believe society was already on its way to overcoming scarcity, increasingly powerful AI has the potential to realize its complete demise. As machine production creates abundance, a value system predicated on human economic contribution will make less and less sense."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "There are certainly other variables in the equation of self-worth. Compassion, kindness, integrity, creativity, generosity, and many more. But none are quite as easily measurable as economic contribution. And a new value system may be needed faster than we can build one, which threatens to leave many people in a crisis of self-worth."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "We need to have this conversation now, before the ground shifts under us. What do we value in each other beyond our material contributions? And how do we make that visible and available?"
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "children": [
+          "Humans Love Humans"
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "A popular conception is that increasingly powerful machines will melt away demand for human creation. This completely ignores the difference between utility and origin. When art sells for millions, its price isn’t determined by the work alone. It’s driven by who made it. The human behind the work creates its value. And when you consider that machine creations will vastly outnumber our own, it’s totally backwards to think human work will become worthless."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "Sure, for certain kinds of technical production, we will stop caring whether a human did the work. But there are domains where people simply demand participation from other people. We look to others to hear their stories, compare them to our own experiences, and admire their epic feats of existence. We even built vast digital social networks just to view curated images and videos of each other’s lives and read each other’s thoughts. But beyond fascination, we need representation. Humanity will have to make more and more consequential decisions, and trustworthy people who represent our collective interests must be there to make them."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "We have an incredible love for our own species that’s here to stay. And, even as artificial intelligence evolves, we will want humans to participate. We will need them, too, to make sure we retain our stake in shaping the future."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "children": [
+          "Say What You Want"
+        ]
+      },
+      {
+        "type": "paragraph",
+        "children": [
+          "There is power in words. The narratives we tell—about what AI can do, if it can be developed safely, and how it will change our lives—will shape how it all unfolds. We should strive to formulate a collective narrative for how we want AI to lift society. This technology has the potential to extend beyond an economic device; it could serve as an instrument for species-level acceleration. We are all participating in a small window of opportunity to shape our greatest invention. You may share some of my views, and more likely disagree with most, but whatever you think, it’s important to say it. While I’d certainly like to shape AI most closely to my personal ideals, I recognize the necessity for a wide range of contributions. Ultimately, however, the responsibility lies in the hands of the contributor. We are all responsible for participating, through voice and action, in the defining development of our time."
+        ]
+      }
+    ]
+  }
+]

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 
 import { ArticleBody } from "@/components/article-body";
+import { PREVIEW_IMAGE } from "@/constants/preview";
 import { PROFILE } from "@/constants/profile";
 import {
   coverImage,
@@ -34,13 +35,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const description = excerpt(article);
   const cover = coverImage(article);
-  const images = cover ? [cover.src] : undefined;
+  // An article without a picture of its own is shared with the site's mark.
+  const images = [cover ? cover.src : PREVIEW_IMAGE];
 
   return {
     title: `${article.title} | ${PROFILE.name}`,
     description,
-    // These first appeared elsewhere; point search engines at the original.
-    alternates: { canonical: article.url },
+    // Point search engines at the original: elsewhere if it first appeared
+    // there, else this page.
+    alternates: { canonical: article.url ?? `/writing/${article.slug}` },
     openGraph: {
       type: "article",
       title: article.title,
@@ -51,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images,
     },
     twitter: {
-      card: images ? "summary_large_image" : "summary",
+      card: "summary_large_image",
       title: article.title,
       description,
       images,
@@ -102,18 +105,20 @@ export default async function ArticlePage({ params }: Props) {
       </div>
 
       <footer className="mt-14 space-y-8 border-t pt-6 font-sans text-sm text-muted-foreground">
-        <p>
-          Originally published on{" "}
-          <a
-            href={article.url}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-0.5 text-foreground underline decoration-foreground/30 underline-offset-[3px] hover:decoration-foreground"
-          >
-            {sourceName(article)}
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
-          </a>
-        </p>
+        {article.url ? (
+          <p>
+            Originally published on{" "}
+            <a
+              href={article.url}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-0.5 text-foreground underline decoration-foreground/30 underline-offset-[3px] hover:decoration-foreground"
+            >
+              {sourceName(article)}
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </a>
+          </p>
+        ) : null}
 
         {newer || older ? (
           <nav

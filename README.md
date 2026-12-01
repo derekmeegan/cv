@@ -17,6 +17,11 @@ Articles keep their own picture as their preview.
 `/writing` lists my articles and `/writing/<slug>` renders each one on this
 site, with a link back to where it was first published.
 
+- **Posts written for this site** are first published here, so there is no
+  link back and the page is its own canonical address. Their copy is in
+  `src/data/articles/posts.json`: one entry per post, in the same shape as the
+  other files (`"source": "site"` and no `url`). A post without a picture is
+  shared with the D m mark as its preview.
 - **Medium** posts come from the Medium feed when the site is built, so a new
   post appears on the next deploy with nothing to do here.
 - **Browserbase** posts have no feed, so their copy is stored in the repo:

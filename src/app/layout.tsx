@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Geist_Mono, Libre_Franklin } from "next/font/google";
+import {
+  PREVIEW_IMAGE,
+  PREVIEW_SIZE,
+  PREVIEW_VIDEO,
+} from "@/constants/preview";
 import { PROFILE } from "@/constants/profile";
 
 import "./globals.css";
@@ -11,15 +16,12 @@ const siteTitle = `${PROFILE.name} | ${PROFILE.about}`;
 const siteDescription = PROFILE.summary;
 // The link preview: the D m mark doing its wave. Messages on iOS and macOS
 // plays the video in the link bubble; everything else shows the still.
-// Both come from `pnpm preview:render`.
-const previewImage = "/images/preview/dm.png";
-// (a full address: unlike images, video tags are not resolved against
-// metadataBase)
+// (A full address for the video: unlike images, video tags are not resolved
+// against metadataBase.)
 const previewVideo = new URL(
-  "/images/preview/dm.mp4",
+  PREVIEW_VIDEO,
   PROFILE.personalWebsiteUrl,
 ).toString();
-const previewSize = { width: 1200, height: 630 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(PROFILE.personalWebsiteUrl),
@@ -38,21 +40,14 @@ export const metadata: Metadata = {
     url: PROFILE.personalWebsiteUrl,
     siteName: PROFILE.name,
     type: "website",
-    images: [
-      {
-        url: previewImage,
-        ...previewSize,
-        type: "image/png",
-        alt: "The D m mark: three figures with stars for heads",
-      },
-    ],
+    images: [PREVIEW_IMAGE],
     // A direct link to the MP4 is what makes the preview move.
     videos: [
       {
         url: previewVideo,
         secureUrl: previewVideo,
         type: "video/mp4",
-        ...previewSize,
+        ...PREVIEW_SIZE,
       },
     ],
   },
@@ -60,7 +55,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteTitle,
     description: siteDescription,
-    images: [previewImage],
+    images: [PREVIEW_IMAGE.url],
   },
 };
 // The site's typeface.

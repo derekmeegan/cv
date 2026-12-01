@@ -24,15 +24,16 @@ export type Block =
   | { type: "embed"; url: string }
   | { type: "rule" };
 
-export type ArticleSource = "medium" | "browserbase";
+/** Where an article first appeared: "site" is written for this site. */
+export type ArticleSource = "medium" | "browserbase" | "site";
 
 export interface Article {
   /** The address on this site: /writing/<slug>. */
   slug: string;
   title: string;
   source: ArticleSource;
-  /** Where it was first published. */
-  url: string;
+  /** Where it was first published, when that was somewhere else. */
+  url?: string;
   /** "YYYY-MM-DD", or a full timestamp. */
   pubDate: string;
   categories: string[];
