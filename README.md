@@ -37,6 +37,12 @@ carries the latest ten) — so run it now and then.
 The stored files are plain data and can be edited by hand. The typography is
 in `src/app/(site)/writing/article.css`.
 
+Every article's link preview (X, LinkedIn, Messages) is made when the site is
+built, by `src/app/(site)/writing/[slug]/opengraph-image.ts`: its cover, or
+else its first picture, as a 1200×630 JPEG served from this site, with the D m
+mark for an article that has no picture. A picture much taller than that is
+shown whole over a blurred copy of itself rather than cropped.
+
 ## Gallery
 
 `/gallery` is pieces I like, floating on the page: frame against frame,

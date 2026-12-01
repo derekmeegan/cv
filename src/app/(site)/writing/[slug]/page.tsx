@@ -4,10 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 
 import { ArticleBody } from "@/components/article-body";
-import { PREVIEW_IMAGE } from "@/constants/preview";
 import { PROFILE } from "@/constants/profile";
 import {
-  coverImage,
   excerpt,
   formatDate,
   getArticles,
@@ -34,10 +32,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!article) return {};
 
   const description = excerpt(article);
-  const cover = coverImage(article);
-  // An article without a picture of its own is shared with the site's mark.
-  const images = [cover ? cover.src : PREVIEW_IMAGE];
 
+  // The preview picture comes from opengraph-image.ts and twitter-image.ts
+  // next to this file.
   return {
     title: `${article.title} | ${PROFILE.name}`,
     description,
@@ -51,13 +48,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `/writing/${article.slug}`,
       publishedTime: new Date(article.pubDate).toISOString(),
       authors: article.authors,
-      images,
     },
     twitter: {
       card: "summary_large_image",
       title: article.title,
       description,
-      images,
     },
   };
 }
