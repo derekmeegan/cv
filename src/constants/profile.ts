@@ -44,5 +44,7 @@ export const PROFILE: Profile = {
   aboutParagraphs,
   descriptors,
   avatarUrl: "/images/derek-meegan.jpg",
-  personalWebsiteUrl: "https://derekmeegan.com",
+  // The address the site is served from: derekmeegan.com redirects here, so
+  // link previews and canonical links point straight at it.
+  personalWebsiteUrl: "https://www.derekmeegan.com",
 };
