@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 
@@ -64,14 +63,8 @@ function names(list: string[]) {
 
 export default async function ArticlePage({ params }: Props) {
   const { slug } = await params;
-  const articles = await getArticles();
-  const index = articles.findIndex((a) => a.slug === slug);
-  if (index === -1) notFound();
-
-  const article = articles[index];
-  // the list runs newest first
-  const newer = articles[index - 1];
-  const older = articles[index + 1];
+  const article = (await getArticles()).find((a) => a.slug === slug);
+  if (!article) notFound();
 
   return (
     <article className="pb-10">
@@ -99,8 +92,8 @@ export default async function ArticlePage({ params }: Props) {
         <ArticleBody blocks={article.blocks} />
       </div>
 
-      <footer className="mt-14 space-y-8 border-t pt-6 font-sans text-sm text-muted-foreground">
-        {article.url ? (
+      {article.url ? (
+        <footer className="mt-14 border-t pt-6 font-sans text-sm text-muted-foreground">
           <p>
             Originally published on{" "}
             <a
@@ -113,37 +106,8 @@ export default async function ArticlePage({ params }: Props) {
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </a>
           </p>
-        ) : null}
-
-        {newer || older ? (
-          <nav
-            aria-label="More writing"
-            className="grid gap-6 sm:grid-cols-2 sm:gap-10"
-          >
-            {older ? (
-              <Link href={`/writing/${older.slug}`} className="group block">
-                <span className="text-xs">← Older</span>
-                <span className="mt-1 block text-pretty text-foreground group-hover:underline">
-                  {older.title}
-                </span>
-              </Link>
-            ) : (
-              <span />
-            )}
-            {newer ? (
-              <Link
-                href={`/writing/${newer.slug}`}
-                className="group block sm:text-right"
-              >
-                <span className="text-xs">Newer →</span>
-                <span className="mt-1 block text-pretty text-foreground group-hover:underline">
-                  {newer.title}
-                </span>
-              </Link>
-            ) : null}
-          </nav>
-        ) : null}
-      </footer>
+        </footer>
+      ) : null}
     </article>
   );
 }
