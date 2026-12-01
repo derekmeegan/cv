@@ -2,6 +2,19 @@ import type { WorkExperience } from "@/types/resume";
 
 export const ROLES: WorkExperience[] = [
   {
+    company: "Anthropic",
+    link: "https://www.anthropic.com",
+    badges: [],
+    positions: [
+      {
+        title: "Member of Technical Staff",
+        start: "2026-12-01",
+        end: null,
+        description: "Applied AI",
+      },
+    ],
+  },
+  {
     company: "Browserbase",
     link: "https://www.browserbase.com",
     badges: [],
