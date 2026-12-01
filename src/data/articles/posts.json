@@ -45,7 +45,7 @@
       {
         "type": "paragraph",
         "children": [
-          "It’s difficult to convince someone of the impact of something only by describing its effects. There’s a natural hurdle of skepticism, likely stemming from the human propensity to be wrong. However, if you give someone the totality of facts and forces at play, and allow them to arrive at their own conclusion, the conclusion becomes theirs. Consensus is derived, not declared."
+          "It’s difficult to convince someone of the impact of something only by describing its effects. There’s a natural hurdle of skepticism, likely stemming from our fear of being wrong. However, if you give someone the totality of facts and forces at play, and allow them to arrive at their own conclusion, the conclusion becomes theirs. Consensus is derived, not declared."
         ]
       },
       {
@@ -77,7 +77,7 @@
               "functionally"
             ]
           },
-          " infinite. A few friends recently visited my apartment for the first time. They first marveled at the existence of an elevator in my building. When we were leaving, we took the elevator back down to the first floor, and they, rightfully, complained about its sluggishness."
+          " infinite. A few friends recently visited my apartment for the first time. They marveled at the existence of an elevator in my building. When we were leaving, we took the elevator back down to the first floor, and they, rightfully, complained about its sluggishness."
         ]
       },
       {
@@ -148,7 +148,7 @@
       {
         "type": "paragraph",
         "children": [
-          "The fundamental factor driving this dynamic is how much faster AI is being developed than humans have the capacity to change. It’s perhaps the most lopsided race since the tortoise and the hare, except the hare isn’t stopping for a nap. There are incredibly powerful forces, including forces beyond capital, driving the development of AI across the world. Compare this to the human tendency to resist change. Even those firmly entrenched in the AI zeitgeist of San Francisco report exhaustion from reinventing their jobs every three months."
+          "The fundamental dynamic of this moment is how much faster AI is being developed than humans have the capacity to change. It’s perhaps the most lopsided race since the tortoise and the hare, except the hare isn’t stopping for a nap. There are incredibly powerful forces, including forces beyond capital, driving the development of AI across the world. Compare this to the human tendency to resist change. Even those firmly entrenched in the AI zeitgeist of San Francisco report exhaustion from reinventing their jobs every three months."
         ]
       },
       {
@@ -179,7 +179,7 @@
       {
         "type": "paragraph",
         "children": [
-          "Even if diffusion lags progress, it is still diffusing. And as more individuals and companies adopt AI, they ",
+          "Even if adoption lags progress, AI is still diffusing. And as more individuals and companies adopt AI, they ",
           {
             "type": "em",
             "children": [
@@ -192,7 +192,7 @@
       {
         "type": "paragraph",
         "children": [
-          "On the product side, competitors race to earn market share by satiating the new preferences of AI-forward customers. On the production side, agents are catalyzing software creation, sometimes increasing developer productivity by multiple orders of magnitude. This is allowing us to create so much more software than ever before. So much so, we have ",
+          "On the product side, competitors race to earn market share by satisfying the new preferences of AI-forward customers. On the production side, agents are catalyzing software creation, sometimes increasing developer productivity by multiple orders of magnitude. This is allowing us to create so much more software than ever before. So much so, we have ",
           {
             "type": "em",
             "children": [
@@ -205,7 +205,7 @@
       {
         "type": "paragraph",
         "children": [
-          "We have always known the power of code. It’s able to represent complex systems, execute reliably, scale horizontally, and construct powerful tools for generating value. With agents, custom code can be written on demand for many kinds of knowledge work, from simple to complex. Of course the software industry adopted agents first. It’s composed of individuals who not only strongly understand the benefits of code, but are also well versed in its application. And while diffusion might lag in other industries, it will eventually diffuse. In short, I expect the pace of play to keep accelerating."
+          "We have always known the power of code. It’s able to represent complex systems, execute reliably, scale horizontally, and construct powerful tools for generating value. With agents, custom code can be written on demand for many kinds of knowledge work, from simple to complex. Of course the software industry adopted agents first. It’s composed of individuals who not only strongly understand the benefits of code, but are also well versed in its application. And while adoption might lag in other industries, AI will eventually diffuse there too. In short, I expect the pace of play to keep accelerating."
         ]
       },
       {
@@ -274,7 +274,7 @@
       {
         "type": "paragraph",
         "children": [
-          "There is power in words. The narratives we tell—about what AI can do, if it can be developed safely, and how it will change our lives—will shape how it all unfolds. We should strive to formulate a collective narrative for how we want AI to lift society. This technology has the potential to extend beyond an economic device; it could serve as an instrument for species-level acceleration. We are all participating in a small window of opportunity to shape our greatest invention. You may share some of my views, and more likely disagree with most, but whatever you think, it’s important to say it. While I’d certainly like to shape AI most closely to my personal ideals, I recognize the necessity for a wide range of contributions. Ultimately, however, the responsibility lies in the hands of the contributor. We are all responsible for participating, through voice and action, in the defining development of our time."
+          "There is power in words. The narratives we tell—about what AI can do, whether it can be developed safely, and how it will change our lives—will shape how it all unfolds. We should strive to formulate a collective narrative for how we want AI to lift society. This technology has the potential to extend beyond an economic device; it could serve as an instrument for species-level acceleration. We are all participating in a small window of opportunity to shape our greatest invention. You may share some of my views, and more likely disagree with most, but whatever you think, it’s important to say it. While I’d certainly like to shape AI most closely to my personal ideals, I recognize the necessity for a wide range of contributions. Ultimately, however, the responsibility lies in the hands of the contributor. We are all responsible for participating, through voice and action, in the defining development of our time."
         ]
       }
     ]
