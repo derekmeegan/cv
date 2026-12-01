@@ -10,7 +10,34 @@
     "authors": [
       "Derek Meegan"
     ],
+    "cover": {
+      "src": "/images/articles/on-my-mind/cover.jpg",
+      "width": 900,
+      "height": 562
+    },
     "blocks": [
+      {
+        "type": "image",
+        "src": "/images/articles/on-my-mind/1.webp",
+        "alt": "Two men and a woman at the edge of white chalk cliffs, framed by trees, looking down at a calm sea with a few sailboats.",
+        "width": 900,
+        "height": 1128,
+        "caption": [
+          {
+            "type": "em",
+            "children": [
+              "Caspar David Friedrich, "
+            ]
+          },
+          "Chalk Cliffs on Rügen",
+          {
+            "type": "em",
+            "children": [
+              ", 1818"
+            ]
+          }
+        ]
+      },
       {
         "type": "paragraph",
         "children": [
