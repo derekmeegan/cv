@@ -4,6 +4,10 @@
 
 @layer base {
   :root {
+    /* The width of the site's column: nav, pages and articles. Kept a little
+       under 600px so a line of article text stays an easy read. */
+    --column: 584px;
+
     --background: 0 0% 100%;
     --foreground: 224 71.4% 4.1%;
 

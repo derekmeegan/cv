@@ -97,8 +97,10 @@ html.lib-locked .lib-nav {
   );
   /* the board the books stand on, and the shadow under it */
   --ledge: 30px;
-  /* where the page's column starts: the first book stands under the nav */
-  --edge: 16px;
+  /* where the page's column starts: the first book stands under the nav.
+     The same sums as the site's container: the column is centred, with at
+     least the page's 16px padding beside it. */
+  --edge: max(16px, calc((100vw - var(--column)) / 2));
   flex: none;
   display: flex;
   overflow-x: auto;
@@ -148,25 +150,6 @@ html.lib-locked .lib-nav {
 
 .lib-shelf[data-sliding] {
   cursor: grabbing;
-}
-
-/* the same sums as the site's container, so the edge is the column's edge */
-@media (min-width: 640px) {
-  .lib-shelf {
-    --edge: calc((100vw - 640px) / 2 + 16px);
-  }
-}
-
-@media (min-width: 768px) {
-  .lib-shelf {
-    --edge: calc((100vw - 768px) / 2 + 64px);
-  }
-}
-
-@media (min-width: 1024px) {
-  .lib-shelf {
-    --edge: calc((100vw - 672px) / 2);
-  }
 }
 
 .lib-row {

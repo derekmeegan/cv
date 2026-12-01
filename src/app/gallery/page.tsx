@@ -50,7 +50,7 @@ export default function GalleryPage() {
       </noscript>
       {/* Same box as the other pages' layout, so the nav does not move. */}
       <div className="gal-nav container mx-auto flex-none p-4 pb-0 md:p-16 md:pb-0">
-        <div className="mx-auto w-full max-w-2xl">
+        <div className="mx-auto w-full max-w-column">
           <SiteNav />
         </div>
       </div>

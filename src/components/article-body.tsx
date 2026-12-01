@@ -2,8 +2,8 @@ import Image from "next/image";
 
 import type { Block, Inline } from "@/types/articles";
 
-/** The column is 672px wide; this covers it on a high-density screen. */
-const MEDIUM_WIDTH = 1400;
+/** The column is 584px wide; this covers it on a high-density screen. */
+const MEDIUM_WIDTH = 1200;
 
 function Inlines({ items }: { items: Inline[] }) {
   return items.map((item, i) => {
@@ -53,7 +53,7 @@ function Picture({ block }: { block: Extract<Block, { type: "image" }> }) {
           alt={alt}
           width={width}
           height={height}
-          sizes="(max-width: 720px) 100vw, 672px"
+          sizes="(max-width: 616px) 100vw, 584px"
         />
       ) : (
         // Served by the publisher's own image CDN, at a size that suits the

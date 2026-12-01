@@ -738,7 +738,7 @@ export function Library() {
         {/* The book under the pointer is named here, in the page's column. */}
         <div className="container mx-auto px-4 md:px-16">
           <p
-            className="lib-readout mx-auto w-full max-w-2xl"
+            className="lib-readout mx-auto w-full max-w-column"
             data-reading={reading ? "" : undefined}
             aria-hidden="true"
           >

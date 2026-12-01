@@ -17,7 +17,7 @@ export default function LibraryPage() {
     <main className="lib-page">
       {/* Same box as the other pages' layout, so the nav does not move. */}
       <div className="lib-nav container mx-auto p-4 pb-0 md:p-16 md:pb-0">
-        <div className="mx-auto w-full max-w-2xl">
+        <div className="mx-auto w-full max-w-column">
           <SiteNav />
         </div>
       </div>

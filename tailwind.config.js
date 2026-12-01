@@ -19,6 +19,9 @@ module.exports = {
       },
     },
     extend: {
+      maxWidth: {
+        column: "var(--column)",
+      },
       fontFamily: {
         sans: ["var(--font-libre-franklin)", ...defaultTheme.fontFamily.sans],
         mono: ["var(--font-geist-mono)", ...defaultTheme.fontFamily.mono],
