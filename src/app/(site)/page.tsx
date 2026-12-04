@@ -2,6 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Section } from "@/components/ui/section";
+import { LinkableHeading } from "@/components/linkable-heading";
 import { GlobeIcon, MailIcon, PhoneIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TypingDescriptor } from "@/components/typing-descriptor";
@@ -83,7 +84,9 @@ export default async function Page() {
         </Avatar>
       </div>
       <Section>
-        <h2 className="text-xl font-semibold">About</h2>
+        <LinkableHeading as="h2" id="about" className="text-xl font-semibold">
+          About
+        </LinkableHeading>
         {leadingAboutParagraphs.map((paragraph) => (
           <p
             className="text-pretty font-sans text-sm text-muted-foreground"
@@ -103,7 +106,9 @@ export default async function Page() {
         </p>
       </Section>
       <Section>
-        <h2 className="text-xl font-semibold">Roles</h2>
+        <LinkableHeading as="h2" id="roles" className="text-xl font-semibold">
+          Roles
+        </LinkableHeading>
         {ROLES.map((work) => {
           const currentPosition = work.positions[0];
           const firstPosition = work.positions[work.positions.length - 1];
@@ -178,7 +183,13 @@ export default async function Page() {
           constants/projects.ts and their card in components/project-card.tsx;
           the section that showed them is in this file's history. */}
       <Section>
-        <h2 className="text-xl font-semibold">Education</h2>
+        <LinkableHeading
+          as="h2"
+          id="education"
+          className="text-xl font-semibold"
+        >
+          Education
+        </LinkableHeading>
         {EDUCATION.map((education) => {
           return (
             <Card key={education.school}>

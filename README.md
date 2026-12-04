@@ -37,6 +37,11 @@ carries the latest ten) — so run it now and then.
 The stored files are plain data and can be edited by hand. The typography is
 in `src/app/(site)/writing/article.css`.
 
+Subheadings link to themselves, by their words: "What's inside" in an article
+is `/writing/<slug>#whats-inside`, and the home page's sections are `/#about`,
+`/#roles` and `/#education`. A "#" shows beside a heading on hover; click it
+(or the heading) to put that address in the bar.
+
 Every article's link preview (X, LinkedIn, Messages) is made when the site is
 built, by `src/app/(site)/writing/[slug]/opengraph-image.ts`: its cover, or
 else its first picture, as a 1200×630 JPEG served from this site, with the D m

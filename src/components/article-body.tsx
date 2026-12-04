@@ -1,5 +1,8 @@
 import Image from "next/image";
 
+import { LinkableHeading } from "@/components/linkable-heading";
+import { plainText } from "@/lib/article-html.mjs";
+import { slugify } from "@/lib/utils";
 import type { Block, Inline } from "@/types/articles";
 
 /** The column is 584px wide; this covers it on a high-density screen. */
@@ -77,7 +80,30 @@ function Picture({ block }: { block: Extract<Block, { type: "image" }> }) {
   );
 }
 
-function BlockView({ block }: { block: Block }) {
+const hasLink = (items: Inline[]): boolean =>
+  items.some(
+    (item) =>
+      typeof item === "object" &&
+      (item.type === "link" || ("children" in item && hasLink(item.children))),
+  );
+
+/**
+ * An id for each heading, from its words and unique within the article, so
+ * a section can be linked to as /writing/<slug>#<id>.
+ */
+function headingIds(blocks: Block[]) {
+  const used = new Set<string>();
+  return blocks.map((block) => {
+    if (block.type !== "heading") return undefined;
+    const base = slugify(plainText(block.children)) || "section";
+    let id = base;
+    for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
+    used.add(id);
+    return id;
+  });
+}
+
+function BlockView({ block, id }: { block: Block; id?: string }) {
   switch (block.type) {
     case "paragraph":
       return (
@@ -85,14 +111,16 @@ function BlockView({ block }: { block: Block }) {
           <Inlines items={block.children} />
         </p>
       );
-    case "heading": {
-      const Heading = block.level === 2 ? "h2" : "h3";
+    case "heading":
       return (
-        <Heading>
+        <LinkableHeading
+          as={block.level === 2 ? "h2" : "h3"}
+          id={id!}
+          hasLink={hasLink(block.children)}
+        >
           <Inlines items={block.children} />
-        </Heading>
+        </LinkableHeading>
       );
-    }
     case "list": {
       const List = block.ordered ? "ol" : "ul";
       return (
@@ -134,10 +162,11 @@ function BlockView({ block }: { block: Block }) {
 
 /** An article's body. Typography lives in writing/article.css. */
 export function ArticleBody({ blocks }: { blocks: Block[] }) {
+  const ids = headingIds(blocks);
   return (
     <div className="article-body">
       {blocks.map((block, i) => (
-        <BlockView key={i} block={block} />
+        <BlockView key={i} block={block} id={ids[i]} />
       ))}
     </div>
   );
