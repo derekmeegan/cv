@@ -46,6 +46,14 @@ const ALONE = 14;
  * the top or the bottom of the window.
  */
 const SWIPE = 300;
+/**
+ * Reaching for a bird slows it down enough to be caught: from this far off
+ * (pixels) one that is going its own way, and from this near the one that
+ * is following you, which stops coming after the hand while the hand is
+ * coming after it.
+ */
+const REACH = 130;
+const REACH_LED = 42;
 
 /* -------------------------------------------------------------------------- */
 
@@ -97,6 +105,10 @@ interface Carry {
  * comes with you into the page while the rest sit down; it follows you
  * about up there. Sweep down to the foot of the window, or scroll back down,
  * and it takes you back to the flock, which gets up again.
+ *
+ * Any bird over the page can be clicked, whenever it is there: one that has
+ * come up with you, or is flying you back to the top, turns round and takes
+ * you down to the flock again.
  *
  * The same page at /birds sends for them: they come at once, and dive
  * without waiting to be clicked.
@@ -225,7 +237,7 @@ export function Scouts() {
         // Something to click goes along with each, while they can be.
         const hit = hits[i];
         if (!hit) return;
-        hit.hidden = phase !== "visit";
+        hit.hidden = phase !== "visit" && phase !== "with" && phase !== "up";
         hit.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       });
       for (let i = flight.birds.length; i < hits.length; i++) {
@@ -258,7 +270,7 @@ export function Scouts() {
         to,
         time: 0,
         lasts: quick
-          ? Math.min(2.2, Math.max(1.1, far / 900))
+          ? Math.min(3.6, Math.max(1.1, far / 900))
           : Math.min(4.2, Math.max(1.9, far / 850)),
         put: from,
         told: false,
@@ -354,8 +366,13 @@ export function Scouts() {
       unseen = 0;
     }
 
-    /** One of them was clicked: down they go, and the page after them. */
+    /**
+     * One of them was clicked: down they go, and the page after them.
+     * (Whichever of them it was, and whenever: the one that came up the
+     * page with you, or is on its way to the top or out, goes back down.)
+     */
     follow.current = () => {
+      if (phase === "with" || phase === "up") return goBack(true, true);
       if (phase !== "visit" || !flight) return;
       called = false;
       phase = "down";
@@ -422,14 +439,19 @@ export function Scouts() {
 
     /**
      * Back down to the flock, the one bird first. `carried`: the page is
-     * taken down after it (otherwise it is down there already).
+     * taken down after it (otherwise it is down there already). `caught`:
+     * it was clicked, which turns it round even on its way out, or on its
+     * way to the top with you at the end.
      */
-    const goBack = (carried: boolean) => {
-      if (phase !== "with" || !flight || going) return;
+    const goBack = (carried: boolean, caught = false) => {
+      if (!flight || (phase !== "with" && !(caught && phase === "up"))) return;
+      if (going && !caught) return;
       turned = performance.now();
       phase = "down";
       led = true;
+      going = false;
       carry = null;
+      flight.ease = 1;
       if (carried) {
         // (The next frame takes the page down after it.)
         after = 0;
@@ -561,6 +583,7 @@ export function Scouts() {
           performance.now() - moved > ALONE * 1000
         ) {
           going = true;
+          flight.ease = 1;
           flight.loopOff();
         }
       } else if (phase === "up" && !carry && flight.gone) {
@@ -575,6 +598,26 @@ export function Scouts() {
     }
 
     /* --- watching the page -------------------------------------------------- */
+
+    /** How far the hand is from the nearest of them, in pixels. */
+    const off = () => {
+      const x = hand.x - window.innerWidth / 2;
+      const y = window.innerHeight / 2 - hand.y;
+      let least = Infinity;
+      for (const b of flight?.birds ?? [])
+        least = Math.min(least, Math.hypot(b.x - x, b.y - y));
+      return least;
+    };
+    /**
+     * The one bird goes after the hand: unless the hand is going after it,
+     * when it slows down and stays about where it is, to be caught.
+     */
+    const bring = () => {
+      if (phase !== "with" || !flight || going) return;
+      const reaching = off() < REACH_LED;
+      flight.ease = reaching ? 0.35 : 1;
+      if (!reaching) flight.follow(hand.x, hand.y);
+    };
 
     // The finger or the mouse has moved.
     const point = (event: PointerEvent) => {
@@ -591,16 +634,11 @@ export function Scouts() {
           : 0;
       const edge = Math.max(56, 0.11 * window.innerHeight);
       const ready = now - turned > 900 && !carry;
-      if (phase === "visit" && flight) {
+      if (flight && (phase === "visit" || phase === "up" || going)) {
         // Reaching for one slows them down enough to be caught.
-        const x = hand.x - window.innerWidth / 2;
-        const y = window.innerHeight / 2 - hand.y;
-        const near = flight.birds.some(
-          (b) => Math.hypot(b.x - x, b.y - y) < 130,
-        );
-        flight.ease = near ? 0.45 : 1;
-      } else if (phase === "with" && flight && !going) {
-        flight.follow(hand.x, hand.y);
+        flight.ease = off() < REACH ? 0.45 : 1;
+      } else if (phase === "with" && flight) {
+        bring();
         // A mouse swept down to the foot of the window: back to the flock.
         // (A finger going that way is moving the page, the other way.)
         if (
@@ -650,7 +688,7 @@ export function Scouts() {
       hand.y = at.clientY;
       hand.touch = true;
       moved = performance.now();
-      if (phase === "with" && flight && !going) flight.follow(hand.x, hand.y);
+      bring();
     };
     const drag = (event: TouchEvent) => {
       const at = event.touches[0];
@@ -658,7 +696,7 @@ export function Scouts() {
       hand.x = at.clientX;
       hand.y = at.clientY;
       moved = performance.now();
-      if (phase === "with" && flight && !going) flight.follow(hand.x, hand.y);
+      bring();
     };
     const lifted = (event: TouchEvent) => {
       fingers = event.touches.length;
@@ -676,6 +714,7 @@ export function Scouts() {
         comeAway(true);
       else if (
         phase === "with" &&
+        !going &&
         event.clientY >= window.innerHeight - 1 &&
         hand.fall > SWIPE
       )

@@ -120,8 +120,10 @@ moving, and a finger for as long as it is down, and goes round and round
 wherever either stops. Sweep up to the top of the window (or scroll up, or
 on a phone flick a finger) and one bird comes with you into the page while
 the rest sit down; it follows you about up there, and leaves if you leave it
-alone. Sweep down to the foot of the window, or scroll back down, and it
-takes you back to the flock, which gets up again.
+alone. Sweep down to the foot of the window, or scroll back down, or click
+the bird itself, and it takes you back to the flock, which gets up again.
+(Any bird over the page can be clicked, whenever it is there: the one flying
+you back to the top at the end turns round too.)
 
 The flock is one I watched outside a Trader Joe's in San Francisco, as near
 as I can draw it: sixty to a hundred and forty birds (more on a bigger
@@ -129,7 +131,8 @@ screen) going round a loose figure eight, never quite together, with two
 wires and a rooftop to sit on. Groups come down and go back up, a few break off on
 a circuit of their own, and about once a minute everyone sitting takes off at
 once and the whole flock flies as one for a while. A click or a tap near
-sitting birds scares them up.
+sitting birds scares them up, and so does a mouse or a finger going over the
+wire they are on, or over the building.
 
 It is all canvas and no pictures:
 

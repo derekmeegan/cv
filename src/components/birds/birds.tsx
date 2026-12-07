@@ -168,15 +168,21 @@ export function Birds({
     prefer();
     less.addEventListener("change", prefer);
 
-    // A finger or a mouse leads the flock about: a finger for as long as
-    // it is down, a mouse for as long as it keeps moving.
-    const lead = (event: PointerEvent) => {
+    /** Where a finger or a mouse is, as the flock measures the screen. */
+    const place = (event: PointerEvent) => {
       const box = canvas.getBoundingClientRect();
-      flock.beckon(
+      return [
         (event.clientX - box.left - width / 2) / flock.unit,
         (height / 2 - (event.clientY - box.top)) / flock.unit,
-        event.pointerType !== "mouse",
-      );
+      ] as const;
+    };
+    // A finger or a mouse leads the flock about: a finger for as long as
+    // it is down, a mouse for as long as it keeps moving. Going over a wire
+    // or the building, it puts up whoever is sitting there.
+    const lead = (event: PointerEvent) => {
+      const [x, y] = place(event);
+      flock.beckon(x, y, event.pointerType !== "mouse");
+      flock.shoo(x, y);
     };
     const drop = (event: PointerEvent) => {
       if (event.type === "pointerleave" || event.pointerType !== "mouse")
@@ -184,12 +190,9 @@ export function Birds({
     };
     // A click or a tap is a fright: whoever is sitting near it takes off.
     const fright = (event: PointerEvent) => {
-      const box = canvas.getBoundingClientRect();
-      flock.startle(
-        (event.clientX - box.left - width / 2) / flock.unit,
-        (height / 2 - (event.clientY - box.top)) / flock.unit,
-      );
-      lead(event);
+      const [x, y] = place(event);
+      flock.startle(x, y);
+      flock.beckon(x, y, event.pointerType !== "mouse");
     };
     canvas.addEventListener("pointerdown", fright);
     canvas.addEventListener("pointermove", lead);

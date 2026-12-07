@@ -1970,6 +1970,61 @@ export class Flock {
   }
 
   /**
+   * A finger or a mouse going over what they sit on (a place on the screen,
+   * measured as for startle). On a wire, whoever is sitting along it within
+   * reach takes off, the nearest first; anywhere on the building, everyone
+   * on its roof does. So does anyone it comes right up to; and whoever was
+   * on the way down to sit there thinks better of it.
+   */
+  shoo(x: number, y: number) {
+    const rand = this.rand;
+    const t = this.time;
+    const near = Math.max(0.05, 14 / this.unit);
+    const reach = 0.6;
+    // Which of the perches it is on: a wire is as wide as a bird is tall.
+    const on = this.perches.map(() => false);
+    this.wires.forEach((w, i) => {
+      const u = (x - w.x0) / (w.x1 - w.x0);
+      const at = mix(w.y0, w.y1, u) - w.sag * 4 * u * (1 - u);
+      if (Math.abs(y - at) < near) on[i ? 3 : 0] = true;
+    });
+    // The building: under its roofline, or under the top of what stands on it.
+    const [x0, y0, x1, y1, x2, y2] = this.roof.shape;
+    const top =
+      x <= x1
+        ? mix(y0, y1, (x - x0) / (x1 - x0))
+        : mix(y1, y2, (x - x1) / (x2 - x1));
+    let roof = x < x2 + near && y < top + near;
+    for (const q of this.roof.boxes) {
+      const lid = mix(q[3], q[5], (x - q[0]) / (q[4] - q[0]));
+      roof ||= x > q[0] - near && x < q[4] + near && y < lid + near;
+    }
+    on[1] = on[2] = roof;
+
+    for (const b of this.birds) {
+      if (b.slot < 0 || b.mode === "leave") continue;
+      const slot = this.perches[b.perch].slots[b.slot];
+      const s = scaleAt(slot.z);
+      const along = Math.abs(slot.x * s - x);
+      const far = Math.hypot(slot.x * s - x, slot.y * s - y);
+      const whole = b.perch === 1 || b.perch === 2;
+      const touched = on[b.perch] && (whole || along < reach);
+      if (!touched && far > 2 * near) continue;
+      if (b.mode === "perch") {
+        // (Not the instant it has sat down.)
+        if (b.leaveAt || t - b.since < 0.4) continue;
+        b.leaveAt = t + 0.02 + (touched ? along : far) * 0.5 + 0.1 * rand();
+        b.joining = this.main;
+      } else {
+        slot.bird = null;
+        b.slot = -1;
+        b.landAt = 0;
+        if (b.mode === "land") b.mode = "fly";
+      }
+    }
+  }
+
+  /**
    * Somebody is leading them, with a finger or a mouse: the main flock makes
    * for that place on the screen (measured as for startle), and goes round
    * it when it gets there. Birds still come down to sit and go off on their
