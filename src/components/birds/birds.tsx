@@ -2,18 +2,55 @@
 
 import * as React from "react";
 
-import { Flock } from "@/lib/flock";
+import { Flock, type Crossing } from "@/lib/flock";
 
 import { paint, tones } from "./draw";
 
+import "./birds.css";
+
 const LESS_MOTION = "(prefers-reduced-motion: reduce)";
 
+/** What the page above can ask of the flock (see scouts.tsx). */
+export interface BirdsHandle {
+  /** Birds flying in from the page: where they are in the window. */
+  welcome(arrivals: Crossing[]): void;
+  /**
+   * Sends one bird up and out, to be `len` pixels long by the time it goes;
+   * `onDepart` is told when it has. False if the flock is not ready.
+   */
+  sendOff(len: number): boolean;
+}
+
 /**
- * The sky: one canvas the size of the window. The flock (lib/flock.ts) is
- * moved on by however long the last frame took, then drawn (draw.ts).
+ * The sky: one canvas, as big as whatever it is put in. The flock
+ * (lib/flock.ts) is moved on by however long the last frame took, then
+ * drawn (draw.ts). It only runs while some of it is in sight.
  */
-export function Birds() {
+export function Birds({
+  ref,
+  onDepart,
+}: {
+  ref?: React.Ref<BirdsHandle>;
+  /** A bird has left the flock: where it is in the window. */
+  onDepart?: (bird: Crossing) => void;
+}) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
+  const flockRef = React.useRef<Flock | null>(null);
+  const departed = React.useRef(onDepart);
+  React.useEffect(() => {
+    departed.current = onDepart;
+  });
+  React.useImperativeHandle(ref, () => ({
+    welcome(arrivals) {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const box = canvas.getBoundingClientRect();
+      flockRef.current?.welcome(
+        arrivals.map((a) => ({ ...a, x: a.x - box.left, y: a.y - box.top })),
+      );
+    },
+    sendOff: (len) => flockRef.current?.sendOff(len) ?? false,
+  }));
   const run = React.useRef<(on: boolean) => void>(() => {});
   // People who have asked for less motion get a still picture and a button;
   // nobody else needs one.
@@ -29,7 +66,8 @@ export function Birds() {
     let height = canvas.clientHeight;
     // A different flight every visit.
     const flock = new Flock((Math.random() * 2 ** 32) >>> 0, width, height);
-    const shades = tones(
+    flockRef.current = flock;
+    const look = tones(
       getComputedStyle(canvas).color,
       getComputedStyle(document.body).backgroundColor,
     );
@@ -43,7 +81,7 @@ export function Birds() {
       canvas.height = Math.round(height * sharp);
       ctx.setTransform(sharp, 0, 0, sharp, 0, 0);
       flock.resize(width, height);
-      paint(ctx, flock, width, height, shades);
+      paint(ctx, flock, width, height, look);
     };
     fit();
     const watcher = new ResizeObserver(fit);
@@ -57,16 +95,39 @@ export function Birds() {
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
       flock.step(dt);
-      paint(ctx, flock, width, height, shades);
+      paint(ctx, flock, width, height, look);
+      if (flock.departed.length) {
+        const box = canvas.getBoundingClientRect();
+        for (const bird of flock.departed.splice(0))
+          departed.current?.({
+            ...bird,
+            x: bird.x + box.left,
+            y: bird.y + box.top,
+          });
+      }
       frame = requestAnimationFrame(tick);
     };
-    run.current = (on) => {
+    // It flies when it is wanted and can be seen.
+    let wanted = true;
+    let seen = false;
+    const go = () => {
+      const on = wanted && seen;
+      if (on === (frame !== 0)) return;
       cancelAnimationFrame(frame);
       frame = 0;
       last = 0;
       if (on) frame = requestAnimationFrame(tick);
-      setPlaying(on);
     };
+    run.current = (on) => {
+      wanted = on;
+      setPlaying(on);
+      go();
+    };
+    const sight = new IntersectionObserver((entries) => {
+      seen = entries[entries.length - 1].isIntersecting;
+      go();
+    });
+    sight.observe(canvas);
 
     const less = window.matchMedia(LESS_MOTION);
     const prefer = () => {
@@ -88,7 +149,9 @@ export function Birds() {
 
     return () => {
       cancelAnimationFrame(frame);
+      flockRef.current = null;
       watcher.disconnect();
+      sight.disconnect();
       less.removeEventListener("change", prefer);
       canvas.removeEventListener("pointerdown", fright);
     };
@@ -100,7 +163,7 @@ export function Birds() {
         ref={canvasRef}
         className="birds-sky"
         role="img"
-        aria-label="A flock of birds flying in a loose figure eight. Some of them come down to sit on two wires for a while, then rejoin the rest."
+        aria-label="A flock of birds flying in a loose figure eight. Some of them come down to sit on a wire and on a rooftop for a while, then rejoin the rest."
       />
       {switchable ? (
         <button

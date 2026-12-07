@@ -1,4 +1,5 @@
-import { scaleAt, type Bird, type Flock, type Wire } from "@/lib/flock";
+import { scaleAt, type Flier } from "@/lib/flight";
+import type { Bird, Flock, Roof, Wire } from "@/lib/flock";
 
 /**
  * Drawing the flock (lib/flock.ts says where everything is).
@@ -7,7 +8,7 @@ import { scaleAt, type Bird, type Flock, type Wire } from "@/lib/flock";
  * wings that each bend once. Those few points are placed in the air, facing
  * the way the bird faces, and flattened onto the screen, so that the same
  * drawing is a bird seen from the side, from behind or from underneath as it
- * turns. On the wire it is a different drawing: an egg, a head and a tail.
+ * turns. Sitting, it is a different drawing: an egg, a head and a tail.
  */
 
 /** The depths the tones run between: ink at the nearest, pale at the furthest. */
@@ -24,15 +25,22 @@ function rgb(color: string, fallback: Rgb): Rgb {
   return [Number(parts[0]), Number(parts[1]), Number(parts[2])];
 }
 
+/** What the flock is drawn in: tones from near to far, and the paper. */
+export interface Look {
+  shades: string[];
+  paper: string;
+}
+
 /** The tones from near to far: the page's ink, fading toward its paper. */
-export function tones(ink: string, paper: string, count = 24) {
+export function tones(ink: string, paper: string, count = 24): Look {
   const from = rgb(ink, [17, 17, 17]);
   const to = rgb(paper, [255, 255, 255]);
-  return Array.from({ length: count }, (_, i) => {
+  const shades = Array.from({ length: count }, (_, i) => {
     const t = (i / (count - 1)) * FADE;
     const c = from.map((v, k) => Math.round(v + (to[k] - v) * t));
     return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
   });
+  return { shades, paper: `rgb(${to[0]}, ${to[1]}, ${to[2]})` };
 }
 
 function tone(shades: string[], z: number, lighter = 0) {
@@ -48,24 +56,32 @@ export function paint(
   flock: Flock,
   width: number,
   height: number,
-  shades: string[],
+  look: Look,
 ) {
   ctx.clearRect(0, 0, width, height);
+  const { shades } = look;
   const unit = flock.unit;
   const cx = width / 2;
   const cy = height / 2;
   ctx.lineJoin = "round";
 
-  // Far to near, the wires taking their turn among the birds.
+  // Far to near: the building, then the wire, taking their turn among the
+  // birds.
   order.length = 0;
   for (const b of flock.birds) order.push(b);
   order.sort((p, q) => q.z - p.z);
-  const wires = [...flock.wires].sort((p, q) => q.z - p.z);
-  let next = 0;
+  let roofed = false;
+  let wired = false;
 
   for (const b of order) {
-    while (next < wires.length && wires[next].z >= b.z)
-      wire(ctx, wires[next++], cx, cy, unit, shades);
+    if (!roofed && flock.roof.z >= b.z) {
+      roofed = true;
+      building(ctx, flock.roof, cx, cy, unit, look);
+    }
+    if (!wired && flock.wire.z >= b.z) {
+      wired = true;
+      wire(ctx, flock.wire, cx, cy, unit, shades);
+    }
     const s = scaleAt(b.z);
     const x = cx + b.x * s * unit;
     const y = cy - b.y * s * unit;
@@ -74,7 +90,8 @@ export function paint(
     if (b.mode === "perch") sitting(ctx, b, x, y, len);
     else flying(ctx, b, x, y, len);
   }
-  while (next < wires.length) wire(ctx, wires[next++], cx, cy, unit, shades);
+  if (!roofed) building(ctx, flock.roof, cx, cy, unit, look);
+  if (!wired) wire(ctx, flock.wire, cx, cy, unit, shades);
 }
 
 function wire(
@@ -102,15 +119,71 @@ function wire(
   ctx.stroke();
 }
 
+/**
+ * The top of the building: a few pale lines, and paper inside them so that
+ * whatever is flying behind it goes behind it.
+ */
+function building(
+  ctx: CanvasRenderingContext2D,
+  r: Roof,
+  cx: number,
+  cy: number,
+  unit: number,
+  look: Look,
+) {
+  const run = (points: number[], close: boolean) => {
+    ctx.beginPath();
+    for (let i = 0; i < points.length; i += 2) {
+      const x = cx + points[i] * unit;
+      const y = cy - points[i + 1] * unit;
+      if (i) ctx.lineTo(x, y);
+      else ctx.moveTo(x, y);
+    }
+    if (close) ctx.closePath();
+  };
+  ctx.lineCap = "round";
+  ctx.lineWidth = 1;
+  ctx.fillStyle = look.paper;
+  ctx.strokeStyle = tone(look.shades, r.z, 0.5);
+
+  for (const box of r.boxes) {
+    run(box, true);
+    ctx.fill();
+    ctx.stroke();
+  }
+  // The mast stands behind the front wall, like the boxes.
+  for (const line of r.lines.slice(2)) {
+    run(line, false);
+    ctx.stroke();
+  }
+  // The outline is open along the ground; closed off below it to fill.
+  const shape = r.shape;
+  const last = shape.length - 2;
+  run([...shape, shape[0], shape[last + 1]], true);
+  ctx.fill();
+  run(shape, false);
+  ctx.stroke();
+  for (const line of r.lines.slice(0, 2)) {
+    run(line, false);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = tone(look.shades, r.z, 0.8);
+  for (const pane of r.panes) {
+    run(pane, true);
+    ctx.stroke();
+  }
+}
+
 /* --- in the air ----------------------------------------------------------- */
 
 /** Wing lengths, in body lengths: shoulder to wrist, wrist to tip. */
 const ARM = 0.42;
 const HAND = 0.64;
 
-function flying(
+/** A bird in the air, `len` pixels long, in whatever the fill and stroke are. */
+export function flying(
   ctx: CanvasRenderingContext2D,
-  b: Bird,
+  b: Flier,
   x: number,
   y: number,
   len: number,
@@ -124,38 +197,31 @@ function flying(
   const ux = b.ux * len;
   const uy = -b.uy * len;
 
-  // The stroke. The hand follows the arm a little late and tucks in on the
-  // way up; gliding, the wings are held in a shallow M.
+  // The stroke: down quicker than up. The hand follows the arm a little
+  // late and tucks in on the way up; gliding, the wings are held in a
+  // shallow M.
   const k = b.flap;
-  const hard = 1 + 0.3 * Math.max(b.lift, b.flare);
-  const arm = mix(0.2, 0.1 + 0.82 * hard * Math.sin(b.beat), k);
-  const hand = mix(-0.06, -0.1 + 0.9 * hard * Math.sin(b.beat - 0.9), k);
-  const tuck = 1 - 0.28 * k * Math.max(0, Math.cos(b.beat - 0.3));
-  const wristOut = 0.06 + ARM * Math.cos(arm);
+  const hard = b.power;
+  const beat = b.beat - 0.35 * Math.sin(b.beat);
+  const arm = mix(0.2, 0.1 + 0.82 * hard * Math.sin(beat), k);
+  const hand = mix(-0.06, -0.1 + 0.9 * hard * Math.sin(beat - 0.9), k);
+  const tuck = 1 - 0.28 * k * Math.max(0, Math.cos(beat - 0.3));
+  // Pulled in for a dive: the wrists come in and forward, the tips sweep
+  // back.
+  const fold = b.tuck;
+  const wristOut = 0.06 + ARM * Math.cos(arm) * (1 - 0.45 * fold);
   const wristUp = 0.03 + ARM * Math.sin(arm);
-  const tipOut = wristOut + HAND * tuck * Math.cos(hand);
+  const tipOut = wristOut + HAND * tuck * Math.cos(hand) * (1 - 0.75 * fold);
   const tipUp = wristUp + HAND * tuck * Math.sin(hand);
+  const tipBack = -0.1 - 0.42 * fold;
 
   ctx.lineWidth = Math.max(0.55, len * 0.055);
   for (let side = -1; side <= 1; side += 2) {
+    const o = side;
     ctx.beginPath();
-    at(ctx, true, x, y, fx, fy, rx, ry, ux, uy, 0.2, 0.06 * side, 0.03);
-    at(
-      ctx,
-      false,
-      x,
-      y,
-      fx,
-      fy,
-      rx,
-      ry,
-      ux,
-      uy,
-      0.26,
-      wristOut * side,
-      wristUp,
-    );
-    at(ctx, false, x, y, fx, fy, rx, ry, ux, uy, -0.1, tipOut * side, tipUp);
+    at(ctx, true, x, y, fx, fy, rx, ry, ux, uy, 0.2, 0.06 * o, 0.03);
+    at(ctx, false, x, y, fx, fy, rx, ry, ux, uy, 0.26, wristOut * o, wristUp);
+    at(ctx, false, x, y, fx, fy, rx, ry, ux, uy, tipBack, tipOut * o, tipUp);
     at(
       ctx,
       false,
@@ -168,10 +234,10 @@ function flying(
       ux,
       uy,
       -0.18,
-      wristOut * 0.86 * side,
+      wristOut * 0.86 * o,
       wristUp * 0.86,
     );
-    at(ctx, false, x, y, fx, fy, rx, ry, ux, uy, -0.15, 0.06 * side, 0.03);
+    at(ctx, false, x, y, fx, fy, rx, ry, ux, uy, -0.15, 0.06 * o, 0.03);
     ctx.closePath();
     ctx.fill();
     // An outline too, so that a wing seen edge-on is still a line.
@@ -219,7 +285,7 @@ function at(
   else ctx.lineTo(px, py);
 }
 
-/* --- on the wire ---------------------------------------------------------- */
+/* --- sitting -------------------------------------------------------------- */
 
 function sitting(
   ctx: CanvasRenderingContext2D,
@@ -251,7 +317,7 @@ function sitting(
     }
   }
 
-  // The tail, down past the wire behind it.
+  // The tail, down past its perch behind it.
   ctx.beginPath();
   ctx.moveTo(x - d * 0.16 * len, y - 0.24 * len);
   ctx.lineTo(x - d * 0.34 * len, y - 0.34 * len);

@@ -106,16 +106,35 @@ to rebuild some.
 
 ## Birds
 
-`/birds` is a flock I watched outside a Trader Joe's in San Francisco, as near
-as I can draw it: forty to eighty birds (more on a bigger screen) going round
-a loose figure eight, never quite together, with two wires to sit on. Groups
-come down to a wire and go back up, a few break off on a circuit of their own,
-and about once a minute everyone sitting takes off at once and the whole flock
-flies as one for a while. A click or a tap near sitting birds scares them up.
+There is a flock at the foot of the About page, and no link to it. Every so
+often a bird or two flies up from the bottom of the window, has a look around
+and leaves. Click one and they dive: the page scrolls down after them, past
+the end of what is written, to the flock they came from. Scroll back up
+whenever you like and it is put away again; stay, and after a minute or so
+one of them comes up to you and flies you back to the top.
 
-It is one canvas and no pictures. `src/lib/flock.ts` decides where every bird
-is (the numbers to play with are at the top: how long a lap takes, how many
-birds, how many may sit, how loose the flock gets) and
-`src/components/birds/draw.ts` draws them. Every visit is a different flight.
-Anyone whose device asks for less motion gets a still picture and a Play
-button instead.
+The flock is one I watched outside a Trader Joe's in San Francisco, as near
+as I can draw it: sixty to a hundred and forty birds (more on a bigger
+screen) going round a loose figure eight, never quite together, with a wire
+and a rooftop to sit on. Groups come down and go back up, a few break off on
+a circuit of their own, and about once a minute everyone sitting takes off at
+once and the whole flock flies as one for a while. A click or a tap near
+sitting birds scares them up.
+
+It is all canvas and no pictures:
+
+- `src/lib/flock.ts` decides where every bird in the flock is. The numbers to
+  play with are at the top: how long a lap takes, how many birds, how many
+  may sit, how loose the flock gets.
+- `src/lib/scouts.ts` flies the birds that come up the page, and
+  `src/components/birds/scouts.tsx` decides when they come and moves the page.
+  How often is at the top of that file: the first visit is 14 to 45 seconds
+  after the page opens, later ones are minutes apart, and never within two
+  minutes of the last one, whichever page that was on.
+- `src/lib/flight.ts` is what the two share: how a bird banks, glides and
+  beats its wings. `src/components/birds/draw.ts` draws them.
+
+Every visit is a different flight. `/birds` is still there, unlinked, as the
+flock on a page of its own. Anyone whose device asks for less motion is left
+alone on the About page, and on `/birds` gets a still picture and a Play
+button.

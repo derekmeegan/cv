@@ -4,12 +4,10 @@ import { Birds } from "@/components/birds/birds";
 import { SiteNav } from "@/components/site-nav";
 import { PROFILE } from "@/constants/profile";
 
-import "./birds.css";
-
 export const metadata: Metadata = {
   title: `Birds | ${PROFILE.name}`,
   description:
-    "A flock going round in a loose figure eight, the way one did over a Trader Joe's in San Francisco. Some sit a few laps out on the wires.",
+    "A flock going round in a loose figure eight, the way one did over a Trader Joe's in San Francisco. Some sit a few laps out on a wire and a rooftop.",
 };
 
 export default function BirdsPage() {
