@@ -48,12 +48,13 @@ const ALONE = 14;
 const SWIPE = 300;
 /**
  * Reaching for a bird slows it down enough to be caught: from this far off
- * (pixels) one that is going its own way, and from this near the one that
- * is following you, which stops coming after the hand while the hand is
- * coming after it.
+ * (pixels) one that is going its own way. The one that is following you is
+ * reached for by coming this far in from the ring it flies round you (a
+ * share of how far out that is); it stops coming after the hand while the
+ * hand is coming after it.
  */
 const REACH = 130;
-const REACH_LED = 42;
+const REACH_LED = 0.72;
 
 /* -------------------------------------------------------------------------- */
 
@@ -614,7 +615,7 @@ export function Scouts() {
      */
     const bring = () => {
       if (phase !== "with" || !flight || going) return;
-      const reaching = off() < REACH_LED;
+      const reaching = off() < REACH_LED * flight.ring();
       flight.ease = reaching ? 0.35 : 1;
       if (!reaching) flight.follow(hand.x, hand.y);
     };

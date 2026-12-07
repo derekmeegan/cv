@@ -36,6 +36,9 @@ const BIGGER = 1.45;
 /** How hard they can turn: their speed over this is the tightest circle. */
 const TURN = 1.9;
 
+/** Following a hand, and near it: this much of their speed, round a ring. */
+const SLOW = 0.62;
+
 /** How long a scout is drawn, in pixels, in a window this size. */
 export const scoutLength = (width: number, height: number) =>
   bodyFor(unitFor(width, height)) * BIGGER;
@@ -238,6 +241,14 @@ export class Scouts {
     return this.task.kind === "follow";
   }
 
+  /**
+   * How far from the hand it goes round, following it (pixels): no nearer
+   * than it can turn at that speed, nor than a few lengths.
+   */
+  ring(pace = 1) {
+    return Math.max(2.6 * this.len, (this.speed * pace * SLOW) / (TURN * 1.45));
+  }
+
   /** Off the top of the window (1), or off the bottom (-1). */
   leave(dir: 1 | -1) {
     const first = this.birds[0];
@@ -370,9 +381,8 @@ export class Scouts {
         most = this.speed * 4;
       } else if (task.kind === "follow") {
         // After the hand; and near it, slower, round a ring about it.
-        const slow = 0.62;
-        const r = Math.max(2.6 * this.len, (speed * slow) / (TURN * 1.45));
-        task.angle += ((task.turn * speed * slow) / r) * dt;
+        const r = this.ring(this.pace);
+        task.angle += ((task.turn * speed * SLOW) / r) * dt;
         const x = task.x + r * Math.cos(task.angle) + i * 3 * this.len;
         const y = task.y + r * Math.sin(task.angle);
         const dx = x - b.x;
@@ -381,7 +391,7 @@ export class Scouts {
         const away = Math.hypot(task.x - b.x, task.y - b.y);
         const go =
           speed *
-          clamp(slow + (away - r) / (7 * this.len), slow, 1.6) *
+          clamp(SLOW + (away - r) / (7 * this.len), SLOW, 1.6) *
           (1 - 0.12 * (dy / far));
         ax = ((dx / far) * go - b.vx) * 3.4 + speed * 0.3 * b.gx;
         ay = ((dy / far) * go - b.vy) * 3.4 + speed * 0.25 * b.gy;
