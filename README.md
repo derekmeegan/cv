@@ -103,3 +103,19 @@ script waits and retries, and a second run picks up anything it missed.
 The mouldings are rendered by `scripts/gallery/frames.py` (Python 3 with numpy
 and Pillow): `pnpm gallery:frames` rebuilds all of them, or pass style names
 to rebuild some.
+
+## Birds
+
+`/birds` is a flock I watched outside a Trader Joe's in San Francisco, as near
+as I can draw it: forty to eighty birds (more on a bigger screen) going round
+a loose figure eight, never quite together, with two wires to sit on. Groups
+come down to a wire and go back up, a few break off on a circuit of their own,
+and about once a minute everyone sitting takes off at once and the whole flock
+flies as one for a while. A click or a tap near sitting birds scares them up.
+
+It is one canvas and no pictures. `src/lib/flock.ts` decides where every bird
+is (the numbers to play with are at the top: how long a lap takes, how many
+birds, how many may sit, how loose the flock gets) and
+`src/components/birds/draw.ts` draws them. Every visit is a different flight.
+Anyone whose device asks for less motion gets a still picture and a Play
+button instead.

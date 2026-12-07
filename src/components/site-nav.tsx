@@ -10,13 +10,14 @@ const LINKS = [
   { href: "/writing", label: "Writing" },
   { href: "/gallery", label: "Gallery" },
   { href: "/library", label: "Library" },
+  { href: "/birds", label: "Birds" },
 ];
 
 export function SiteNav({ className }: { className?: string }) {
   return (
     <nav
       className={cn(
-        "flex flex-row flex-wrap gap-x-10 gap-y-2 font-sans text-sm text-muted-foreground",
+        "flex flex-row flex-wrap gap-x-6 gap-y-2 font-sans text-sm text-muted-foreground sm:gap-x-10",
         className,
       )}
     >
