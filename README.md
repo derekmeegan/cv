@@ -39,8 +39,9 @@ in `src/app/(site)/writing/article.css`.
 
 Subheadings link to themselves, by their words: "What's inside" in an article
 is `/writing/<slug>#whats-inside`, and the home page's sections are `/#about`,
-`/#roles` and `/#education`. A "#" shows beside a heading on hover; click it
-(or the heading) to put that address in the bar.
+`/#roles` and `/#education`. Click a heading to go to it and put that address
+in the bar. (A heading with a link of its own in it is not itself a link, but
+has its address all the same.)
 
 Every article's link preview (X, LinkedIn, Messages) is made when the site is
 built, by `src/app/(site)/writing/[slug]/opengraph-image.ts`: its cover, or
@@ -111,12 +112,13 @@ often a bird or two flies up from the bottom of the window, has a look around
 and leaves. Click one and they dive: the page scrolls down after them, past
 the end of what is written, to the flock they came from. Scroll back up
 whenever you like and it is put away again; stay, and after a minute or so
-one of them comes up to you and flies you back to the top.
+the flock comes down to sit, all but one, which comes up to you, flies you
+back to the top, does a loop and is gone off one side.
 
 The flock is one I watched outside a Trader Joe's in San Francisco, as near
 as I can draw it: sixty to a hundred and forty birds (more on a bigger
-screen) going round a loose figure eight, never quite together, with a wire
-and a rooftop to sit on. Groups come down and go back up, a few break off on
+screen) going round a loose figure eight, never quite together, with two
+wires and a rooftop to sit on. Groups come down and go back up, a few break off on
 a circuit of their own, and about once a minute everyone sitting takes off at
 once and the whole flock flies as one for a while. A click or a tap near
 sitting birds scares them up.
@@ -128,13 +130,13 @@ It is all canvas and no pictures:
   may sit, how loose the flock gets.
 - `src/lib/scouts.ts` flies the birds that come up the page, and
   `src/components/birds/scouts.tsx` decides when they come and moves the page.
-  How often is at the top of that file: the first visit is 14 to 45 seconds
-  after the page opens, later ones are minutes apart, and never within two
-  minutes of the last one, whichever page that was on.
+  How often is at the top of that file: the first visit is 3 to 8 seconds
+  after the page opens, later ones are a minute or so apart, and never within
+  20 seconds of the last one, whichever page that was on.
 - `src/lib/flight.ts` is what the two share: how a bird banks, glides and
   beats its wings. `src/components/birds/draw.ts` draws them.
 
-Every visit is a different flight. `/birds` is still there, unlinked, as the
-flock on a page of its own. Anyone whose device asks for less motion is left
-alone on the About page, and on `/birds` gets a still picture and a Play
-button.
+Every visit is a different flight. `/birds` is the About page with the birds
+sent for: they come at once, and dive without waiting to be clicked. Anyone
+whose device asks for less motion is left alone on the About page, and at
+`/birds` is put straight at the flock, as a still picture with a Play button.

@@ -7,14 +7,14 @@ interface Props extends React.HTMLAttributes<HTMLHeadingElement> {
   id: string;
   /**
    * The heading holds a link of its own. A link can't sit inside another, so
-   * the link to the heading follows its words instead of wrapping them.
+   * its words are not made a link to it: it can still be linked to by its id.
    */
   hasLink?: boolean;
 }
 
 /**
  * A subheading that links to itself, so a section can be shared as
- * page#id. A "#" shows beside it on hover; styles are in globals.css.
+ * page#id: click it and the page goes to it. Styles are in globals.css.
  */
 export function LinkableHeading({
   as: Heading,
@@ -27,14 +27,7 @@ export function LinkableHeading({
   return (
     <Heading id={id} className={cn("linkable-heading", className)} {...props}>
       {hasLink ? (
-        <>
-          {children}
-          <a
-            href={`#${id}`}
-            className="heading-link"
-            aria-label="Link to this section"
-          />
-        </>
+        children
       ) : (
         <a href={`#${id}`} className="heading-link">
           {children}

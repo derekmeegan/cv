@@ -65,23 +65,26 @@ export function paint(
   const cy = height / 2;
   ctx.lineJoin = "round";
 
-  // Far to near: the building, then the wire, taking their turn among the
+  // Far to near: the building and the wires take their turn among the
   // birds.
   order.length = 0;
   for (const b of flock.birds) order.push(b);
   order.sort((p, q) => q.z - p.z);
-  let roofed = false;
-  let wired = false;
+  const scenery = [
+    {
+      z: flock.roof.z,
+      draw: () => building(ctx, flock.roof, cx, cy, unit, look),
+    },
+    ...flock.wires.map((w) => ({
+      z: w.z,
+      draw: () => wire(ctx, w, cx, cy, unit, shades),
+    })),
+  ].sort((p, q) => q.z - p.z);
+  let next = 0;
 
   for (const b of order) {
-    if (!roofed && flock.roof.z >= b.z) {
-      roofed = true;
-      building(ctx, flock.roof, cx, cy, unit, look);
-    }
-    if (!wired && flock.wire.z >= b.z) {
-      wired = true;
-      wire(ctx, flock.wire, cx, cy, unit, shades);
-    }
+    while (next < scenery.length && scenery[next].z >= b.z)
+      scenery[next++].draw();
     const s = scaleAt(b.z);
     const x = cx + b.x * s * unit;
     const y = cy - b.y * s * unit;
@@ -90,8 +93,7 @@ export function paint(
     if (b.mode === "perch") sitting(ctx, b, x, y, len);
     else flying(ctx, b, x, y, len);
   }
-  if (!roofed) building(ctx, flock.roof, cx, cy, unit, look);
-  if (!wired) wire(ctx, flock.wire, cx, cy, unit, shades);
+  while (next < scenery.length) scenery[next++].draw();
 }
 
 function wire(

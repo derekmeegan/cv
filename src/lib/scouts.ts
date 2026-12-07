@@ -11,6 +11,7 @@
  *            way it is going (down to the flock, or back up from it)
  *   head   — make for a point in the window
  *   leave  — off the top, or off the bottom
+ *   loop   — once round a circle where they are, and off one side
  */
 
 import {
@@ -216,6 +217,43 @@ export class Scouts {
       x: clamp(x + side, -this.hw, this.hw),
       y: dir * (this.hh + 6 * this.len),
     };
+  }
+
+  /**
+   * A loop where it is, over the top and round, and then away off the left
+   * of the window or the right.
+   */
+  loopOff() {
+    const first = this.birds[0];
+    if (!first) return;
+    const rand = this.rand;
+    const { hw, hh, len } = this;
+    const dir = rand() < 0.5 ? 1 : -1;
+    // No tighter than it can turn, and all of it in the window.
+    const r = Math.min(
+      Math.max(
+        clamp(0.15 * Math.min(hw, hh) * 2, 55, 140),
+        (this.speed / TURN) * 1.15,
+      ),
+      0.9 * (hw - 2 * len),
+    );
+    const room = Math.max(0, hw - r - 2 * len);
+    const cx = clamp(first.x + dir * r, -room, room);
+    const cy = Math.min(first.y + 0.1 * r, hh - r - 2 * len);
+    // Up and over toward the side it will leave by, round underneath, up
+    // again, and out across the top: marks close enough together to be
+    // flown round rather than between.
+    const points: number[] = [];
+    for (let k = 1; k <= 14; k++) {
+      const turn = (k * Math.PI) / 6;
+      points.push(
+        cx - dir * r * Math.cos(turn),
+        cy + r * Math.sin(turn),
+        0.4 * r,
+      );
+    }
+    points.push(dir * (hw + 8 * len), cy + r * (0.4 + 0.9 * rand()), r);
+    this.task = { kind: "route", points, at: 0, since: this.time };
   }
 
   /** Are they all out of the window, with nothing left to do in it? */

@@ -14,22 +14,32 @@ import "./birds.css";
 /* --- how often, and for how long: all in seconds -------------------------- */
 
 /** After the page opens, the first birds come by somewhere in here. */
-const FIRST = [14, 45];
+const FIRST = [3, 8];
 /** Left alone, they come by again after this long. */
-const AGAIN = [150, 330];
+const AGAIN = [40, 90];
 /** After they have been followed, longer. */
-const REST = [240, 480];
+const REST = [90, 180];
 /** Never sooner than this after the last time, whatever page that was on. */
-const AT_LEAST = 120;
-/** How long the flock is watched before one of them comes to take you back. */
-const SHOW = [55, 80];
+const AT_LEAST = 20;
+/**
+ * How long the flock is watched before it starts coming down to sit, and
+ * the one that does not comes to take you back.
+ */
+const SHOW = [40, 60];
 /** The same, when it has tried once and been waved off. */
-const SHOW_AGAIN = [30, 50];
+const SHOW_AGAIN = [20, 35];
+/**
+ * At /birds they are sent for: how soon they come, and how long they fly
+ * about before they dive without being asked.
+ */
+const SENT_FOR = 0.8;
+const UNASKED = 2.8;
 
 /* -------------------------------------------------------------------------- */
 
 const LESS_MOTION = "(prefers-reduced-motion: reduce)";
 const REMEMBERED = "birds:last";
+const SUMMONS = /^\/birds\/?$/;
 const between = ([lo, hi]: number[]) => lo + (hi - lo) * Math.random();
 
 type Phase =
@@ -52,8 +62,11 @@ interface Carry {
   lasts: number;
   /** Where it last put the page, to tell when someone else has moved it. */
   put: number;
-  /** Near the end of the way down, the birds pull out of their dive. */
-  levelled: boolean;
+  /**
+   * Near the end the birds are told: on the way down to pull out of their
+   * dive, on the way up to start their loop.
+   */
+  told: boolean;
 }
 
 /**
@@ -61,8 +74,12 @@ interface Carry {
  * from the bottom of the window, flies about, and leaves. Click one, and
  * they dive: the page scrolls down after them, past the end of what is
  * written, to the flock they came from (birds.tsx). Scroll back up whenever
- * you like and it is over; stay, and after a while one of the flock comes
- * up to you and flies you back to the top.
+ * you like and it is over; stay, and after a while the flock comes down to
+ * sit, all but one, which comes up to you, flies you back to the top, does
+ * a loop and is gone.
+ *
+ * The same page at /birds sends for them: they come at once, and dive
+ * without waiting to be clicked.
  *
  * Nothing is on the page until then: the flock and the birds over the page
  * are put at the end of the document only while they are wanted.
@@ -93,6 +110,8 @@ export function Scouts() {
     /** For how long none of the flock has been in sight. */
     let unseen = 0;
     let ink = "";
+    /** They have been sent for, and have not yet gone down. */
+    let called = SUMMONS.test(window.location.pathname);
 
     const remember = () => {
       try {
@@ -195,7 +214,7 @@ export function Scouts() {
         time: 0,
         lasts: Math.min(4.2, Math.max(1.9, far / 850)),
         put: from,
-        levelled: false,
+        told: false,
       };
       after = 0;
     };
@@ -214,10 +233,12 @@ export function Scouts() {
     /** Whoever touches the page while it is being moved takes it back. */
     const letGo = () => {
       if (!carry) return;
+      const looping = carry.told;
       carry = null;
       after = 1e-6;
       if (phase === "down") flight?.leave(-1);
-      if (phase === "up") flight?.leave(1);
+      // (At the top already and into its loop, it finishes that.)
+      if (phase === "up" && !looping) flight?.leave(1);
     };
     const keys = new Set([
       "ArrowUp",
@@ -247,8 +268,8 @@ export function Scouts() {
     /** A bird or two comes up from the bottom of the window. */
     function arrive() {
       if (phase !== "idle") return;
-      if (less.matches) return;
-      if (document.hidden) return wait(4, arrive);
+      if (less.matches) return called ? still() : undefined;
+      if (document.hidden) return wait(called ? 0.5 : 4, arrive);
       remember();
       flight = new Flight(
         (Math.random() * 2 ** 32) >>> 0,
@@ -261,9 +282,30 @@ export function Scouts() {
       fly();
     }
 
+    /**
+     * Sent for by someone who has asked for less motion: no birds over the
+     * page and no flying down it, only the flock, still, where the page is
+     * put straight away. (It has a Play button: see birds.tsx.)
+     */
+    function still() {
+      const foot = sceneRef.current;
+      if (!foot) {
+        setScene(true);
+        return wait(0.05, still);
+      }
+      called = false;
+      window.scrollTo({
+        top: foot.getBoundingClientRect().top + window.scrollY,
+        behavior: "instant",
+      });
+      phase = "show";
+      unseen = 0;
+    }
+
     /** One of them was clicked: down they go, and the page after them. */
     follow.current = () => {
       if (phase !== "visit" || !flight) return;
+      called = false;
       phase = "down";
       carry = null;
       after = 0;
@@ -278,7 +320,10 @@ export function Scouts() {
       unseen = 0;
       wait(between(span), sendOff);
     };
-    /** One of the flock is asked to come and fetch whoever is watching. */
+    /**
+     * The flock is asked to finish: to come down and sit, and for the one
+     * that does not to come and fetch whoever is watching.
+     */
     function sendOff() {
       if (phase !== "show") return;
       const len = scoutLength(window.innerWidth, window.innerHeight);
@@ -327,25 +372,36 @@ export function Scouts() {
         // Has someone else moved the page since it was last put?
         if (Math.abs(y - carry.put) > 3) letGo();
         else if (move(carry, dt)) {
+          if (phase === "up" && !carry.told) flight.loopOff();
           carry = null;
           after = 1e-6;
-          if (phase === "up") flight.leave(1);
         } else if (
           phase === "down" &&
-          !carry.levelled &&
+          !carry.told &&
           carry.time > carry.lasts * 0.7
         ) {
           // Nearly there: out of the dive, and in among them.
-          carry.levelled = true;
+          carry.told = true;
           const side = flight.birds[0].x < 0 ? 0.62 : 0.38;
           flight.head(side * window.innerWidth, 0.34 * window.innerHeight);
+        } else if (
+          phase === "up" &&
+          !carry.told &&
+          carry.time > carry.lasts * 0.9
+        ) {
+          // The top, all but: a loop to finish, and away.
+          carry.told = true;
+          flight.loopOff();
         }
       } else if (after) after += dt;
 
       flight.step(dt, phase === "visit" ? 0 : scroll);
       draw();
 
-      if (phase === "visit" && flight.gone) {
+      if (phase === "visit" && called && flight.time > UNASKED) {
+        // Sent for: they do not wait to be followed.
+        follow.current();
+      } else if (phase === "visit" && flight.gone) {
         // Nobody followed: nothing happened.
         land();
         rest(AGAIN);
@@ -368,9 +424,11 @@ export function Scouts() {
       } else if (phase === "up" && !carry && flight.gone) {
         land();
         // At the top, it is over. Waved off part way, the flock is still
-        // there, and another will try later.
-        if (sight() > 0) watch(SHOW_AGAIN);
-        else rest(REST);
+        // there: it gets up again, and another will try later.
+        if (sight() > 0) {
+          birdsRef.current?.rouse();
+          watch(SHOW_AGAIN);
+        } else rest(REST);
       }
     }
 
@@ -402,7 +460,8 @@ export function Scouts() {
     window.addEventListener("pointermove", reach, { passive: true });
     window.addEventListener("resize", resize);
 
-    wait(Math.max(between(FIRST), AT_LEAST - since()), arrive);
+    if (called) wait(SENT_FOR, arrive);
+    else wait(Math.max(between(FIRST), AT_LEAST - since()), arrive);
 
     return () => {
       window.clearTimeout(timer);

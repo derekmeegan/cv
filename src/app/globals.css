@@ -253,48 +253,12 @@
 }
 
 /* Subheadings that link to themselves (components/linkable-heading.tsx).
-   The heading reads as a heading, not a link; a "#" shows on hover, and on
-   the heading a link was followed to. */
+   The heading reads as a heading, not a link. */
 .linkable-heading {
-  position: relative;
   scroll-margin-top: 1.5rem;
 }
 
 .heading-link {
   color: inherit;
   text-decoration: none;
-}
-
-.heading-link::after {
-  content: "#";
-  content: "#" / "";
-  /* Out of the flow, so the "#" never moves the words: it sits just after
-     them, or in the margin to their left where there is room. */
-  position: absolute;
-  margin-left: 0.3em;
-  font-weight: 400;
-  color: hsl(var(--muted-foreground));
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-
-.linkable-heading:hover .heading-link::after,
-.linkable-heading:target .heading-link::after,
-.heading-link:focus-visible::after {
-  opacity: 1;
-}
-
-@media (min-width: 768px) {
-  .heading-link::after {
-    top: 0;
-    right: 100%;
-    margin-left: 0;
-    margin-right: 0.4em;
-  }
-}
-
-@media print {
-  .heading-link::after {
-    display: none;
-  }
 }

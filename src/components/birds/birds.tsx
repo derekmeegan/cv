@@ -15,10 +15,13 @@ export interface BirdsHandle {
   /** Birds flying in from the page: where they are in the window. */
   welcome(arrivals: Crossing[]): void;
   /**
-   * Sends one bird up and out, to be `len` pixels long by the time it goes;
-   * `onDepart` is told when it has. False if the flock is not ready.
+   * The end of the show: everyone comes down to sit but one, and that one
+   * goes up and out, to be `len` pixels long by the time it goes; `onDepart`
+   * is told when it has. False if the flock is not ready.
    */
   sendOff(len: number): boolean;
+  /** Not the end after all: everyone sitting gets up again. */
+  rouse(): void;
 }
 
 /**
@@ -50,6 +53,7 @@ export function Birds({
       );
     },
     sendOff: (len) => flockRef.current?.sendOff(len) ?? false,
+    rouse: () => flockRef.current?.rouse(),
   }));
   const run = React.useRef<(on: boolean) => void>(() => {});
   // People who have asked for less motion get a still picture and a button;
@@ -163,7 +167,7 @@ export function Birds({
         ref={canvasRef}
         className="birds-sky"
         role="img"
-        aria-label="A flock of birds flying in a loose figure eight. Some of them come down to sit on a wire and on a rooftop for a while, then rejoin the rest."
+        aria-label="A flock of birds flying in a loose figure eight. Some of them come down to sit on the wires and on a rooftop for a while, then rejoin the rest."
       />
       {switchable ? (
         <button

@@ -4,10 +4,11 @@
  * draws (see components/birds/draw.ts).
  *
  * The picture it is after: a hundred or so birds going round and round in a
- * loose figure eight, never quite together, some circling the others, with a
- * wire and a rooftop to sit on. Groups come down and go back up, a few break
- * off on a circuit of their own, and now and then everyone sitting leaves at
- * once and the whole flock flies as one.
+ * loose figure eight, never quite together, some circling the others, with
+ * two wires and a rooftop to sit on. Groups come down and go back up, a few
+ * break off on a circuit of their own, and now and then everyone sitting
+ * leaves at once and the whole flock flies as one. At the end (sendOff) they
+ * all come down to sit, bar one.
  *
  * Space: x to the right, y up the screen, z away from you, in units of half
  * the window's shorter side. Things shrink with z, and the view looks up
@@ -209,7 +210,7 @@ export interface Perch {
   slots: Slot[];
 }
 
-/** The wire, as it is drawn: a parabola on the screen. */
+/** A wire, as it is drawn: a parabola on the screen. */
 export interface Wire {
   z: number;
   /** Its ends and its sag, in screen units. */
@@ -322,9 +323,12 @@ const mark = (): Mark => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 });
 export class Flock {
   time = 0;
   birds: Bird[] = [];
-  /** Where they sit: the wire, the roof's edge, and the box on the roof. */
+  /**
+   * Where they sit: the near wire, the roof's edge, the box on the roof, and
+   * the far wire.
+   */
   perches: Perch[] = [];
-  wire!: Wire;
+  wires: Wire[] = [];
   roof!: Roof;
   /** Birds that have flown up out of the flock, for whoever takes them on. */
   departed: Crossing[] = [];
@@ -366,7 +370,17 @@ export class Flock {
     together: 0,
   };
 
-  /* the one that leaves */
+  /* the end: everyone comes down to sit, and the one that does not leaves */
+  private roost: {
+    since: number;
+    /** The one that stays up, until it has been handed over. */
+    lone: Bird | null;
+    len: number;
+    /** When the next party goes down. */
+    next: number;
+    /** For how long everyone else has been sitting. */
+    quiet: number;
+  } | null = null;
   private exit: Vec = { x: 0, y: 0, z: 0 };
   private exitLen = 12;
   private out: Bird[] = [];
@@ -408,11 +422,12 @@ export class Flock {
     );
     for (let i = 0; i < count; i++) this.birds.push(this.hatch());
 
-    // Some start out sitting, a group on the wire and a group on the roof;
+    // Some start out sitting, a group on each wire and a group on the roof;
     // the rest are in the air.
-    const [wire, edge, box] = this.perches;
+    const [wire, edge, box, back] = this.perches;
     const sitting = Math.round(count * (0.22 + 0.1 * rand()));
-    const first = Math.round(sitting * (0.45 + 0.2 * rand()));
+    const first = Math.round(sitting * (0.3 + 0.15 * rand()));
+    const second = first + Math.round(sitting * (0.2 + 0.15 * rand()));
     const few = Math.min(box.slots.length >> 1, 1 + Math.floor(3 * rand()));
     const across = (p: Perch) => {
       const s = scaleAt(p.z);
@@ -421,7 +436,8 @@ export class Flock {
       return mix(from, to, 0.15 + 0.7 * rand());
     };
     this.seat(this.birds.slice(0, first), 0, across(wire));
-    this.seat(this.birds.slice(first, sitting - few), 1, across(edge));
+    this.seat(this.birds.slice(first, second), 3, across(back));
+    this.seat(this.birds.slice(second, sitting - few), 1, across(edge));
     this.seat(this.birds.slice(sitting - few, sitting), 2, across(box));
     for (const b of this.birds) {
       if (b.mode === "perch") {
@@ -566,8 +582,10 @@ export class Flock {
   }
 
   /**
-   * Puts up what there is to sit on: a wire across the front, and at the
-   * back on the left the top of a building, with a box on its roof.
+   * Puts up what there is to sit on: two wires across, one near and one
+   * further off and lower, and at the back on the left the top of a
+   * building, with a box on its roof. Between them there is a seat for
+   * every bird.
    */
   private hang() {
     const { hx, hy } = this;
@@ -589,28 +607,34 @@ export class Flock {
       return { z, slots };
     };
 
-    // The wire: its height is a share of the window's; how much it climbs
-    // to the right and how much it sags are shares of the width.
+    // The wires. Each: its depth, its height (a share of the window's), how
+    // much it climbs to the right and how much it sags (shares of the
+    // width).
     const reach = hx * 1.12;
-    const wire: Wire = {
-      z: -0.3,
-      x0: -reach,
-      y0: -0.635 * hy - 0.025 * hx,
-      x1: reach,
-      y1: -0.635 * hy + 0.025 * hx,
-      sag: 0.05 * Math.min(hx, 1.6),
-    };
     const edge = hx - Math.max(0.06, this.body * 2);
-    const onWire = (x: number) => {
-      const u = (x - wire.x0) / (wire.x1 - wire.x0);
-      return mix(wire.y0, wire.y1, u) - wire.sag * 4 * u * (1 - u);
+    const string = (z: number, y: number, climb: number, sag: number) => {
+      const wire: Wire = {
+        z,
+        x0: -reach,
+        y0: y * hy - climb * hx,
+        x1: reach,
+        y1: y * hy + climb * hx,
+        sag: sag * Math.min(hx, 1.6),
+      };
+      const on = (x: number) => {
+        const u = (x - wire.x0) / (wire.x1 - wire.x0);
+        return mix(wire.y0, wire.y1, u) - wire.sag * 4 * u * (1 - u);
+      };
+      return { wire, seats: perch(z, -edge, edge, on) };
     };
+    const near = string(-0.3, -0.635, 0.025, 0.05);
+    const back = string(0.55, -0.8, -0.012, 0.03);
 
     // The building, seen from below at one corner: its front runs off the
     // left of the window, its side turns away to the right, and both
     // rooflines fall away from the corner as they go.
     const z = 1;
-    const far = this.body * scaleAt(z);
+    const small = this.body * scaleAt(z);
     const wide = Math.min(0.62 * hx, 1.25);
     const cx = -hx + wide;
     const cy = -0.635 * hy + 0.23;
@@ -619,7 +643,7 @@ export class Flock {
     const ground = -hy - 0.2;
     const front = (x: number) => cy - 0.09 * (cx - x);
     const turned = (x: number) => cy - 0.36 * (x - cx);
-    const lip = 1.25 * far;
+    const lip = 1.25 * small;
 
     // On the roof: a stair head, and a mast.
     const tall = Math.min(0.15, 0.22 * wide);
@@ -669,7 +693,7 @@ export class Flock {
       }
     }
 
-    this.wire = wire;
+    this.wires = [near.wire, back.wire];
     this.roof = {
       z,
       shape: [
@@ -699,9 +723,10 @@ export class Flock {
       panes,
     };
     this.perches = [
-      perch(wire.z, -edge, edge, onWire),
+      near.seats,
       perch(z, -edge, cx - 0.4 * room(z), front),
       perch(z, b0 + 0.3 * room(z), b1 - 0.3 * room(z), head),
+      back.seats,
     ];
   }
 
@@ -1369,9 +1394,9 @@ export class Flock {
 
   /**
    * Finds room for so many on a perch, working outward from x (on the
-   * screen). A gap is left here and there, as birds do.
+   * screen). A gap is left here and there, as birds do (`gaps`: how often).
    */
-  private take(perch: number, x: number, count: number) {
+  private take(perch: number, x: number, count: number, gaps = 0.24) {
     const rand = this.rand;
     const p = this.perches[perch];
     const slots = p.slots;
@@ -1386,7 +1411,7 @@ export class Flock {
       for (const i of step === 0 ? [start] : [start + step, start - step]) {
         if (found.length >= count) break;
         if (i < 0 || i >= slots.length || slots[i].bird) continue;
-        if (rand() < 0.24) continue;
+        if (rand() < gaps) continue;
         found.push(i);
       }
     }
@@ -1438,6 +1463,8 @@ export class Flock {
       }
       p.glide = t + 4 + 7 * rand();
     }
+
+    if (this.roost) return this.settle(dt);
 
     let sitting = 0;
     let settled = 0;
@@ -1560,24 +1587,30 @@ export class Flock {
     };
   }
 
-  /** The birds of the main flock that are free to be sent somewhere. */
-  private free() {
+  /**
+   * The birds that are free to be sent somewhere: of the main flock, and up
+   * for a while; or, when everyone is coming down, anyone in the air.
+   */
+  private free(roosting = false) {
     const t = this.time;
+    const lone = this.roost?.lone;
     return this.birds.filter(
       (b) =>
         b.mode === "fly" &&
-        b.group === this.main &&
         !b.landAt &&
-        t - b.upSince > 6,
+        b !== lone &&
+        (roosting
+          ? t - b.upSince > 1
+          : b.group === this.main && t - b.upSince > 6),
     );
   }
 
   /** A party leaves the flock to sit down. */
-  private comeDown(size: number) {
-    if (size < 1) return;
+  private comeDown(size: number, roosting = false) {
     const rand = this.rand;
-    const free = this.free();
-    if (free.length < size) return;
+    const free = this.free(roosting);
+    if (roosting) size = Math.min(size, free.length);
+    if (size < 1 || free.length < size) return;
 
     const m = this.m1;
     this.main.trail.newest(m);
@@ -1588,13 +1621,21 @@ export class Flock {
     // when the flock is over that way, and the box on it only for a few.
     const room = this.perches.map((p) => p.slots.filter((q) => !q.bird).length);
     const over = at < this.roof.shape[2] + 0.4 ? 1.6 : 0.35;
-    const odds = [room[0], room[1] * over, size <= room[2] * 0.6 ? room[2] : 0];
-    let pick = rand() * (odds[0] + odds[1] + odds[2]);
+    const odds = [
+      room[0],
+      room[1] * over,
+      roosting || size <= room[2] * 0.6 ? room[2] : 0,
+      room[3] * 0.8,
+    ];
+    let pick = rand() * (odds[0] + odds[1] + odds[2] + odds[3]);
     let perch = 0;
-    while (perch < 2 && pick >= odds[perch]) pick -= odds[perch++];
+    while (perch < 3 && pick >= odds[perch]) pick -= odds[perch++];
     const p = this.perches[perch];
     const ends = [p.slots[0], p.slots[p.slots.length - 1]];
     const height = ((ends[0].y + ends[1].y) / 2) * scaleAt(p.z);
+    // With everyone coming down there may be no seats to spare for gaps.
+    const spare = (room[0] + room[1] + room[2] + room[3]) / free.length;
+    const gaps = !roosting ? 0.24 : spare > 1.7 ? 0.2 : spare > 1.3 ? 0.08 : 0;
 
     // A place ahead of the flock, as far along as it is down, so that the
     // way there is a slant and not a drop. If that is off the edge, they
@@ -1605,7 +1646,7 @@ export class Flock {
     let x = at + ahead;
     if (Math.abs(x) > edge) x = at - ahead;
     x = clamp(x, -edge, edge);
-    const slots = this.take(perch, x, size);
+    const slots = this.take(perch, x, size, gaps);
     if (!slots.length) return;
 
     // The ones nearest it go, the nearest first.
@@ -1890,14 +1931,16 @@ export class Flock {
   }
 
   /**
-   * One bird leaves the flock for the top of the window, toward you, until
-   * it is drawn `len` pixels long; then it is no longer in the flock, and is
-   * waiting in `departed`. False if there is no bird to send.
+   * The end of the show. Everyone comes down to sit, a party at a time, bar
+   * one; when the rest are down, that one leaves for the top of the window,
+   * toward you, until it is drawn `len` pixels long. Then it is no longer in
+   * the flock, and is waiting in `departed`. False if there is no bird to
+   * send.
    */
   sendOff(len: number) {
-    if (this.birds.some((b) => b.mode === "leave")) return true;
-    // Somebody near the front and the middle, for choice already climbing.
-    let best: Bird | null = null;
+    if (this.roost) return true;
+    // The one: somebody near the front and the middle, for choice.
+    let lone: Bird | null = null;
     let least = Infinity;
     for (const b of this.birds) {
       if (b.mode !== "fly" || b.landAt) continue;
@@ -1905,30 +1948,87 @@ export class Flock {
       const cost =
         Math.abs(b.x * s) / this.hx +
         Math.abs(b.y * s - 0.1 * this.hy) / this.hy +
-        0.8 * Math.abs(b.z + 0.5) +
-        (b.vy < 0 ? 0.3 : 0);
+        0.8 * Math.abs(b.z + 0.5);
       if (cost < least) {
         least = cost;
-        best = b;
+        lone = b;
       }
     }
-    if (!best) {
-      best = this.birds.find((b) => b.mode === "perch") ?? null;
-      if (!best) return false;
-      this.takeOff(best, this.main);
+    if (!lone) {
+      lone = this.birds.find((b) => b.mode === "perch") ?? null;
+      if (!lone) return false;
+      this.takeOff(lone, this.main);
     }
-    const b = best;
+    lone.mate = null;
+    lone.spin = 0;
+    lone.keen = 1;
+    const t = this.time;
+    this.roost = { since: t, lone, len, next: t + 0.3, quiet: 0 };
+    // Nobody who was about to get up does.
+    for (const b of this.birds) {
+      if (b.mode !== "perch") continue;
+      b.leaveAt = 0;
+      b.joining = null;
+    }
+    return true;
+  }
+
+  /** Everyone is to sit: sends the next party down, and the one off after. */
+  private settle(dt: number) {
+    const r = this.roost!;
+    const t = this.time;
+    const rand = this.rand;
+    // Bands come home first.
+    for (const g of this.bands) {
+      for (const b of this.birds) {
+        if (b.group === g) this.enlist(b, this.main);
+        if (b.joining === g) b.joining = this.main;
+      }
+    }
+    this.bands.length = 0;
+
+    let up = 0;
+    let down = true;
+    for (const b of this.birds) {
+      if (b === r.lone || b.mode === "leave") continue;
+      if (b.mode !== "perch" || b.leaveAt) down = false;
+      if (b.mode === "fly" && !b.landAt) up++;
+    }
+    if (up > 0 && t >= r.next) {
+      const crowd = this.birds.length / 60;
+      this.comeDown(Math.round((7 + 8 * rand()) * crowd), true);
+      r.next = t + 0.45 + 0.6 * rand();
+    }
+    r.quiet = down ? r.quiet + dt : 0;
+
+    // The rest are down (or have had long enough): off it goes.
+    const b = r.lone;
+    if (!b || b.mode !== "fly" || (r.quiet < 1 && t - r.since < 20)) return;
     const s = scaleAt(-0.8);
     const x = b.x * scaleAt(b.z) + (Math.sign(b.vx) || 1) * 0.3;
     this.exit.x = clamp(x, -0.55 * this.hx, 0.55 * this.hx) / s;
     this.exit.y = (0.6 * this.hy) / s;
     this.exit.z = -0.8;
-    this.exitLen = len;
+    this.exitLen = r.len;
     b.mode = "leave";
-    b.leftAt = this.time;
-    b.mate = null;
-    b.spin = 0;
-    return true;
+    b.leftAt = t;
+  }
+
+  /**
+   * Undoes the end of the show: everyone gets up again and the flock flies
+   * as before. (The one that left stays gone.)
+   */
+  rouse() {
+    if (!this.roost) return;
+    this.roost = null;
+    this.everyoneUp();
+    const t = this.time;
+    const p = this.plan;
+    p.together = t + 14;
+    p.land = p.together + 2;
+    p.rise = p.land + 8;
+    p.split = p.together + 6;
+    p.flush = t + 60;
   }
 
   private handOver(b: Bird) {
@@ -1945,5 +2045,6 @@ export class Flock {
       bird: b,
     });
     this.out.push(b);
+    if (this.roost?.lone === b) this.roost.lone = null;
   }
 }
