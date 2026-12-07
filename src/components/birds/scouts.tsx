@@ -34,6 +34,18 @@ const SHOW_AGAIN = [20, 35];
  */
 const SENT_FOR = 0.8;
 const UNASKED = 2.8;
+/**
+ * While the flock is being led about nobody comes to fetch you: not until
+ * it has been left alone for this long.
+ */
+const LED = 12;
+/** Up the page with one bird: left alone for this long, it goes. */
+const ALONE = 14;
+/**
+ * A swipe is the finger or the mouse going this fast (pixels a second) into
+ * the top or the bottom of the window.
+ */
+const SWIPE = 300;
 
 /* -------------------------------------------------------------------------- */
 
@@ -51,6 +63,8 @@ type Phase =
   | "down"
   /** The flock, at the foot of the page. */
   | "show"
+  /** Up the page again with one bird, which goes where it is led. */
+  | "with"
   /** One of the flock is leading the way back to the top. */
   | "up";
 
@@ -77,6 +91,12 @@ interface Carry {
  * you like and it is over; stay, and after a while the flock comes down to
  * sit, all but one, which comes up to you, flies you back to the top, does
  * a loop and is gone.
+ *
+ * The flock goes where a finger or a mouse leads it (that part is in
+ * birds.tsx). Sweep up to the top of the window, or scroll up, and one bird
+ * comes with you into the page while the rest sit down; it follows you
+ * about up there. Sweep down to the foot of the window, or scroll back down,
+ * and it takes you back to the flock, which gets up again.
  *
  * The same page at /birds sends for them: they come at once, and dive
  * without waiting to be clicked.
@@ -112,6 +132,29 @@ export function Scouts() {
     let ink = "";
     /** They have been sent for, and have not yet gone down. */
     let called = SUMMONS.test(window.location.pathname);
+    /** The finger or the mouse: where it is in the window, and where it went down. */
+    const hand = {
+      x: window.innerWidth / 2,
+      y: window.innerHeight / 2,
+      touch: false,
+      downAt: 0,
+      downX: 0,
+      downY: 0,
+      /** How fast it is going down the window (up is less than nothing). */
+      fall: 0,
+    };
+    /** Where it has been for the last fifth of a second: time, y, and again. */
+    const track: number[] = [];
+    /** When it last moved, and when the flock was last left or come back to. */
+    let moved = -1e9;
+    let turned = -1e9;
+    /** With one bird: it has been left alone, and is on its way out. */
+    let going = false;
+    /** On the way down: led there, by the one bird. */
+    let led = false;
+    /** How many fingers are on the glass, and how long the page has been still. */
+    let fingers = 0;
+    let rested = 0;
 
     const remember = () => {
       try {
@@ -141,6 +184,8 @@ export function Scouts() {
       phase = "idle";
       flight = null;
       carry = null;
+      going = false;
+      led = false;
       setAloft(false);
       setScene(false);
       wait(Math.max(between(span), AT_LEAST - since()), arrive);
@@ -205,14 +250,16 @@ export function Scouts() {
 
     const deepest = () =>
       document.documentElement.scrollHeight - window.innerHeight;
-    const take = (to: () => number) => {
+    const take = (to: () => number, quick = false) => {
       const from = window.scrollY;
       const far = Math.abs(Math.min(to(), deepest()) - from);
       carry = {
         from,
         to,
         time: 0,
-        lasts: Math.min(4.2, Math.max(1.9, far / 850)),
+        lasts: quick
+          ? Math.min(2.2, Math.max(1.1, far / 900))
+          : Math.min(4.2, Math.max(1.9, far / 850)),
         put: from,
         told: false,
       };
@@ -236,7 +283,12 @@ export function Scouts() {
       const looping = carry.told;
       carry = null;
       after = 1e-6;
-      if (phase === "down") flight?.leave(-1);
+      if (phase === "down" && led) {
+        // Stopped on the way back down: the bird stays with whoever did.
+        phase = "with";
+        led = false;
+        flight?.follow(hand.x, hand.y);
+      } else if (phase === "down") flight?.leave(-1);
       // (At the top already and into its loop, it finishes that.)
       if (phase === "up" && !looping) flight?.leave(1);
     };
@@ -317,6 +369,7 @@ export function Scouts() {
     /** The flock is on its own now, for a while. */
     const watch = (span: number[]) => {
       phase = "show";
+      led = false;
       unseen = 0;
       wait(between(span), sendOff);
     };
@@ -327,10 +380,67 @@ export function Scouts() {
     function sendOff() {
       if (phase !== "show") return;
       const len = scoutLength(window.innerWidth, window.innerHeight);
+      // Not while they are being led about.
+      if (performance.now() - moved < LED * 1000) return wait(4, sendOff);
       // Only if they are watching; and it may not be ready to send one.
       if (sight() < 0.6 || document.hidden || !birdsRef.current?.sendOff(len))
         wait(3, sendOff);
     }
+
+    /**
+     * Up the page and away from the flock, with one of them: the one nearest
+     * the hand. The rest sit down. `carried`: the page is moved up as well,
+     * a window's height (otherwise whoever it is has moved it themselves).
+     */
+    const comeAway = (carried: boolean) => {
+      if (phase !== "show" || less.matches) return;
+      const from = birdsRef.current?.comeAway(hand.x, hand.y);
+      if (!from) return;
+      window.clearTimeout(timer);
+      turned = moved = performance.now();
+      phase = "with";
+      going = false;
+      flight = new Flight(
+        (Math.random() * 2 ** 32) >>> 0,
+        window.innerWidth,
+        window.innerHeight,
+      );
+      flight.adopt(from);
+      flight.follow(hand.x, hand.y);
+      const foot = sceneRef.current;
+      if (carried && foot)
+        take(
+          () =>
+            foot.getBoundingClientRect().top +
+            window.scrollY -
+            window.innerHeight,
+          true,
+        );
+      setAloft(true);
+      fly();
+    };
+
+    /**
+     * Back down to the flock, the one bird first. `carried`: the page is
+     * taken down after it (otherwise it is down there already).
+     */
+    const goBack = (carried: boolean) => {
+      if (phase !== "with" || !flight || going) return;
+      turned = performance.now();
+      phase = "down";
+      led = true;
+      carry = null;
+      if (carried) {
+        // (The next frame takes the page down after it.)
+        after = 0;
+        flight.lead(1);
+      } else {
+        after = 1e-6;
+        const top = sceneRef.current?.getBoundingClientRect().top ?? 0;
+        flight.head(hand.x, (Math.max(top, 0) + window.innerHeight) / 2);
+        birdsRef.current?.rouse();
+      }
+    };
     /** It has left the flock: up the page with it. */
     depart.current = (bird) => {
       if (phase !== "show") return;
@@ -366,7 +476,7 @@ export function Scouts() {
       if (phase === "down" && !carry && !after && sceneRef.current) {
         // The flock is in place at the foot of the page: off we go.
         const foot = sceneRef.current;
-        take(() => foot.getBoundingClientRect().top + window.scrollY);
+        take(() => foot.getBoundingClientRect().top + window.scrollY, led);
       }
       if (carry) {
         // Has someone else moved the page since it was last put?
@@ -380,10 +490,12 @@ export function Scouts() {
           !carry.told &&
           carry.time > carry.lasts * 0.7
         ) {
-          // Nearly there: out of the dive, and in among them.
+          // Nearly there: out of the dive, and in among them. (If they
+          // were left sitting, this is when they get up.)
           carry.told = true;
           const side = flight.birds[0].x < 0 ? 0.62 : 0.38;
           flight.head(side * window.innerWidth, 0.34 * window.innerHeight);
+          if (led) birdsRef.current?.rouse();
         } else if (
           phase === "up" &&
           !carry.told &&
@@ -416,10 +528,40 @@ export function Scouts() {
           birdsRef.current.welcome(flight.crossings());
           land();
           watch(SHOW);
+        } else if (led && seen < 0.3 && after > 1.2) {
+          // Led back down, but the page has gone up again: so does it.
+          phase = "with";
+          led = false;
+          flight.follow(hand.x, hand.y);
         } else if (flight.gone) {
           // Called off on the way down: they went on without you.
           land();
           watch(SHOW);
+        }
+      } else if (phase === "with") {
+        if (going) {
+          // Left alone, it has done its loop and gone: that is the end.
+          if (flight.gone) {
+            land();
+            rest(REST);
+          }
+        } else if (carry) {
+          // (On the way up.)
+        } else if (hand.touch) {
+          // A finger cannot move the page from on top of the flock, so
+          // once it has brought a good part of it into the window and let
+          // go, the bird takes the page the rest of the way.
+          rested = Math.abs(scroll) < 20 && !fingers ? rested + dt : 0;
+          if (rested > 0.25 && sight() > 0.25) goBack(true);
+        } else if (sight() > 0.6) goBack(false);
+        if (
+          phase === "with" &&
+          !going &&
+          !carry &&
+          performance.now() - moved > ALONE * 1000
+        ) {
+          going = true;
+          flight.loopOff();
         }
       } else if (phase === "up" && !carry && flight.gone) {
         land();
@@ -434,19 +576,126 @@ export function Scouts() {
 
     /* --- watching the page -------------------------------------------------- */
 
-    // Reaching for one slows them down enough to be caught.
-    const reach = (event: PointerEvent) => {
-      if (phase !== "visit" || !flight) return;
-      const x = event.clientX - window.innerWidth / 2;
-      const y = window.innerHeight / 2 - event.clientY;
-      const near = flight.birds.some((b) => Math.hypot(b.x - x, b.y - y) < 130);
-      flight.ease = near ? 0.45 : 1;
+    // The finger or the mouse has moved.
+    const point = (event: PointerEvent) => {
+      const now = performance.now();
+      hand.x = event.clientX;
+      hand.y = event.clientY;
+      hand.touch = event.pointerType === "touch";
+      moved = now;
+      track.push(now, hand.y);
+      while (track.length > 2 && track[0] < now - 200) track.splice(0, 2);
+      hand.fall =
+        track.length > 2
+          ? ((hand.y - track[1]) / Math.max(1, now - track[0])) * 1000
+          : 0;
+      const edge = Math.max(56, 0.11 * window.innerHeight);
+      const ready = now - turned > 900 && !carry;
+      if (phase === "visit" && flight) {
+        // Reaching for one slows them down enough to be caught.
+        const x = hand.x - window.innerWidth / 2;
+        const y = window.innerHeight / 2 - hand.y;
+        const near = flight.birds.some(
+          (b) => Math.hypot(b.x - x, b.y - y) < 130,
+        );
+        flight.ease = near ? 0.45 : 1;
+      } else if (phase === "with" && flight && !going) {
+        flight.follow(hand.x, hand.y);
+        // A mouse swept down to the foot of the window: back to the flock.
+        // (A finger going that way is moving the page, the other way.)
+        if (
+          ready &&
+          !hand.touch &&
+          hand.y > window.innerHeight - edge &&
+          hand.fall > SWIPE
+        )
+          goBack(true);
+      } else if (phase === "show") {
+        // Swept up to the top of the window: up the page, with one of them.
+        if (ready && hand.y < edge && hand.fall < -SWIPE && sight() > 0.6)
+          comeAway(true);
+      }
+    };
+    const press = (event: PointerEvent) => {
+      hand.x = hand.downX = event.clientX;
+      hand.y = hand.downY = event.clientY;
+      hand.touch = event.pointerType === "touch";
+      hand.downAt = moved = performance.now();
+      track.length = 0;
+    };
+    // At the flock a finger cannot move the page (it leads the birds), so a
+    // flick of one, up or down, is taken for wanting the page back.
+    const lift = (event: PointerEvent) => {
+      if (phase !== "show" || event.pointerType !== "touch") return;
+      const now = performance.now();
+      const dx = event.clientX - hand.downX;
+      const dy = event.clientY - hand.downY;
+      if (
+        now - hand.downAt < 320 &&
+        Math.abs(dy) > 70 &&
+        Math.abs(dy) > 1.4 * Math.abs(dx) &&
+        now - turned > 900 &&
+        sight() > 0.6
+      )
+        comeAway(true);
+    };
+    // A finger that is moving the page does not say where it is any other
+    // way.
+    const touch = (event: TouchEvent) => {
+      letGo();
+      fingers = event.touches.length;
+      const at = event.touches[0];
+      if (!at) return;
+      hand.x = at.clientX;
+      hand.y = at.clientY;
+      hand.touch = true;
+      moved = performance.now();
+      if (phase === "with" && flight && !going) flight.follow(hand.x, hand.y);
+    };
+    const drag = (event: TouchEvent) => {
+      const at = event.touches[0];
+      if (!at) return;
+      hand.x = at.clientX;
+      hand.y = at.clientY;
+      moved = performance.now();
+      if (phase === "with" && flight && !going) flight.follow(hand.x, hand.y);
+    };
+    const lifted = (event: TouchEvent) => {
+      fingers = event.touches.length;
+    };
+    // A mouse swept right out of the window, by the top or the bottom.
+    const out = (event: MouseEvent) => {
+      const now = performance.now();
+      if (now - turned < 900 || carry || now - moved > 150) return;
+      if (
+        phase === "show" &&
+        event.clientY <= 0 &&
+        hand.fall < -SWIPE &&
+        sight() > 0.6
+      )
+        comeAway(true);
+      else if (
+        phase === "with" &&
+        event.clientY >= window.innerHeight - 1 &&
+        hand.fall > SWIPE
+      )
+        goBack(true);
     };
     const resize = () => flight?.resize(window.innerWidth, window.innerHeight);
 
     // Is the flock in sight? Out of it for a moment, having been watched,
     // means whoever it was has gone back to reading: it is put away.
     const look = window.setInterval(() => {
+      // Scrolled most of the way off the flock: one of them comes too.
+      // (On a phone the page goes the rest of the way up too: a finger
+      // could not move it from on top of what is left of the flock.)
+      if (
+        phase === "show" &&
+        sceneRef.current &&
+        sight() < 0.5 &&
+        performance.now() - turned > 600
+      )
+        comeAway(hand.touch && sight() > 0.02);
       if (phase !== "show" || sight() > 0) unseen = 0;
       else if ((unseen += 0.25) >= 1.5) {
         window.clearTimeout(timer);
@@ -455,9 +704,15 @@ export function Scouts() {
     }, 250);
 
     window.addEventListener("wheel", letGo, { passive: true });
-    window.addEventListener("touchstart", letGo, { passive: true });
+    window.addEventListener("touchstart", touch, { passive: true });
+    window.addEventListener("touchmove", drag, { passive: true });
+    window.addEventListener("touchend", lifted, { passive: true });
+    window.addEventListener("touchcancel", lifted, { passive: true });
     window.addEventListener("keydown", key);
-    window.addEventListener("pointermove", reach, { passive: true });
+    window.addEventListener("pointermove", point, { passive: true });
+    window.addEventListener("pointerdown", press, { passive: true });
+    window.addEventListener("pointerup", lift, { passive: true });
+    document.documentElement.addEventListener("mouseleave", out);
     window.addEventListener("resize", resize);
 
     if (called) wait(SENT_FOR, arrive);
@@ -468,9 +723,15 @@ export function Scouts() {
       window.clearInterval(look);
       cancelAnimationFrame(frame);
       window.removeEventListener("wheel", letGo);
-      window.removeEventListener("touchstart", letGo);
+      window.removeEventListener("touchstart", touch);
+      window.removeEventListener("touchmove", drag);
+      window.removeEventListener("touchend", lifted);
+      window.removeEventListener("touchcancel", lifted);
       window.removeEventListener("keydown", key);
-      window.removeEventListener("pointermove", reach);
+      window.removeEventListener("pointermove", point);
+      window.removeEventListener("pointerdown", press);
+      window.removeEventListener("pointerup", lift);
+      document.documentElement.removeEventListener("mouseleave", out);
       window.removeEventListener("resize", resize);
     };
   }, []);

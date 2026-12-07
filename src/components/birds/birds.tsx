@@ -22,6 +22,12 @@ export interface BirdsHandle {
   sendOff(len: number): boolean;
   /** Not the end after all: everyone sitting gets up again. */
   rouse(): void;
+  /**
+   * Whoever was leading the flock is off up the page: the bird nearest this
+   * place in the window goes with them, out of the flock at once (where it
+   * is comes back), and the rest come down to sit until they are roused.
+   */
+  comeAway(x: number, y: number): Crossing | null;
 }
 
 /**
@@ -54,7 +60,21 @@ export function Birds({
     },
     sendOff: (len) => flockRef.current?.sendOff(len) ?? false,
     rouse: () => flockRef.current?.rouse(),
+    comeAway(x, y) {
+      const canvas = canvasRef.current;
+      const flock = flockRef.current;
+      if (!canvas || !flock) return null;
+      const box = canvas.getBoundingClientRect();
+      const from = flock.comeAway(
+        (x - box.left - box.width / 2) / flock.unit,
+        (box.height / 2 - (y - box.top)) / flock.unit,
+      );
+      settle.current();
+      return from && { ...from, x: from.x + box.left, y: from.y + box.top };
+    },
   }));
+  /** Has the flock keep going out of sight, while it is settling. */
+  const settle = React.useRef(() => {});
   const run = React.useRef<(on: boolean) => void>(() => {});
   // People who have asked for less motion get a still picture and a button;
   // nobody else needs one.
@@ -99,6 +119,12 @@ export function Birds({
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
       flock.step(dt);
+      if (!seen) {
+        // Out of sight, and only going so that everyone gets sat down.
+        if (flock.settling) frame = requestAnimationFrame(tick);
+        else frame = 0;
+        return;
+      }
       paint(ctx, flock, width, height, look);
       if (flock.departed.length) {
         const box = canvas.getBoundingClientRect();
@@ -115,13 +141,14 @@ export function Birds({
     let wanted = true;
     let seen = false;
     const go = () => {
-      const on = wanted && seen;
+      const on = wanted && (seen || flock.settling);
       if (on === (frame !== 0)) return;
       cancelAnimationFrame(frame);
       frame = 0;
       last = 0;
       if (on) frame = requestAnimationFrame(tick);
     };
+    settle.current = go;
     run.current = (on) => {
       wanted = on;
       setPlaying(on);
@@ -141,6 +168,20 @@ export function Birds({
     prefer();
     less.addEventListener("change", prefer);
 
+    // A finger or a mouse leads the flock about: a finger for as long as
+    // it is down, a mouse for as long as it keeps moving.
+    const lead = (event: PointerEvent) => {
+      const box = canvas.getBoundingClientRect();
+      flock.beckon(
+        (event.clientX - box.left - width / 2) / flock.unit,
+        (height / 2 - (event.clientY - box.top)) / flock.unit,
+        event.pointerType !== "mouse",
+      );
+    };
+    const drop = (event: PointerEvent) => {
+      if (event.type === "pointerleave" || event.pointerType !== "mouse")
+        flock.letBe();
+    };
     // A click or a tap is a fright: whoever is sitting near it takes off.
     const fright = (event: PointerEvent) => {
       const box = canvas.getBoundingClientRect();
@@ -148,8 +189,13 @@ export function Birds({
         (event.clientX - box.left - width / 2) / flock.unit,
         (height / 2 - (event.clientY - box.top)) / flock.unit,
       );
+      lead(event);
     };
     canvas.addEventListener("pointerdown", fright);
+    canvas.addEventListener("pointermove", lead);
+    canvas.addEventListener("pointerup", drop);
+    canvas.addEventListener("pointercancel", drop);
+    canvas.addEventListener("pointerleave", drop);
 
     return () => {
       cancelAnimationFrame(frame);
@@ -158,6 +204,10 @@ export function Birds({
       sight.disconnect();
       less.removeEventListener("change", prefer);
       canvas.removeEventListener("pointerdown", fright);
+      canvas.removeEventListener("pointermove", lead);
+      canvas.removeEventListener("pointerup", drop);
+      canvas.removeEventListener("pointercancel", drop);
+      canvas.removeEventListener("pointerleave", drop);
     };
   }, []);
 

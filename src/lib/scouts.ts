@@ -12,6 +12,7 @@
  *   head   — make for a point in the window
  *   leave  — off the top, or off the bottom
  *   loop   — once round a circle where they are, and off one side
+ *   follow — after a finger or a mouse, wherever it goes, and round it
  */
 
 import {
@@ -52,6 +53,7 @@ type Task =
   | { kind: "route"; points: number[]; at: number; since: number }
   | { kind: "lead"; x: number; y: number }
   | { kind: "head"; x: number; y: number }
+  | { kind: "follow"; x: number; y: number; angle: number; turn: number }
   | { kind: "leave"; x: number; y: number };
 
 export class Scouts {
@@ -207,6 +209,35 @@ export class Scouts {
     this.task = { kind: "head", x: x - this.hw, y: this.hh - y };
   }
 
+  /**
+   * Goes wherever it is led: after this place in the window (pixels from
+   * its top left), and round and round it once it is there, since it cannot
+   * stop. Call it again whenever the place moves.
+   */
+  follow(x: number, y: number) {
+    const edge = 3 * this.len;
+    const px = clamp(x - this.hw, -this.hw + edge, this.hw - edge);
+    const py = clamp(this.hh - y, -this.hh + edge, this.hh - edge);
+    const task = this.task;
+    if (task.kind === "follow") {
+      task.x = px;
+      task.y = py;
+    } else {
+      this.task = {
+        kind: "follow",
+        x: px,
+        y: py,
+        angle: this.rand() * 6.283,
+        turn: this.rand() < 0.5 ? -1 : 1,
+      };
+    }
+  }
+
+  /** Is it being led about? */
+  get following() {
+    return this.task.kind === "follow";
+  }
+
   /** Off the top of the window (1), or off the bottom (-1). */
   leave(dir: 1 | -1) {
     const first = this.birds[0];
@@ -259,6 +290,7 @@ export class Scouts {
   /** Are they all out of the window, with nothing left to do in it? */
   get gone() {
     const task = this.task;
+    if (task.kind === "follow") return false;
     if (task.kind === "route" && task.at < task.points.length - 3) return false;
     const edge = 2.5 * this.len;
     return this.birds.every(
@@ -336,6 +368,24 @@ export class Scouts {
         ax = (wx - b.vx) * 4 + this.speed * 0.3 * b.gx;
         ay = (wy - b.vy) * 4 + this.speed * 0.25 * b.gy;
         most = this.speed * 4;
+      } else if (task.kind === "follow") {
+        // After the hand; and near it, slower, round a ring about it.
+        const slow = 0.62;
+        const r = Math.max(2.6 * this.len, (speed * slow) / (TURN * 1.45));
+        task.angle += ((task.turn * speed * slow) / r) * dt;
+        const x = task.x + r * Math.cos(task.angle) + i * 3 * this.len;
+        const y = task.y + r * Math.sin(task.angle);
+        const dx = x - b.x;
+        const dy = y - b.y;
+        const far = Math.hypot(dx, dy) || 1;
+        const away = Math.hypot(task.x - b.x, task.y - b.y);
+        const go =
+          speed *
+          clamp(slow + (away - r) / (7 * this.len), slow, 1.6) *
+          (1 - 0.12 * (dy / far));
+        ax = ((dx / far) * go - b.vx) * 3.4 + speed * 0.3 * b.gx;
+        ay = ((dy / far) * go - b.vy) * 3.4 + speed * 0.25 * b.gy;
+        most = speed * TURN * 1.7;
       } else if (i > 0 && task.kind !== "leave") {
         // Along the way the first one went, a moment behind it, drifting
         // from one side of its line to the other.

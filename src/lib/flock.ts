@@ -7,8 +7,10 @@
  * loose figure eight, never quite together, some circling the others, with
  * two wires and a rooftop to sit on. Groups come down and go back up, a few
  * break off on a circuit of their own, and now and then everyone sitting
- * leaves at once and the whole flock flies as one. At the end (sendOff) they
- * all come down to sit, bar one.
+ * leaves at once and the whole flock flies as one. A finger or a mouse can
+ * lead them about (beckon). At the end (sendOff), or when whoever was
+ * leading them goes off up the page with one of them (comeAway), they all
+ * come down to sit.
  *
  * Space: x to the right, y up the screen, z away from you, in units of half
  * the window's shorter side. Things shrink with z, and the view looks up
@@ -63,6 +65,13 @@ const CLOSED_UP = 0.25;
 const ROOM = { x: 0.5, y: 0.26, z: 0.4 };
 /** How many of its neighbours a bird goes by, and the share that are keen. */
 const NEIGHBOURS = 7;
+/**
+ * Led by a finger or a mouse: how wide the ring is that they fly round it
+ * (they cannot stop at it), and how long a mouse that has stopped moving is
+ * still followed, in seconds.
+ */
+const RING = 0.24;
+const GIVEN_UP = 4;
 const KEEN = 0.35;
 
 /* -------------------------------------------------------------------------- */
@@ -370,6 +379,15 @@ export class Flock {
     together: 0,
   };
 
+  /* led about: where the finger or the mouse is, on the screen */
+  private hand: { x: number; y: number; at: number; held: boolean } | null =
+    null;
+  /** How far the leader has gone over to it: 0 round the eight, 1 after it. */
+  private pull = 0;
+  /** The leader as it is led, and how far round the ring. */
+  private chase = mark();
+  private ring = 0;
+
   /* the end: everyone comes down to sit, and the one that does not leaves */
   private roost: {
     since: number;
@@ -380,6 +398,8 @@ export class Flock {
     next: number;
     /** For how long everyone else has been sitting. */
     quiet: number;
+    /** No waiting about: whoever led them has left with one of them. */
+    hurry: boolean;
   } | null = null;
   private exit: Vec = { x: 0, y: 0, z: 0 };
   private exitLen = 12;
@@ -771,7 +791,10 @@ export class Flock {
     while (trail.time + STEP <= until) {
       const t = trail.time + STEP;
       if (g.circuit) this.round(g.circuit, p);
-      else this.eight(t, p);
+      else {
+        this.eight(t, p);
+        this.led(t, p);
+      }
       const first = trail.empty;
       trail.newest(last);
       trail.push(
@@ -827,6 +850,59 @@ export class Flock {
       out.y += k * s.y;
       out.z += k * s.z;
     }
+  }
+
+  /**
+   * Turns the main leader aside from the eight to wherever it is being led,
+   * and lets it back when it is not. What is led is a point that flies as
+   * they do, after the hand and then round it; the leader goes over to that
+   * point by degrees, and back by degrees.
+   */
+  private led(t: number, p: Vec) {
+    const hand = this.hand;
+    const on = !!hand && (hand.held || t - hand.at < GIVEN_UP);
+    const c = this.chase;
+    this.pull = clamp(this.pull + (on ? 2.4 : -0.7) * STEP, 0, 1);
+    if (!on && this.pull === 0) {
+      // Left alone: the point keeps up with the leader, ready to be led.
+      c.vx = (p.x - c.x) / STEP;
+      c.vy = (p.y - c.y) / STEP;
+      c.vz = (p.z - c.z) / STEP;
+      c.x = p.x;
+      c.y = p.y;
+      c.z = p.z;
+      return;
+    }
+    // Where it is making for: round the hand, a ring seen from below and
+    // one side; or, let go, the leader on the eight.
+    let x = p.x;
+    let y = p.y;
+    let z = p.z;
+    if (on) {
+      const a = (this.ring += (this.cruise * STEP) / RING);
+      z = -0.25 + 0.3 * Math.sin(a + 0.7);
+      const s = scaleAt(z);
+      x = (hand.x + RING * Math.cos(a)) / s;
+      y = (hand.y + 0.5 * RING * Math.sin(a)) / s;
+    }
+    const dx = x - c.x;
+    const dy = y - c.y;
+    const dz = z - c.z;
+    const far = Math.hypot(dx, dy, dz) || 1e-6;
+    // At flying speed, and faster the further there is to go.
+    const go = this.cruise * clamp(0.85 + 0.9 * far, 0.9, 1.8);
+    const k = Math.min(1, STEP * 4);
+    c.vx += ((dx / far) * go - c.vx) * k;
+    c.vy += ((dy / far) * go - c.vy) * k;
+    c.vz += ((dz / far) * go - c.vz) * k;
+    c.x += c.vx * STEP;
+    c.y += c.vy * STEP;
+    c.z += c.vz * STEP;
+    // Smoothly over to it, and smoothly back.
+    const w = this.pull * this.pull * (3 - 2 * this.pull);
+    p.x += (c.x - p.x) * w;
+    p.y += (c.y - p.y) * w;
+    p.z += (c.z - p.z) * w;
   }
 
   /** A band's leader: round its own circle, which drifts to a place of its own. */
@@ -1439,8 +1515,9 @@ export class Flock {
             : 0.06 + 0.26 * rand();
       p.mood = t + 8 + 11 * rand();
     }
-    const goal = together ? 1 : this.syncGoal;
-    this.sync += (goal - this.sync) * Math.min(1, dt / 2.2);
+    // Led about, they close up behind whoever is leading them.
+    const goal = together ? 1 : Math.max(this.syncGoal, 0.85 * this.pull);
+    this.sync += (goal - this.sync) * Math.min(1, dt / (2.2 - this.pull));
 
     if (t >= p.swerve) {
       this.swerve();
@@ -1893,6 +1970,86 @@ export class Flock {
   }
 
   /**
+   * Somebody is leading them, with a finger or a mouse: the main flock makes
+   * for that place on the screen (measured as for startle), and goes round
+   * it when it gets there. Birds still come down to sit and go off on their
+   * own as they please. `held` is a finger that is down, followed until it
+   * lifts; a mouse is given up on when it has not moved for a while.
+   */
+  beckon(x: number, y: number, held: boolean) {
+    const hand = (this.hand ??= { x, y, at: 0, held });
+    hand.x = clamp(x, -this.hx + 0.12, this.hx - 0.12);
+    hand.y = clamp(y, -this.hy + 0.2, this.hy - 0.12);
+    hand.at = this.time;
+    hand.held = held;
+  }
+
+  /** Nobody is leading them any more. */
+  letBe() {
+    this.hand = null;
+  }
+
+  /**
+   * Whoever was leading them is leaving, up the page, and one bird goes
+   * too: the one nearest that place on the screen. It is out of the flock at
+   * once, and where it is in the picture is what comes back. The rest come
+   * down to sit, without hanging about, until they are roused.
+   */
+  comeAway(x: number, y: number): Crossing | null {
+    const t = this.time;
+    let one = this.roost?.lone ?? null;
+    if (!one || !this.birds.includes(one)) {
+      one = null;
+      let least = Infinity;
+      for (const b of this.birds) {
+        if (b.mode === "leave") continue;
+        const s = scaleAt(b.z);
+        // Somebody in the air and near, for choice.
+        const cost =
+          Math.hypot(b.x * s - x, b.y * s - y) +
+          0.4 * Math.abs(b.z + 0.3) +
+          (b.mode === "fly" && !b.landAt ? 0 : 10);
+        if (cost < least) {
+          least = cost;
+          one = b;
+        }
+      }
+    }
+    if (!one) return null;
+    if (one.slot >= 0) this.perches[one.perch].slots[one.slot].bird = null;
+    const from = this.crossing(one);
+    this.birds.splice(this.birds.indexOf(one), 1);
+    for (const b of this.birds) {
+      if (b.mate === one) b.mate = null;
+      // Nobody who was about to get up does.
+      if (b.mode === "perch") {
+        b.leaveAt = 0;
+        b.joining = null;
+      }
+    }
+    this.hand = null;
+    this.roost = {
+      since: t,
+      lone: null,
+      len: 0,
+      next: t,
+      quiet: 0,
+      hurry: true,
+    };
+    return from;
+  }
+
+  /** Are they still on their way down to sit, having been left? */
+  get settling() {
+    const r = this.roost;
+    return (
+      !!r &&
+      this.time - r.since < 25 &&
+      this.birds.some((b) => b.mode !== "perch")
+    );
+  }
+
+  /**
    * Birds flying in from the page above: they arrive close to you, as big
    * as they were drawn up there, and fall in with the flock.
    */
@@ -1963,7 +2120,14 @@ export class Flock {
     lone.spin = 0;
     lone.keen = 1;
     const t = this.time;
-    this.roost = { since: t, lone, len, next: t + 0.3, quiet: 0 };
+    this.roost = {
+      since: t,
+      lone,
+      len,
+      next: t + 0.3,
+      quiet: 0,
+      hurry: false,
+    };
     // Nobody who was about to get up does.
     for (const b of this.birds) {
       if (b.mode !== "perch") continue;
@@ -1996,8 +2160,9 @@ export class Flock {
     }
     if (up > 0 && t >= r.next) {
       const crowd = this.birds.length / 60;
-      this.comeDown(Math.round((7 + 8 * rand()) * crowd), true);
-      r.next = t + 0.45 + 0.6 * rand();
+      const party = r.hurry ? 12 + 10 * rand() : 7 + 8 * rand();
+      this.comeDown(Math.round(party * crowd), true);
+      r.next = t + (r.hurry ? 0.04 + 0.08 * rand() : 0.45 + 0.6 * rand());
     }
     r.quiet = down ? r.quiet + dt : 0;
 
@@ -2031,19 +2196,24 @@ export class Flock {
     p.flush = t + 60;
   }
 
-  private handOver(b: Bird) {
+  /** Where a bird is in the picture, for whoever takes it on. */
+  private crossing(b: Bird): Crossing {
     const s = scaleAt(b.z);
     const u = this.unit;
-    // It is coming nearer, which moves it on the screen as well.
+    // If it is coming nearer, that moves it on the screen as well.
     const zoom = ((-s * s) / FOCAL) * b.vz;
-    this.departed.push({
+    return {
       x: (this.hx + b.x * s) * u,
       y: (this.hy - b.y * s) * u,
       vx: (b.vx * s + b.x * zoom) * u,
       vy: -(b.vy * s + b.y * zoom) * u,
       len: this.body * u * s * b.size,
       bird: b,
-    });
+    };
+  }
+
+  private handOver(b: Bird) {
+    this.departed.push(this.crossing(b));
     this.out.push(b);
     if (this.roost?.lone === b) this.roost.lone = null;
   }

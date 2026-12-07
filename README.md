@@ -115,6 +115,14 @@ whenever you like and it is put away again; stay, and after a minute or so
 the flock comes down to sit, all but one, which comes up to you, flies you
 back to the top, does a loop and is gone off one side.
 
+The flock goes where you lead it: it follows a mouse for as long as it keeps
+moving, and a finger for as long as it is down, and goes round and round
+wherever either stops. Sweep up to the top of the window (or scroll up, or
+on a phone flick a finger) and one bird comes with you into the page while
+the rest sit down; it follows you about up there, and leaves if you leave it
+alone. Sweep down to the foot of the window, or scroll back down, and it
+takes you back to the flock, which gets up again.
+
 The flock is one I watched outside a Trader Joe's in San Francisco, as near
 as I can draw it: sixty to a hundred and forty birds (more on a bigger
 screen) going round a loose figure eight, never quite together, with two
