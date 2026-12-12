@@ -56,7 +56,7 @@ export const ROLES: WorkExperience[] = [
         end: "2022-05-01",
         duration: "11 mos",
         description:
-          "I built dashboards and data workflows for internal business intelligence apps in Python, Flask, and Plotly Dash, and supported tax digital consulting work on automation and modeling.",
+          "I built dashboards and data workflows for custom business intelligence apps in Python, Flask, and Plotly Dash, and supported tax digital consulting work on automation and modeling.",
       },
     ],
   },
