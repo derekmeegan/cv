@@ -71,7 +71,7 @@ export const ROLES: WorkExperience[] = [
         end: "2020-04-01",
         duration: "9 mos",
         description:
-          "I worked with the CEO of a sports management and CRM company on sales, marketing, client demos, onboarding, and QA. I translated customer needs into product requirements, helped shape website and social content, and supported client relationships from first demo through adoption.",
+          "I worked with the CEO on client demos, onboarding, and turning customer feedback into product requirements.",
       },
     ],
   },
