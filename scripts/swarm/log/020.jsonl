@@ -1,0 +1,5 @@
+{"at":"2026-12-13T01:48:36.893Z","what":"claim"}
+{"at":"2026-12-13T01:50:01.568Z","what":"check","ok":false,"faults":["225 lines: the limit is 220"]}
+{"at":"2026-12-13T01:50:11.922Z","what":"check","ok":false,"faults":["one frame took 87 ms: the limit is 60"],"stats":{"paints":15,"segments":412,"ms":1.07,"worst":86.9},"lines":211}
+{"at":"2026-12-13T01:50:25.291Z","what":"check","ok":false,"faults":["one frame took 150 ms: the limit is 60"],"stats":{"paints":15,"segments":412,"ms":1.65,"worst":149.7},"lines":215}
+{"at":"2026-12-13T01:50:37.537Z","what":"check","ok":true,"faults":[],"stats":{"paints":15,"segments":412,"ms":0.37,"worst":13.5},"lines":215}

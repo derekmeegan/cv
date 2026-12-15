@@ -1,0 +1,10 @@
+{"at":"2026-12-13T01:47:29.946Z","what":"claim"}
+{"at":"2026-12-13T01:48:30.287Z","what":"check","ok":true,"faults":[],"stats":{"paints":287,"segments":0,"ms":0.21,"worst":15.6},"lines":201}
+{"at":"2026-12-13T04:46:42.878Z","what":"check","ok":false,"faults":["223 lines: the limit is 220"]}
+{"at":"2026-12-13T04:46:51.033Z","what":"check","ok":true,"faults":[],"stats":{"paints":5,"segments":2508,"ms":0.2,"worst":4.9},"lines":212}
+{"at":"2026-12-13T04:47:26.419Z","what":"check","ok":true,"faults":[],"stats":{"paints":5,"segments":2648,"ms":0.33,"worst":14.4},"lines":210}
+{"at":"2026-12-13T04:48:51.776Z","what":"check","ok":true,"faults":[],"stats":{"paints":5,"segments":2472,"ms":0.65,"worst":38.3},"lines":210}
+{"at":"2026-12-13T10:59:41.291Z","what":"check","ok":true,"faults":[],"stats":{"paints":10,"segments":1135,"ms":0.11,"worst":5},"title":"FAST MODE WON'T STAY OFF","note":"Dots spell FAST MODE over burning money, then form the switch and quietly slide it off. It gets slammed back on.","lines":220,"words":[]}
+{"at":"2026-12-13T20:57:10.605Z","what":"check","ok":true,"faults":[],"stats":{"paints":10,"segments":1135,"ms":0.13,"worst":14.1},"title":"FAST MODE WON'T STAY OFF","note":"Dots spell FAST MODE over burning money, then form the switch and quietly slide it off. It gets slammed back on.","lines":220,"words":[]}
+{"at":"2026-12-13T20:58:04.623Z","what":"check","ok":true,"faults":[],"stats":{"paints":10,"segments":1135,"ms":0.11,"worst":5},"title":"FAST MODE WON'T STAY OFF","note":"Dots spell FAST MODE over burning money, then form the switch and quietly slide it off. It snaps back on.","lines":220,"words":[]}
+{"at":"2026-12-13T21:02:27.442Z","what":"check","ok":true,"faults":[],"stats":{"paints":10,"segments":1135,"ms":0.12,"worst":8.3},"title":"FAST MODE WON'T STAY OFF","note":"Dots spell FAST MODE over burning money, then form the switch and quietly slide it off. It snaps back on.","lines":220,"words":[]}

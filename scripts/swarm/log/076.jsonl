@@ -1,0 +1,5 @@
+{"at":"2026-12-13T01:59:02.971Z","what":"claim"}
+{"at":"2026-12-13T01:59:46.178Z","what":"check","ok":false,"faults":["6832 path segments in one frame: the limit is 6000 (box 1440x900, frame 0)"],"lines":148}
+{"at":"2026-12-13T02:03:25.292Z","what":"check","ok":false,"faults":["6532 path segments in one frame: the limit is 6000 (box 1440x900, frame 0)"],"lines":148}
+{"at":"2026-12-13T02:03:35.592Z","what":"check","ok":false,"faults":["6532 path segments in one frame: the limit is 6000 (box 1440x900, frame 0)"],"lines":148}
+{"at":"2026-12-13T02:03:41.432Z","what":"check","ok":true,"faults":[],"stats":{"paints":150,"segments":3870,"ms":0.67,"worst":25.5},"lines":148}

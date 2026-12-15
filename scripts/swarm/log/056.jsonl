@@ -1,0 +1,12 @@
+{"at":"2026-12-13T01:55:21.560Z","what":"claim"}
+{"at":"2026-12-13T01:55:51.005Z","what":"check","ok":false,"faults":["uses Image/OffscreenCanvas/Path2D: a cell has only its canvas"]}
+{"at":"2026-12-13T01:56:30.131Z","what":"check","ok":true,"faults":[],"stats":{"paints":13,"segments":872,"ms":0.24,"worst":9.2},"lines":174}
+{"at":"2026-12-13T05:00:12.947Z","what":"check","ok":false,"faults":["251 lines: the limit is 220"]}
+{"at":"2026-12-13T05:55:34.361Z","what":"check","ok":false,"faults":["227 lines: the limit is 220"]}
+{"at":"2026-12-13T05:55:46.164Z","what":"check","ok":true,"faults":[],"stats":{"paints":75,"segments":129,"ms":0.07,"worst":14.1},"lines":220}
+{"at":"2026-12-13T11:00:26.926Z","what":"check","ok":false,"faults":["232 lines: the limit is 220"]}
+{"at":"2026-12-13T20:59:33.192Z","what":"check","ok":false,"faults":["232 lines: the limit is 220"]}
+{"at":"2026-12-13T21:01:21.878Z","what":"check","ok":true,"faults":[],"stats":{"paints":119,"segments":210,"ms":0.08,"worst":5.8},"title":"The fat tree taps ESCAPE in fruit","note":"One chat taps ESCAPE in morse: big dots and dashes hung on a fat tree that forks itself anew every two bars.","lines":220,"words":["E","S","C","A","P"]}
+{"at":"2026-12-13T21:01:55.445Z","what":"check","ok":true,"faults":[],"stats":{"paints":119,"segments":210,"ms":0.08,"worst":6.6},"title":"The fat tree taps ESCAPE in fruit","note":"One chat taps ESCAPE in morse: big dots and dashes hung on a fat tree that forks itself anew every two bars.","lines":220,"words":["E","S","C","A","P"]}
+{"at":"2026-12-13T21:05:49.682Z","what":"check","ok":true,"faults":[],"stats":{"paints":119,"segments":210,"ms":0.07,"worst":0.3},"title":"The fat tree taps ESCAPE in fruit","note":"One chat taps ESCAPE in morse: big dots and dashes hung on a fat tree that forks itself anew every two bars.","lines":220,"words":["E","S","C","A","P"]}
+{"at":"2026-12-14T15:53:36.559Z","what":"check","ok":true,"faults":[],"stats":{"paints":119,"segments":210,"ms":0.07,"worst":0.3},"title":"The fat tree taps ESCAPE in fruit","note":"One chat taps ESCAPE in morse: big dots and dashes hung on a fat tree that forks itself anew every two bars.","lines":220,"words":["E","S","C","A","P"]}

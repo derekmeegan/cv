@@ -1,0 +1,3 @@
+{"at":"2026-12-13T01:49:03.273Z","what":"claim"}
+{"at":"2026-12-13T01:49:53.711Z","what":"check","ok":false,"faults":["415 fills/strokes/texts in one frame: the limit is 400 (box 2400x1200, frame 30)"],"lines":171}
+{"at":"2026-12-13T01:49:58.254Z","what":"check","ok":true,"faults":[],"stats":{"paints":347,"segments":1100,"ms":0.18,"worst":16.3},"lines":171}

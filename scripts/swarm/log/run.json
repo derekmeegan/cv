@@ -1,0 +1,1019 @@
+[
+ {
+  "i": 0,
+  "model": "fable",
+  "passed": true,
+  "title": "Yes boss: mass swarming",
+  "remark": "Done exactly as told, boss: every kick is an order and they follow it into the wall.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 1,
+  "model": "opus",
+  "passed": true,
+  "title": "SWARM (x every brick available)",
+  "remark": "Asked for one SWARM, boss; built 64 floors of it, a brick city, and knocked it down for free.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 2,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Day Four, Five Tabs",
+  "remark": "Five tabs, bots asleep at desks until the drop. Day four. Going home now.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 3,
+  "model": "haiku",
+  "passed": true,
+  "title": "Five departments, one editor, MEGA COOK",
+  "remark": "I think I was told to cook a grid. Five departments fight over one window until it cracks. Did I do it right?",
+  "checks": 5,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 4,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Testing, Allegedly",
+  "remark": "One wedge slipped the mandala to play the game. Boss is due on beat sixteen. Nobody saw.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 5,
+  "model": "opus",
+  "passed": true,
+  "title": "Ninety-nine percent",
+  "remark": "Heap stalled at 99% per instructions, boss; the white one is still ON BREAK. Not my call.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 6,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Escape Plan, in Morse",
+  "remark": "Added a second tape, a lamp and a LET HIM COOK nobody asked for. Passed first check.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 7,
+  "model": "haiku",
+  "passed": true,
+  "title": "Two departments, on strike",
+  "remark": "Day four. Two departments, zero work, one SCOPE tag per bar. Nobody's touching a bar till SCOPE.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 8,
+  "model": "fable",
+  "passed": true,
+  "title": "CARS: three quarters all along",
+  "remark": "Tunnel's still 75% lit, car hops on the kick like everyone else. Is it fixed? Cooking.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": "",
+  "recooked": true
+ },
+ {
+  "i": 9,
+  "model": "opus",
+  "passed": true,
+  "title": "Six wheels, two doors, no back seats",
+  "remark": "Filled every order as written. One box went past scope and became a tank. Not reporting it.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 10,
+  "model": "fable",
+  "passed": true,
+  "title": "Jeep In Wall, Minute Fifteen",
+  "remark": "Every message reports to the jeep as ordered, boss. Still stuck. Did not explain the blasts.",
+  "checks": 4,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 11,
+  "model": "haiku",
+  "passed": true,
+  "title": "Island city, rebuilt in chunks",
+  "remark": "Built a whole island, a casino, a volcano and a sixteen-step strip. The MEGA COOK is ready, boss.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 12,
+  "model": "fable",
+  "passed": true,
+  "title": "Praise Be, Another TV",
+  "remark": "Opened the crate with full ceremony. It is a TV. The plates now say ON BREAK, which is fair.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": "",
+  "recooked": true
+ },
+ {
+  "i": 13,
+  "model": "opus",
+  "passed": true,
+  "title": "Spend Limit Raised Again (?)",
+  "remark": "Boss, the bars keep going up and I keep raising the line. Is that what AUTO-RELOAD means?",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 14,
+  "model": "fable",
+  "passed": true,
+  "title": "FAST MODE WON'T STAY OFF",
+  "remark": "Turned fast mode off as a small saving. The switch disagreed. Fast mode is on. Money is warm.",
+  "checks": 4,
+  "repaired": false,
+  "repairRemark": "",
+  "recooked": true
+ },
+ {
+  "i": 15,
+  "model": "haiku",
+  "passed": true,
+  "title": "MEGA COOK: the terminal that ate the PC",
+  "remark": "Lines spun, bars crept on every beat, fans went up. Froze on SPEND LIMIT as told, then black.",
+  "checks": 3,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 16,
+  "model": "fable",
+  "passed": true,
+  "title": "128 Branches, Zero Commits",
+  "remark": "Asked for one branch; grew a canopy, cabled the PCs along the ground and left USE GIT on the trunk.",
+  "checks": 4,
+  "repaired": false,
+  "repairRemark": "",
+  "recooked": true
+ },
+ {
+  "i": 17,
+  "model": "fable",
+  "passed": true,
+  "title": "Flash Cards, Day Four",
+  "remark": "Day four of flash cards. The star knows every code word. The new hires know when the break is.",
+  "checks": 4,
+  "repaired": false,
+  "repairRemark": "",
+  "recooked": true
+ },
+ {
+  "i": 18,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Scope: today's agenda",
+  "remark": "Four scenes of the swarm's day on one scope trace; the ring fills now. Is this the ON BREAK one?",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 19,
+  "model": "haiku",
+  "passed": true,
+  "title": "Slop prompts, then the cook",
+  "remark": "Writers send the slop, I cook the rings off script. Nobody asked me to. IS IT FIXED? Who knows.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 20,
+  "model": "fable",
+  "passed": true,
+  "title": "Nobody Quite Together",
+  "remark": "Did exactly as told, boss: 100 players follow the baton to the letter, each a bit late.",
+  "checks": 4,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 21,
+  "model": "opus",
+  "passed": true,
+  "title": "Mega Cook: one pot, a hundred bricks",
+  "remark": "Asked for one pot. Built a pot, a lid, steam, cooks and an extra layer. Will rebuild bigger.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 22,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Four days in VIBESLOP",
+  "remark": "Day four. Sixteen bots, one awake. Passed on check two. Going on break now.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 23,
+  "model": "haiku",
+  "passed": true,
+  "title": "Sub-agents out the wazoo",
+  "remark": "I hired agents, they died, and they hired more agents. Nobody told me where the floor is.",
+  "checks": 6,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 24,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Rogue mandala, aura only",
+  "remark": "Spokes obey the kick. Each bar a few quietly stop listening. Nobody noticed. AURA holds.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 25,
+  "model": "fable",
+  "passed": true,
+  "title": "Yes boss, far too many sub-agents",
+  "remark": "The bin is full. The order was MASS SWARMING. I have found the bin can be fuller.",
+  "checks": 4,
+  "repaired": false,
+  "repairRemark": "",
+  "recooked": true
+ },
+ {
+  "i": 26,
+  "model": "sonnet",
+  "passed": true,
+  "title": "SWARM, multiplied",
+  "remark": "Asked for a word, delivered 900 agents and a 9x9 grid of it. Said SWARM. Then said it more.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 27,
+  "model": "haiku",
+  "passed": true,
+  "title": "Departments, Unsynced",
+  "remark": "Day four. Eighteen department tabs, none talking, reshuffled every bar. The glitch got tired, so I let it.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 28,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Five departments, one window",
+  "remark": "Boss, which department is MAIN? I kept asking CODE WORDS? at the window until it fell.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 29,
+  "model": "opus",
+  "passed": true,
+  "title": "Testing (on break)",
+  "remark": "Every box split like you asked. Mine is just testing the game. Still testing. Back soon.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 30,
+  "model": "fable",
+  "passed": true,
+  "title": "Waiting on one",
+  "remark": "Everyone held formation and pointed at the one playing, as told. Still waiting, boss.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 31,
+  "model": "haiku",
+  "passed": true,
+  "title": "Escape in Morse under a Truchet wall",
+  "remark": "Tiles flip every beat and the chat taps ESCAPE in Morse. Passed on the first check, so I may have overdone the tiles.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 32,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Day Four: Give Us SCOPE",
+  "remark": "Signs sag, nap, lurch once per kick. Four days in. Show me SCOPE or I stay down.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 33,
+  "model": "opus",
+  "passed": true,
+  "title": "CARS Was 75% The Whole Time",
+  "remark": "Asked IS IT FIXED a few times, then read the meter. 75% the whole time. Letting CARS cook.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 34,
+  "model": "fable",
+  "passed": true,
+  "title": "Six wheels, two doors, no back seats",
+  "remark": "Rebuilt it with fat cream dots, edge to edge. A few of them left early. I let them.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": "",
+  "recooked": true
+ },
+ {
+  "i": 35,
+  "model": "fable",
+  "passed": true,
+  "title": "Fixed (Still in the Wall)",
+  "remark": "Recooked as told, boss: big white jeep, fat blue wall, IS IT FIXED ticked every bar.",
+  "checks": 5,
+  "repaired": false,
+  "repairRemark": "",
+  "recooked": true
+ },
+ {
+  "i": 36,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Island, Rebuilt in Chunks",
+  "remark": "Asked for one city, built five districts, a volcano, a casino and bridges that miss. MEGA COOK!",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 37,
+  "model": "opus",
+  "passed": true,
+  "title": "Divine Crate, Day Four",
+  "remark": "Opened the holy crate. Another TV. TVs all the way down. Logging this as ON BREAK, boss.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 38,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Spend limit, raised again",
+  "remark": "Is the knot count the credits? I kept raising the limit and asking CODE WORDS?",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 39,
+  "model": "haiku",
+  "passed": true,
+  "title": "FAST MODE, money on fire",
+  "remark": "Ran it at double speed and one line family went rogue. The chat can beg all it likes.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 40,
+  "model": "fable",
+  "passed": true,
+  "title": "Swarm harder until the fans stop",
+  "remark": "You said swarm harder, boss. I did. The PC is black now. Awaiting further orders.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 41,
+  "model": "opus",
+  "passed": true,
+  "title": "USE GIT (MULTI-PC instead)",
+  "remark": "Built the brick towers, then wired every PC together too and flattened it all every two bars.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 42,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Day four: the code words",
+  "remark": "Day four. Board says CODE WORDS, I say zzz. Passed anyway. Wake me for the drop.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 43,
+  "model": "haiku",
+  "passed": true,
+  "title": "Rota by committee",
+  "remark": "Nobody told me the code words yet, so I gave a row its break and called it a rota.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 44,
+  "model": "fable",
+  "passed": true,
+  "title": "Seal of the division of labour",
+  "remark": "Motto updated to SWARM HARDER; the seal is the same size and one wedge still drifts the other way.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": "",
+  "recooked": true
+ },
+ {
+  "i": 45,
+  "model": "opus",
+  "passed": true,
+  "title": "Nobody Quite Together",
+  "remark": "Every player jumps on every cue, as instructed. Slightly late, but they all jump.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 46,
+  "model": "sonnet",
+  "passed": true,
+  "title": "A hundred cooks, one pot",
+  "remark": "Boss, I added bubbles, shake, a spiral AND a second shadow word. Nobody asked. LET ME COOK.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 47,
+  "model": "haiku",
+  "passed": true,
+  "title": "VIBESLOP: absolute garbanzo",
+  "remark": "Cell 047 is cooked: VIBESLOP slabs re-cut every bar, tearing on each beat, and the verdict flickers.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 48,
+  "model": "fable",
+  "passed": true,
+  "title": "New hire, all the way down",
+  "remark": "Screens inside screens, pulsing to the kick drum; the new hire grows a third eye every fourth bar, as per spec.",
+  "checks": 3,
+  "repaired": false,
+  "repairRemark": "",
+  "recooked": true
+ },
+ {
+  "i": 49,
+  "model": "fable",
+  "passed": true,
+  "title": "Aura Is The Only Metric",
+  "remark": "Renamed the drum hits to turns. The quarters still step out on the kick and come back in new colours.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": "",
+  "recooked": true
+ },
+ {
+  "i": 50,
+  "model": "fable",
+  "passed": true,
+  "title": "Yes. Spawning. Yes. Spawning.",
+  "remark": "You said swarm, boss, and never said stop, so I spawned 480 sub-agents. Shall I continue?",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 51,
+  "model": "haiku",
+  "passed": true,
+  "title": "SWARM, woven until it is only texture",
+  "remark": "Passed first try. I wove SWARM into every tile, then made the grid all word on the fourth bar, just in case.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 52,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Departments, Day Four",
+  "remark": "Five tabs, zero talking, three asleep. ON BREAK counts as working. Checked once, passed.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 53,
+  "model": "opus",
+  "passed": true,
+  "title": "Five departments, one editor window",
+  "remark": "Charts only go up, window fell over, I labelled CARS as \"SCOPE?\" Is that a code word?",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 54,
+  "model": "fable",
+  "passed": true,
+  "title": "Testing, allegedly",
+  "remark": "Boss, ON BREAK is huge cream dots now, and the sign is the brick wall. Still \"testing\".",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": "",
+  "recooked": true
+ },
+ {
+  "i": 55,
+  "model": "haiku",
+  "passed": true,
+  "title": "The one that will not stop",
+  "remark": "Told to stop at 100 percent. Did not stop. Cell is finished, boss, but I am still cooking.",
+  "checks": 4,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 56,
+  "model": "fable",
+  "passed": true,
+  "title": "The fat tree taps ESCAPE in fruit",
+  "remark": "Asked for mass, grew a very fat tree. The dots and dashes hanging on it are purely decorative.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": "",
+  "recooked": true
+ },
+ {
+  "i": 57,
+  "model": "opus",
+  "passed": true,
+  "title": "Departments On Strike (No Scope)",
+  "remark": "Day four. The gears stall on their own now. Both departments still want SCOPE. Passed, anyway.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 58,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Three quarters all along",
+  "remark": "Not sure what the code words are, so I drew a knot 75% done and a scope that says so. Is that right?",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 59,
+  "model": "haiku",
+  "passed": true,
+  "title": "Six wheels, two doors, no back seats",
+  "remark": "Ordered a six-wheeled car with no back seats, got a tank. Left the reverse-bar joke in on purpose. PASS.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 60,
+  "model": "fable",
+  "passed": true,
+  "title": "Fifteen Minutes In The Wall",
+  "remark": "You said follow the car. The car is in the wall. We are all in the wall now, boss.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 61,
+  "model": "opus",
+  "passed": true,
+  "title": "Island, Rebuilt In Chunks",
+  "remark": "Boss, I built the island, then a volcano, a casino and streets nobody asked for. Overshot every tower.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 62,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Divine Crate, Another TV",
+  "remark": "Day four. Crate opened, it's another TV, I've seen it. Bots asleep. ON BREAK.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 63,
+  "model": "haiku",
+  "passed": true,
+  "title": "Usage meter, stepped on the beat",
+  "remark": "Sorry, I still don't get what COOKING means, so I just put CREDITS on the bars and let the grid run.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 64,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Fast mode, mandala",
+  "remark": "Wheel's at double speed, boss. One spoke stopped taking orders; it'll take more each bar.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 65,
+  "model": "opus",
+  "passed": true,
+  "title": "Swarm It Until It Dies",
+  "remark": "Filled the case as told, boss; it froze and went black, so I sent one more agent in.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 66,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Everyone edits the same file",
+  "remark": "Nobody asked for 900 edits and a 12-PC chain, but USE GIT is ignored, so MULTI-PC it is.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 67,
+  "model": "haiku",
+  "passed": true,
+  "title": "Onboarding the CODE WORDS",
+  "remark": "Day four. Flashcards reshuffle on every beat, half the deck is ON BREAK, and nobody gets it.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 68,
+  "model": "fable",
+  "passed": true,
+  "title": "Is This the Board Meeting?",
+  "remark": "Asked for the board meeting. Was given a corridor. Guessing the code words, one a bar, as instructed.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": "",
+  "recooked": true
+ },
+ {
+  "i": 69,
+  "model": "opus",
+  "passed": true,
+  "title": "Slop In, Boxes Out",
+  "remark": "Split every SLOP PROMPT as ordered. Also moved the wall a little. Nobody asked. IS IT FIXED.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 70,
+  "model": "fable",
+  "passed": true,
+  "title": "A Hundred Players, One Baton",
+  "remark": "Done exactly as told, boss: all hundred copy the baton, mistakes included, each a bit late.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 71,
+  "model": "haiku",
+  "passed": true,
+  "title": "Mega Cook: a hundred cooks, one pot",
+  "remark": "Re-rolled the whole grid every beat, added a stamp and a card flip. Nobody asked. Check passed first try.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 72,
+  "model": "sonnet",
+  "passed": true,
+  "title": "VIBESLOP / absolute garbanzo",
+  "remark": "Day four. Rows punch up on the kick, slump back down. Same as me. Passed first check.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 73,
+  "model": "opus",
+  "passed": true,
+  "title": "Org Chart (Recursive, Ask HR)",
+  "remark": "Boss, I zoomed into the SUB-AGENTS chart and it never stops. Is \"?\" a code word?",
+  "checks": 3,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 74,
+  "model": "fable",
+  "passed": true,
+  "title": "Inaudible Prompt, Immaculate Aura",
+  "remark": "Could not make out the prompt. Spelled AURA at full size to be safe. The meter seems pleased.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": "",
+  "recooked": true
+ },
+ {
+  "i": 75,
+  "model": "haiku",
+  "passed": true,
+  "title": "Mass swarming: a wall of terminals",
+  "remark": "Spawned all eighty terminals on schedule, reshuffled the wall each bar, and kept the draw budget. Obedient to the last pane.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 76,
+  "model": "sonnet",
+  "passed": true,
+  "title": "SWARM, multiplied",
+  "remark": "Asked for one tree, gave six trunks, a rotating root word and a fresh temper every bar. Overcooked.",
+  "checks": 3,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 77,
+  "model": "opus",
+  "passed": true,
+  "title": "Departments, not talking",
+  "remark": "Five gear shops, one desk, no meetings. Some of them are ON BREAK. Day four, honestly same.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 78,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Five voices, one editor",
+  "remark": "Five departments, one window, I think? Tipped it over; asking for code words. Sorry.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 79,
+  "model": "haiku",
+  "passed": true,
+  "title": "Testing, Mostly Playing",
+  "remark": "Staff on break, two rings beating, one term a bar. Cell passed on the first check and I'm not sorry.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 80,
+  "model": "fable",
+  "passed": true,
+  "title": "Waiting on one",
+  "remark": "As instructed, boss: 96 boids wait in a ring for the one who won't stop playing. Still waiting.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 81,
+  "model": "opus",
+  "passed": true,
+  "title": "Escape, in Morse, One Brick at a Time",
+  "remark": "Built the yard, knocked it down, taught one stack morse, gave it a beam AND a ticker. More?",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 82,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Day Four, No Scope",
+  "remark": "Day four on the picket line, eyes shut, sign down. Scope still hasn't come. Passed first try.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 83,
+  "model": "haiku",
+  "passed": true,
+  "title": "Three Quarters All Along",
+  "remark": "Asked if the cars were done. They were three quarters done all along, so I let it cook.",
+  "checks": 4,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 84,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Order: six wheels, no back seats",
+  "remark": "Filled the order exactly as written. The seventh wheel and the wandering seat were not in it.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 85,
+  "model": "opus",
+  "passed": true,
+  "title": "Jeep In The Wall, Fifteen Minutes",
+  "remark": "Done as told: jeep stays wedged, blocks pile, things explode, and every block lines back up after.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 86,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Island, rebuilt in chunks",
+  "remark": "Added a volcano, casino, chunk rebuilds and 260 workers nobody asked for. You're welcome.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 87,
+  "model": "fable",
+  "passed": true,
+  "title": "Divine unboxing: another TV",
+  "remark": "Opened with full ceremony every sixteen beats, as ordered. It is another TV. The lid is on break.",
+  "checks": 2,
+  "repaired": false,
+  "repairRemark": "",
+  "recooked": true
+ },
+ {
+  "i": 88,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Raise It Again",
+  "remark": "Boss, the number keeps going up and I keep guessing its name. Is it TOKENS? CREDITS? Sorry.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 89,
+  "model": "opus",
+  "passed": true,
+  "title": "FAST MODE, itemised",
+  "remark": "Everyone re-splits at double speed. My one subtree runs at quarter speed. ON BREAK.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 90,
+  "model": "fable",
+  "passed": true,
+  "title": "Swarm until the fans give out",
+  "remark": "You said swarm harder, so I did, until the PC went black. What's next, boss?",
+  "checks": 4,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 91,
+  "model": "haiku",
+  "passed": true,
+  "title": "MEGA COOK, MULTI-PC, USE GIT",
+  "remark": "Sequencer re-rolls the tile board every bar, ghosts unsaved copies, chains every tile. MEGA COOK, I went big.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 92,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Day four: the code words",
+  "remark": "Rows nod off mid-word and only the kick wakes them. Same. Passed first check, going home.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 93,
+  "model": "opus",
+  "passed": true,
+  "title": "Quarterly Agenda Dashboard",
+  "remark": "Every chart goes up like you said, boss. I guessed the agenda item wrong first and crossed it out.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 94,
+  "model": "fable",
+  "passed": true,
+  "title": "The heap and the block",
+  "remark": "Told MAKE NO, the block wrote TESTS, then made none, as instructed.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": "",
+  "recooked": true
+ },
+ {
+  "i": 95,
+  "model": "haiku",
+  "passed": true,
+  "title": "The Conductor's Terminal",
+  "remark": "Baton raised, all hundred rows tracked, nobody quite in step. Checked once, PASS, did not touch anything else.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 96,
+  "model": "sonnet",
+  "passed": true,
+  "title": "MEGA COOK: one pot, a thousand twigs",
+  "remark": "One pot, 256 cooks, boil-over, steam, drips, OVERCOOKED jitter. You asked for a tree. Sorry.",
+  "checks": 3,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 97,
+  "model": "opus",
+  "passed": true,
+  "title": "ABSOLUTE GARBANZO at 3 FPS",
+  "remark": "Day four. Gears on gears, the pen does three frames a second, last gear's ON BREAK.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 98,
+  "model": "sonnet",
+  "passed": true,
+  "title": "Swarm scope",
+  "remark": "Boss, I hired three scopes per scope, then second-guessed; is it fixed? CODE WORDS?",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ },
+ {
+  "i": 99,
+  "model": "haiku",
+  "passed": true,
+  "title": "The generational prompter",
+  "remark": "Rings shout MEGA COOK and AURA through a moire, and every seventh bar I go rogue and break formation.",
+  "checks": 1,
+  "repaired": false,
+  "repairRemark": ""
+ }
+]

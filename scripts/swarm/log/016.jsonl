@@ -1,0 +1,10 @@
+{"at":"2026-12-13T01:47:52.607Z","what":"claim"}
+{"at":"2026-12-13T01:48:23.234Z","what":"check","ok":false,"faults":["6506 path segments in one frame: the limit is 6000 (box 64x40, frame 54)"],"lines":153}
+{"at":"2026-12-13T01:48:30.222Z","what":"check","ok":true,"faults":[],"stats":{"paints":26,"segments":3122,"ms":0.54,"worst":9},"lines":153}
+{"at":"2026-12-13T04:47:51.825Z","what":"check","ok":false,"faults":["231 lines: the limit is 220"]}
+{"at":"2026-12-13T04:52:11.003Z","what":"check","ok":true,"faults":[],"stats":{"paints":19,"segments":1110,"ms":0.19,"worst":11.4},"lines":214}
+{"at":"2026-12-13T04:53:03.937Z","what":"check","ok":true,"faults":[],"stats":{"paints":19,"segments":1110,"ms":0.21,"worst":14.8},"lines":210}
+{"at":"2026-12-13T04:53:14.831Z","what":"check","ok":true,"faults":[],"stats":{"paints":19,"segments":1110,"ms":0.22,"worst":7.1},"lines":210}
+{"at":"2026-12-13T20:57:45.443Z","what":"check","ok":false,"faults":["221 lines: the limit is 220"]}
+{"at":"2026-12-13T20:59:09.785Z","what":"check","ok":true,"faults":[],"stats":{"paints":27,"segments":1386,"ms":0.21,"worst":9.8},"title":"128 Branches, Zero Commits","note":"USE GIT: the one shared file forks 128 ways and never merges, so the house's PCs get cabled together. MULTI-PC.","lines":220,"words":["USE GIT","MULTI-PC","USE","GIT"]}
+{"at":"2026-12-13T21:03:53.959Z","what":"check","ok":true,"faults":[],"stats":{"paints":27,"segments":1386,"ms":0.22,"worst":7.7},"title":"128 Branches, Zero Commits","note":"USE GIT: the one shared file forks 128 ways and never merges, so the house's PCs get cabled together. MULTI-PC.","lines":220,"words":["USE GIT","MULTI-PC","USE","GIT"]}

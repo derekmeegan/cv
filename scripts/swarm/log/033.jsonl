@@ -1,0 +1,7 @@
+{"at":"2026-12-13T01:51:09.490Z","what":"claim"}
+{"at":"2026-12-13T01:51:53.562Z","what":"check","ok":true,"faults":[],"stats":{"paints":39,"segments":143,"ms":0.04,"worst":0.4},"lines":173}
+{"at":"2026-12-13T06:26:54.792Z","what":"check","ok":true,"faults":[],"stats":{"paints":39,"segments":143,"ms":0.05,"worst":0.4},"lines":174}
+{"at":"2026-12-13T06:27:00.276Z","what":"check","ok":true,"faults":[],"stats":{"paints":39,"segments":143,"ms":0.04,"worst":0.4},"lines":174}
+{"at":"2026-12-13T06:29:56.856Z","what":"check","ok":true,"faults":[],"stats":{"paints":39,"segments":143,"ms":0.05,"worst":0.9},"lines":174}
+{"at":"2026-12-13T06:33:51.765Z","what":"check","ok":true,"faults":[],"stats":{"paints":39,"segments":143,"ms":0.04,"worst":0.4},"lines":176}
+{"at":"2026-12-13T06:34:03.561Z","what":"check","ok":true,"faults":[],"stats":{"paints":39,"segments":143,"ms":0.05,"worst":0.4},"lines":176}

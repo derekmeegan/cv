@@ -1,0 +1,4 @@
+{"at":"2026-12-13T02:06:14.123Z","what":"claim"}
+{"at":"2026-12-13T02:07:01.823Z","what":"check","ok":false,"faults":["uses Image/OffscreenCanvas/Path2D: a cell has only its canvas"]}
+{"at":"2026-12-13T02:07:18.006Z","what":"check","ok":true,"faults":[],"stats":{"paints":27,"segments":2381,"ms":0.27,"worst":9.6},"lines":176}
+{"at":"2026-12-13T02:07:22.709Z","what":"check","ok":true,"faults":[],"stats":{"paints":27,"segments":2381,"ms":0.21,"worst":5.2},"lines":176}

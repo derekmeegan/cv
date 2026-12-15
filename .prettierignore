@@ -1,0 +1,6 @@
+# The swarm's cells are kept as the agents wrote them (each had 220 lines to
+# do it in, and scripts/swarm/cell.mjs still holds them to that); the roll is
+# written by scripts/swarm/roll.mjs.
+src/components/swarm/cells/
+src/components/swarm/roll.ts
+scripts/swarm/log/

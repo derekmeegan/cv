@@ -1,0 +1,11 @@
+{"at":"2026-12-13T02:04:42.009Z","what":"claim"}
+{"at":"2026-12-13T02:05:59.432Z","what":"check","ok":false,"faults":["ctx.setTransform: no setTransform: the show's own scale lives there (box 160x100, frame 0, t=0.02)"],"lines":202}
+{"at":"2026-12-13T02:06:04.856Z","what":"check","ok":true,"faults":[],"stats":{"paints":63,"segments":265,"ms":0.08,"worst":19.8},"lines":203}
+{"at":"2026-12-13T05:02:57.606Z","what":"check","ok":false,"faults":["230 lines: the limit is 220"]}
+{"at":"2026-12-13T05:55:34.932Z","what":"check","ok":false,"faults":["221 lines: the limit is 220"]}
+{"at":"2026-12-13T05:55:47.467Z","what":"check","ok":true,"faults":[],"stats":{"paints":31,"segments":238,"ms":0.07,"worst":11.8},"lines":220}
+{"at":"2026-12-13T10:54:50.668Z","what":"check","ok":false,"faults":["227 lines: the limit is 220"]}
+{"at":"2026-12-13T10:55:01.383Z","what":"check","ok":true,"faults":[],"stats":{"paints":29,"segments":197,"ms":0.03,"worst":0.4},"title":"Divine unboxing: another TV","note":"A winged, haloed loot crate opened with ceremony every sixteen beats. Inside: a TV. The lid is on day four.","lines":206,"words":["ON BREAK","TOKENS","CREDITS","SCOPE"]}
+{"at":"2026-12-13T20:59:31.340Z","what":"check","ok":true,"faults":[],"stats":{"paints":29,"segments":197,"ms":0.04,"worst":0.5},"title":"Divine unboxing: another TV","note":"A winged, haloed loot crate opened with ceremony every sixteen beats. Inside: a TV. The lid is on day four.","lines":206,"words":["ON BREAK","TOKENS","CREDITS","SCOPE"]}
+{"at":"2026-12-13T21:00:49.732Z","what":"check","ok":true,"faults":[],"stats":{"paints":29,"segments":197,"ms":0.05,"worst":9.1},"title":"Divine unboxing: another TV","note":"A winged, haloed loot crate opened with ceremony every sixteen beats. Inside: a TV. The lid is on day four.","lines":206,"words":["ON BREAK","TOKENS","CREDITS","SCOPE"]}
+{"at":"2026-12-13T21:04:30.389Z","what":"check","ok":true,"faults":[],"stats":{"paints":29,"segments":197,"ms":0.05,"worst":9},"title":"Divine unboxing: another TV","note":"A winged, haloed loot crate opened with ceremony every sixteen beats. Inside: a TV. The lid is on day four.","lines":206,"words":["ON BREAK","TOKENS","CREDITS","SCOPE"]}

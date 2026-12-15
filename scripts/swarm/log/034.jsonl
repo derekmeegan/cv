@@ -1,0 +1,7 @@
+{"at":"2026-12-13T01:51:10.549Z","what":"claim"}
+{"at":"2026-12-13T01:52:30.741Z","what":"check","ok":false,"faults":["uses Image/OffscreenCanvas/Path2D: a cell has only its canvas"]}
+{"at":"2026-12-13T01:52:36.435Z","what":"check","ok":false,"faults":["uses Image/OffscreenCanvas/Path2D: a cell has only its canvas"]}
+{"at":"2026-12-13T01:52:41.719Z","what":"check","ok":true,"faults":[],"stats":{"paints":6,"segments":600,"ms":0.09,"worst":3.5},"lines":167}
+{"at":"2026-12-13T04:54:16.461Z","what":"check","ok":true,"faults":[],"stats":{"paints":5,"segments":4610,"ms":0.31,"worst":6.3},"lines":188}
+{"at":"2026-12-13T04:55:19.801Z","what":"check","ok":true,"faults":[],"stats":{"paints":5,"segments":4610,"ms":0.51,"worst":9.6},"lines":189}
+{"at":"2026-12-13T20:59:48.009Z","what":"check","ok":true,"faults":[],"stats":{"paints":5,"segments":4610,"ms":0.31,"worst":8.8},"title":"Six wheels, two doors, no back seats","note":"A crowd of dots packs itself into the impossible order: sedan, supercar, tank, CARS. A few quietly walk off the job.","lines":189,"words":[]}

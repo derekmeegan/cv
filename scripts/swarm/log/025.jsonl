@@ -1,0 +1,12 @@
+{"at":"2026-12-13T01:49:28.603Z","what":"claim"}
+{"at":"2026-12-13T01:50:10.493Z","what":"check","ok":true,"faults":[],"stats":{"paints":9,"segments":661,"ms":0.07,"worst":14.7},"lines":176}
+{"at":"2026-12-13T04:46:05.965Z","what":"check","ok":false,"faults":["256 lines: the limit is 220"]}
+{"at":"2026-12-13T04:46:50.854Z","what":"check","ok":false,"faults":["242 lines: the limit is 220"]}
+{"at":"2026-12-13T04:47:42.448Z","what":"check","ok":true,"faults":[],"stats":{"paints":29,"segments":750,"ms":0.14,"worst":6.8},"lines":209}
+{"at":"2026-12-13T04:48:44.346Z","what":"check","ok":true,"faults":[],"stats":{"paints":29,"segments":750,"ms":0.34,"worst":16.2},"lines":209}
+{"at":"2026-12-13T06:24:29.720Z","what":"check","ok":true,"faults":[],"stats":{"paints":29,"segments":750,"ms":0.12,"worst":7.2},"lines":209}
+{"at":"2026-12-13T10:59:00.114Z","what":"check","ok":false,"faults":["225 lines: the limit is 220"]}
+{"at":"2026-12-13T10:59:25.826Z","what":"check","ok":true,"faults":[],"stats":{"paints":27,"segments":780,"ms":0.11,"worst":5.7},"title":"Yes boss, far too many sub-agents","note":"One orchestrator slab orders wave after wave of sub-agents into a bin until it is jammed to the brim.","lines":211,"words":["SWARM","SWARM IT","SWARM HARDER","MASS SWARMING","IT","HARDER"]}
+{"at":"2026-12-13T20:57:19.372Z","what":"check","ok":true,"faults":[],"stats":{"paints":27,"segments":780,"ms":0.1,"worst":4.8},"title":"Yes boss, far too many sub-agents","note":"One orchestrator slab orders wave after wave of sub-agents into a bin until it is jammed to the brim.","lines":211,"words":["SWARM","SWARM IT","SWARM HARDER","MASS SWARMING","IT","HARDER"]}
+{"at":"2026-12-13T20:57:56.597Z","what":"check","ok":true,"faults":[],"stats":{"paints":27,"segments":780,"ms":0.11,"worst":6.9},"title":"Yes boss, far too many sub-agents","note":"One orchestrator slab orders wave after wave of sub-agents into a bin until it is jammed to the brim.","lines":212,"words":["SWARM","SWARM IT","SWARM HARDER","MASS SWARMING","IT","HARDER"]}
+{"at":"2026-12-13T21:02:10.867Z","what":"check","ok":true,"faults":[],"stats":{"paints":27,"segments":780,"ms":0.1,"worst":3.7},"title":"Yes boss, far too many sub-agents","note":"One orchestrator slab orders wave after wave of sub-agents into a bin until it is jammed to the brim.","lines":212,"words":["SWARM","SWARM IT","SWARM HARDER","MASS SWARMING","IT","HARDER"]}

@@ -1,0 +1,8 @@
+{"at":"2026-12-13T01:54:06.223Z","what":"claim"}
+{"at":"2026-12-13T01:54:31.586Z","what":"check","ok":true,"faults":[],"stats":{"paints":247,"segments":241,"ms":0.17,"worst":10.1},"lines":138}
+{"at":"2026-12-13T04:57:13.095Z","what":"check","ok":false,"faults":["235 lines: the limit is 220"]}
+{"at":"2026-12-13T04:57:30.332Z","what":"check","ok":false,"faults":["223 lines: the limit is 220"]}
+{"at":"2026-12-13T04:57:52.300Z","what":"check","ok":true,"faults":[],"stats":{"paints":145,"segments":48,"ms":0.02,"worst":0.2},"lines":210}
+{"at":"2026-12-13T21:01:38.765Z","what":"check","ok":true,"faults":[],"stats":{"paints":145,"segments":48,"ms":0.01,"worst":0.1},"title":"New hire, all the way down","note":"Sub-agents out the wazoo: every new hire's screen holds another new hire, asking about the code words.","lines":210,"words":["SUB-AGENTS?","CODE WORDS?","OUT THE WAZOO","USAGE?","SWARM IT?"]}
+{"at":"2026-12-14T15:54:30.051Z","what":"check","ok":true,"faults":[],"stats":{"paints":145,"segments":48,"ms":0.01,"worst":0.1},"title":"New hire, all the way down","note":"Sub-agents out the wazoo: every new hire's screen holds another new hire, asking about the code words.","lines":211,"words":["SUB-AGENTS?","CODE WORDS?","OUT THE WAZOO","USAGE?","SWARM IT?"]}
+{"at":"2026-12-14T15:56:04.822Z","what":"check","ok":true,"faults":[],"stats":{"paints":145,"segments":48,"ms":0.01,"worst":0.2},"title":"New hire, all the way down","note":"Sub-agents out the wazoo: every new hire's screen holds another new hire, asking about the code words.","lines":211,"words":["SUB-AGENTS?","CODE WORDS?","OUT THE WAZOO","USAGE?","SWARM IT?"]}

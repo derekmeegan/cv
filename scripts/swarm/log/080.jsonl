@@ -1,0 +1,4 @@
+{"at":"2026-12-13T02:03:27.272Z","what":"claim"}
+{"at":"2026-12-13T02:04:21.418Z","what":"check","ok":false,"faults":["222 lines: the limit is 220"]}
+{"at":"2026-12-13T02:04:31.442Z","what":"check","ok":true,"faults":[],"stats":{"paints":9,"segments":413,"ms":0.4,"worst":12.5},"lines":219}
+{"at":"2026-12-13T06:24:30.987Z","what":"check","ok":true,"faults":[],"stats":{"paints":9,"segments":413,"ms":0.26,"worst":4.4},"lines":219}

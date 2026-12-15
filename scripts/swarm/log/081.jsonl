@@ -1,0 +1,2 @@
+{"at":"2026-12-13T02:03:27.072Z","what":"claim"}
+{"at":"2026-12-13T02:04:29.204Z","what":"check","ok":true,"faults":[],"stats":{"paints":347,"segments":1135,"ms":0.43,"worst":19.1},"lines":189}

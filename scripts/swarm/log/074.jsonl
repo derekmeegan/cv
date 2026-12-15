@@ -1,0 +1,8 @@
+{"at":"2026-12-13T01:58:38.269Z","what":"claim"}
+{"at":"2026-12-13T01:59:17.106Z","what":"check","ok":false,"faults":["uses Image/OffscreenCanvas/Path2D: a cell has only its canvas"]}
+{"at":"2026-12-13T01:59:22.167Z","what":"check","ok":true,"faults":[],"stats":{"paints":6,"segments":340,"ms":0.17,"worst":6.9},"lines":163}
+{"at":"2026-12-13T05:01:32.289Z","what":"check","ok":true,"faults":[],"stats":{"paints":11,"segments":1232,"ms":0.23,"worst":9},"lines":188}
+{"at":"2026-12-13T10:56:28.238Z","what":"check","ok":true,"faults":[],"stats":{"paints":6,"segments":700,"ms":0.19,"worst":17},"title":"Inaudible Prompt, Immaculate Aura","note":"The shout is an unreadable orange waveform; the crowd spells AURA anyway, and peach dots clock off early to ride it.","lines":196,"words":[]}
+{"at":"2026-12-13T20:58:59.142Z","what":"check","ok":true,"faults":[],"stats":{"paints":6,"segments":700,"ms":0.16,"worst":8.8},"title":"Inaudible Prompt, Immaculate Aura","note":"The shout is an unreadable orange waveform; the crowd spells AURA anyway, and peach dots clock off early to ride it.","lines":196,"words":[]}
+{"at":"2026-12-13T20:59:37.665Z","what":"check","ok":true,"faults":[],"stats":{"paints":6,"segments":700,"ms":0.16,"worst":12.1},"title":"Inaudible Prompt, Immaculate Aura","note":"The shouted prompt is an unreadable orange waveform; the crowd spells AURA anyway, and peach dots clock off early.","lines":196,"words":[]}
+{"at":"2026-12-13T21:04:12.967Z","what":"check","ok":true,"faults":[],"stats":{"paints":6,"segments":700,"ms":0.16,"worst":11.1},"title":"Inaudible Prompt, Immaculate Aura","note":"The shouted prompt is an unreadable orange waveform; the crowd spells AURA anyway, and peach dots clock off early.","lines":196,"words":[]}

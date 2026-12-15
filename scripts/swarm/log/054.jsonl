@@ -1,0 +1,6 @@
+{"at":"2026-12-13T01:54:59.904Z","what":"claim"}
+{"at":"2026-12-13T01:55:51.089Z","what":"check","ok":false,"faults":["uses Image/OffscreenCanvas/Path2D: a cell has only its canvas"]}
+{"at":"2026-12-13T01:55:57.421Z","what":"check","ok":true,"faults":[],"stats":{"paints":8,"segments":299,"ms":0.19,"worst":7.2},"lines":184}
+{"at":"2026-12-13T04:58:40.872Z","what":"check","ok":true,"faults":[],"stats":{"paints":6,"segments":2032,"ms":0.29,"worst":18.6},"lines":211}
+{"at":"2026-12-13T04:58:46.914Z","what":"check","ok":true,"faults":[],"stats":{"paints":6,"segments":2032,"ms":0.29,"worst":9},"lines":210}
+{"at":"2026-12-13T21:02:02.821Z","what":"check","ok":true,"faults":[],"stats":{"paints":6,"segments":2032,"ms":0.25,"worst":17.3},"title":"Testing, allegedly","note":"Told to test the brick game, the staff spell ON BREAK and bat a ball through their own sign.","lines":210,"words":[]}

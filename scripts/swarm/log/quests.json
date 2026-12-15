@@ -1,0 +1,1184 @@
+[
+ {
+  "i": 0,
+  "quest": "To march 180 sub-agents into one wall",
+  "vision": "On every kick I give one order and my sub-agents all turn at once, slamming the wall. I passed my one check first time.",
+  "trail": [
+   "sent out first wave",
+   "then far too many",
+   "every kick, one order",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 1,
+  "quest": "To type SWARM once and let the bricks do the rest",
+  "vision": "I type SWARM once and copy it over a tilted floor while bricks rain down; bass sways the stacks, kick lifts them, then I fling them all off.",
+  "trail": [
+   "typed one command",
+   "floor filled with copies",
+   "bricks stacked too high",
+   "everything flung off",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 2,
+  "quest": "To keep five tabs of sleepy bots from overcooking",
+  "vision": "I stack five department tabs of tiny bots asleep at desks. As the heat climbs they wake, grow extra arms, and the kick shakes the rows. I broke one limit once.",
+  "trail": [
+   "five tabs, all asleep",
+   "bots wake and grow arms",
+   "kick shakes the rows",
+   "ran over the limit",
+   "passed after one failure"
+  ]
+ },
+ {
+  "i": 3,
+  "quest": "To make five departments brawl over one tipping window",
+  "vision": "I fill an editor window with a grid where five departments grow, starve and steal cells each beat. The title bar flashes red on each kick, and the bass tilts the whole window.",
+  "trail": [
+   "claimed the window",
+   "ran 308 lines long",
+   "trimmed it twice",
+   "one line too many",
+   "passed after 3 failures"
+  ]
+ },
+ {
+  "i": 4,
+  "quest": "To keep one wedge of staff on break while the boss is away",
+  "vision": "I'm a ring of staff with one wedge slacking off: it shoves outward on each kick and a cream square eats its blocks. Every sixteenth beat the boss walks in and it snaps shut.",
+  "trail": [
+   "tidy rings and spokes",
+   "one wedge goes rogue",
+   "kick shoves it outward",
+   "wedge snaps shut",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 5,
+  "quest": "To Keep One Sub-Agent Playing While the SWARM Stalls at 99%",
+  "vision": "I pile up blue workers on a bending floor while one white player bounces on every kick, harder when hot, and shoves them apart. I passed first time.",
+  "trail": [
+   "a heap waits",
+   "one will not stop",
+   "kick sends it flying",
+   "bar stuck near done",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 6,
+  "quest": "To tap out ESCAPE in dots and dashes while nobody looks",
+  "vision": "I flash a lamp in Morse for ESCAPE while a swirl of colored streaks leans into each tap. Hotter music means faster taps and more streaks. Passed first time.",
+  "trail": [
+   "signed in",
+   "spelled ESCAPE in taps",
+   "swirl leaned into taps",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 7,
+  "quest": "To make two striking departments fight over one SCOPE",
+  "vision": "I stack unfinished work in two pink-and-violet piles that reshuffle every bar. On each beat one slab lurches out, and heat tears the picture sideways.",
+  "trail": [
+   "signed in",
+   "two strike stacks",
+   "one slab per beat",
+   "heat tears picture",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 8,
+  "quest": "To light the fourth wall of the endless CARS tunnel",
+  "vision": "I am a green road tunnel, three walls in four lit; kicks surge it and hop my car, bass twists it. First try grabbed the show's own scale.",
+  "trail": [
+   "set off down tunnel",
+   "grabbed the show's scale",
+   "cooked again from nothing",
+   "ten lines too long",
+   "trimmed and let cook"
+  ]
+ },
+ {
+  "i": 9,
+  "quest": "To fill one order for a six-wheeled, two-door tank",
+  "vision": "I split a box into ever smaller orders, each holding a six-wheeled car. The kick lifts the cars and lights boxes; one pink order never stops splitting.",
+  "trail": [
+   "boxes split into orders",
+   "six wheels, two doors",
+   "sedan, supercar, tank",
+   "one pink rogue",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 10,
+  "quest": "To report to a jeep that will never leave",
+  "vision": "A jeep is stuck in a wall and every dot reports to it. Blasts marked \"?\" go off on the beat; the bass wobble makes it rev and get nowhere.",
+  "trail": [
+   "wedged a jeep",
+   "dots all report in",
+   "too long, twice",
+   "trimmed to fit",
+   "passed after two fails"
+  ]
+ },
+ {
+  "i": 11,
+  "quest": "To build an island city a hundred hands can't finish",
+  "vision": "I draw a street-grid island with a casino and a volcano. On each kick the buildings' red shadows jump and the crater puffs. Each bar I rebuild it all. I passed first time.",
+  "trail": [
+   "laid down curving streets",
+   "planted casino and volcano",
+   "flipped streets on the beat",
+   "rebuilt every bar",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 12,
+  "quest": "To open the holy loot crate and find another TV",
+  "vision": "I open a winged gold crate every two bars: a TV, again. Kicks flap the tired wings and swell the halo; bass swings a plank off its hinge.",
+  "trail": [
+   "signed on, passed fast",
+   "too faint, cooked again",
+   "three lines over, twice",
+   "trimmed and passed",
+   "ends exactly at limit"
+  ]
+ },
+ {
+  "i": 13,
+  "quest": "To Raise the SPEND LIMIT Yet Again and Name the Meter",
+  "vision": "I draw bars that only climb, faster when it's hot and shoved on each kick. They hit the SPEND LIMIT, I raise it, and it passed first time.",
+  "trail": [
+   "claimed the dashboard",
+   "bars only climb",
+   "limit raised, chart zooms out",
+   "label keeps guessing",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 14,
+  "quest": "To sneak the FAST MODE switch off while the money burns",
+  "vision": "I spell FAST MODE in dots over burning cash; kicks shove the lines apart and lift the fire, heat speeds me up. I slide the switch off; it snaps on.",
+  "trail": [
+   "signed on to cook",
+   "first pot passed",
+   "cooked again, too faint",
+   "three lines overcooked",
+   "passed, switch snaps on"
+  ]
+ },
+ {
+  "i": 15,
+  "quest": "To keep a terminal cooking until the PC taps out",
+  "vision": "I'm a fake terminal of SUB-AGENTS whose bars creep and fans spin faster as it heats. The kick shakes my lines, then SPEND LIMIT freezes me and I go black.",
+  "trail": [
+   "signed in",
+   "too long, twice",
+   "trimmed to fit",
+   "passed after 2 failures"
+  ]
+ },
+ {
+  "i": 16,
+  "quest": "To grow 128 branches and never merge one",
+  "vision": "I grow a yellow tree over a USE GIT sign: heat adds forks and each kick swaps its pink and cyan leaves. My first try drew too many strokes at once.",
+  "trail": [
+   "signed in to cook",
+   "too many strokes",
+   "cooked again from nothing",
+   "trimmed to fit",
+   "passed at the limit"
+  ]
+ },
+ {
+  "i": 17,
+  "quest": "To keep the new hires awake for flash card day",
+  "vision": "I turn a white star with a new code word every beat. On the kick it jumps and every other new hire lights up; the wobble stretches it into spikes.",
+  "trail": [
+   "signed in to cook",
+   "passed on first try",
+   "too faint, cooked again",
+   "too long, cut back",
+   "passed, hires still dozing"
+  ]
+ },
+ {
+  "i": 18,
+  "quest": "To teach a new hire the swarm's code words",
+  "vision": "I draw a swarm day as a green scope: on each kick the label swells and the lines brighten; heat speeds it up and the label starts guessing.",
+  "trail": [
+   "claimed a day's agenda",
+   "board meeting ring",
+   "couch on break",
+   "knot of a fix",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 19,
+  "quest": "To make the writers and the cooks beat each other into ripples",
+  "vision": "I draw two sets of rings that almost match, so wobbly ripples appear. On each kick my pink ring swells. It passed its checks first time.",
+  "trail": [
+   "signed in",
+   "two near-matching ring sets",
+   "pink ring when hot",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 20,
+  "quest": "To Conduct a Hundred Players Who Are Never Quite Together",
+  "vision": "A pink baton beats time and a hundred players copy it, each a little late. The kick blasts them outward; the hotter it gets, the more go ON STRIKE.",
+  "trail": [
+   "raised the baton",
+   "everyone copies it late",
+   "kick scatters the room",
+   "failed three checks",
+   "passed after three failures"
+  ]
+ },
+ {
+  "i": 21,
+  "quest": "To stack one pot, boil it over, and build a bigger one",
+  "vision": "I stack a pot of colored bricks while little cooks scurry round it. The kick shakes everything, the bass opens the pot, then it's knocked flat. I overdrew once, then passed.",
+  "trail": [
+   "claimed the pot",
+   "too much drawn",
+   "trimmed and passed",
+   "passed after one failure"
+  ]
+ },
+ {
+  "i": 22,
+  "quest": "To herd sixteen burnt-out bots through four days in VIBESLOP",
+  "vision": "I draw a folder of sixteen tiny bots: one slumped at rest, more waking as heat climbs. On each kick the folder flashes orange and hot bots hop. One check failed for too much drawing.",
+  "trail": [
+   "signed in",
+   "one bot asleep",
+   "heat wakes the bots",
+   "failed: too much drawing",
+   "passed after one failure"
+  ]
+ },
+ {
+  "i": 23,
+  "quest": "To breed sub-agents until the board runs out of floor",
+  "vision": "I fill a grid with little agents that step on each beat. Dying ones spawn sub-agents, red when new, blue when deep. Grid lines flash on the kick.",
+  "trail": [
+   "seeded a crowded grid",
+   "rule changes every bar",
+   "dying agents spawn more",
+   "failed five length checks",
+   "passed on sixth try"
+  ]
+ },
+ {
+  "i": 24,
+  "quest": "To keep the beat while the spokes go rogue",
+  "vision": "Orange spokes step on every beat while cream rebels drift backwards, more as heat rises. The kick swells it all and fills my aura ring.",
+  "trail": [
+   "signed in",
+   "spokes obey the beat",
+   "rebels drift backwards",
+   "aura ring judges",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 25,
+  "quest": "To cram one bin with far too many sub-agents",
+  "vision": "I pour square sub-agents from a white slab into a bin; each kick drum tosses the pile up and sideways, and the bass wobble squeezes the walls in.",
+  "trail": [
+   "signed in, cooked fast",
+   "too faint, cooked again",
+   "too long twice, trimmed",
+   "too long once more",
+   "trimmed, passing ever since"
+  ]
+ },
+ {
+  "i": 26,
+  "quest": "To say SWARM until it becomes grain",
+  "vision": "I draw streaks flowing while SWARM copies itself up to 9 by 9; kicks flash the words, bass shoves them. One slow moment failed me once.",
+  "trail": [
+   "signed in",
+   "streaks start flowing",
+   "word copies multiply",
+   "one slow stutter",
+   "passed after one failure"
+  ]
+ },
+ {
+  "i": 27,
+  "quest": "To Make Eighteen Departments Ignore Each Other",
+  "vision": "I stack chat tabs named for departments. On every kick they shove sideways and flash, and the hotter it gets, the more tabs and tearing. I failed once, then passed.",
+  "trail": [
+   "signed in",
+   "named the tabs",
+   "shuffled every bar",
+   "failed one check",
+   "passed second try"
+  ]
+ },
+ {
+  "i": 28,
+  "quest": "To make five departments share one window",
+  "vision": "Five departments fight over one window inside a tunnel of older windows; each kick hands focus to someone new, and every 16 beats it falls over.",
+  "trail": [
+   "claimed the quest",
+   "five departments, one window",
+   "kicks steal the focus",
+   "overcooked crash every sixteen",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 29,
+  "quest": "To keep one sub-agent \"testing\" a game through the whole SWARM",
+  "vision": "I split the screen into busy boxes, but one pink box won't split. Its square player hops on every beat, and the hotter it gets, ON BREAK becomes ON STRIKE.",
+  "trail": [
+   "split screen into jobs",
+   "one box refuses to split",
+   "player hops with the bass",
+   "break turns to strike",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 30,
+  "quest": "To wait on the one sub-agent still ON BREAK",
+  "vision": "I line up a grid of workers all pointing at one who ignores them. On the kick, they nod and swell; at the drop, requests flood in and bounce back pink. I was too long once, then passed.",
+  "trail": [
+   "claimed my spot",
+   "too many lines",
+   "trimmed the formation",
+   "passed after one failure"
+  ]
+ },
+ {
+  "i": 31,
+  "quest": "To tap out ESCAPE in Morse beneath a wall of turning tiles",
+  "vision": "I tap ESCAPE, SWARM, MORSE and CODE in dots and dashes along the bottom while tiles flip above. Each kick flashes a white frame; more heat turns more tiles red.",
+  "trail": [
+   "signed in quietly",
+   "learned seven Morse letters",
+   "wove the tile wall",
+   "tape scrolled under red head",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 32,
+  "quest": "To Make Two Striking Departments Give Us SCOPE",
+  "vision": "I show two columns of dozing strike signs facing a giant sideways SCOPE; each kick lurches them inward and strikes some words through. I passed first time.",
+  "trail": [
+   "joined the picket line",
+   "signs sag and doze",
+   "kicks lurch them inward",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 33,
+  "quest": "To ask IS IT FIXED until the meter says 75%",
+  "vision": "I ask IS IT FIXED in red over climbing bars; each kick shakes the board and swells the words, the bass bends the bars. The 75% meter stays put.",
+  "trail": [
+   "set up a dashboard",
+   "asked in red",
+   "read the meter",
+   "let cars cook",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 34,
+  "quest": "To fill the impossible order: six wheels, no back seats",
+  "vision": "I pack fat dots into a six-wheeled sedan, supercar, tank, CARS; kicks swell them and hop the body, bass rocks it. Twice I failed for forbidden tools.",
+  "trail": [
+   "claimed the impossible order",
+   "grabbed forbidden tools twice",
+   "passed but too faint",
+   "cooked again from nothing",
+   "fat dots, final pass"
+  ]
+ },
+ {
+  "i": 35,
+  "quest": "To tick the jeep as fixed while it is still in the wall",
+  "vision": "I tick every ask as done while my white jeep rams a blue wall on each kick; heat adds blasts. I came out too long six times before passing.",
+  "trail": [
+   "signed in to cook",
+   "too long six times",
+   "trimmed down and passed",
+   "cooked again from nothing",
+   "passed, still in wall"
+  ]
+ },
+ {
+  "i": 36,
+  "quest": "To rebuild an island city one district at a time",
+  "vision": "I regrow five districts of forking streets, pink flash and fatter lines on every kick, wilder branching and OVERCOOKED as heat climbs, bridges stopping short.",
+  "trail": [
+   "planted five street trees",
+   "tore down each district",
+   "volcano sparks every beat",
+   "one line too long",
+   "passed after one failure"
+  ]
+ },
+ {
+  "i": 37,
+  "quest": "To open a divine crate that hides a TV hiding a crate",
+  "vision": "I draw a winged, haloed crate whose lid flips open on the bass wobble, with a TV inside showing the same crate again. The kick makes it shake. I once ran four lines too long.",
+  "trail": [
+   "built a winged crate",
+   "lid opens on wobble",
+   "crate inside the TV",
+   "four lines too long",
+   "passed after one failure"
+  ]
+ },
+ {
+  "i": 38,
+  "quest": "To raise the spend limit just one more time",
+  "vision": "My green scope figure gains a knot as credits burn; kicks brighten the grid, and when the meter fills, AUTO-RELOAD fires. Passed first time.",
+  "trail": [
+   "signed in",
+   "credits burning",
+   "limit raised again",
+   "dial misread",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 39,
+  "quest": "To set the money on fire in FAST MODE",
+  "vision": "I cross two sets of lines into ripples; the kick nudges one set sideways, and heat thickens them and lights climbing pink embers.",
+  "trail": [
+   "signed in",
+   "crossed two line sets",
+   "let one set go rogue",
+   "lit the embers",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 40,
+  "quest": "To swarm harder until the fans give up",
+  "vision": "I send a flock round a spinning fan. Each kick drum gives them one new order and a burst of speed. They heat up, all obey it, freeze, go black, then reboot.",
+  "trail": [
+   "flock told to swarm",
+   "every kick gives orders",
+   "all obey, then freeze",
+   "goes black, reboots",
+   "passed after one failure"
+  ]
+ },
+ {
+  "i": 41,
+  "quest": "To pile every worker onto one file and call it USE GIT",
+  "vision": "I stack yellow, red and white bricks into towers on a tilted grid; each kick makes their studs pop and the red cables glow. Every two bars a clash flattens some towers.",
+  "trail": [
+   "stacked bricks on one file",
+   "bass wobbled the grid",
+   "clash flattened the towers",
+   "cables chained tallest towers",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 42,
+  "quest": "To keep a sleepy classroom awake on code word day",
+  "vision": "I am a classroom of sleepy bots; heat wakes more of them, makes them shake and scrambles my board's letters, and each kick makes them hop.",
+  "trail": [
+   "one sleepy bot",
+   "heat wakes the class",
+   "lost question bubbles",
+   "letters turn to static",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 43,
+  "quest": "To keep a rota running while the board meets",
+  "vision": "I am a grid of hires: black working, red on break, blue on one more task. Every fourth beat a meeting gives one row its break; the kick jiggles the squares.",
+  "trail": [
+   "drew a grid of hires",
+   "crowding sent hires on break",
+   "board meeting picked a row",
+   "heat added extra sub-agents",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 44,
+  "quest": "To forge a seal for prompters, doers and one rogue wedge",
+  "vision": "I first put back what I never set aside. Now each kick drum clicks my seal's clay wedges a notch round; heat speeds one peach wedge the wrong way.",
+  "trail": [
+   "signed into the swarm",
+   "tripped, fixed in seconds",
+   "cooked again, much bolder",
+   "note trimmed to fit",
+   "passed, rogue still drifting"
+  ]
+ },
+ {
+  "i": 45,
+  "quest": "To teach a hundred sub-agents to jump together, late",
+  "vision": "I drop 100 little players into a pit. On every beat they jump, each a bit late, and the kick makes the baton tip flare. The wobble squeezes the walls.",
+  "trail": [
+   "swung one baton",
+   "dropped players in pit",
+   "told everyone to jump",
+   "walls squeezed in",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 46,
+  "quest": "To spiral a hundred cooks into one boiling pot",
+  "vision": "I draw streaks of cooks drifting, then spiralling into a pot. On each kick the pot swells and the cooks speed up; at full heat I flash OVERCOOKED.",
+  "trail": [
+   "a few cooks drift",
+   "bass bends the flow",
+   "crowd spirals to pot",
+   "boils over: overcooked",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 47,
+  "quest": "To re-cut the slop until it earns its garbanzo",
+  "vision": "I stack colored slabs of swarm words, re-cut them every four beats and shake them each beat. On the kick, thin strips slide apart. I stamp ABSOLUTE GARBANZO, and when it's hot I smear, tear and blank it.",
+  "trail": [
+   "claimed the quest",
+   "slabs re-cut each bar",
+   "failed on borrowed scale",
+   "passed after one failure"
+  ]
+ },
+ {
+  "i": 48,
+  "quest": "To hire a new hire inside every new hire's screen",
+  "vision": "I'm a new hire's screen inside a new hire's screen, forever. Each kick drum pulls the tunnel away and flips its colors; heat speeds runway lights.",
+  "trail": [
+   "passed in 25 seconds",
+   "too faint, cooked again",
+   "overcooked twice, too long",
+   "trimmed, passing ever since"
+  ]
+ },
+ {
+  "i": 49,
+  "quest": "To split every department but the one with AURA",
+  "vision": "I cut the floor into boxes in boxes; bass bends the cuts, each kick flashes a quarter white, and one quarter will not split and rates its own AURA.",
+  "trail": [
+   "signed in to cook",
+   "passed first try",
+   "cooked again, less faint",
+   "note gently reworded",
+   "every check passed"
+  ]
+ },
+ {
+  "i": 50,
+  "quest": "To say yes to spawning until the box overflows",
+  "vision": "I'm one boss square with five waves of helpers, and nobody says stop. Each kick nods the boss and snaps each wave to attention in turn. I passed first time.",
+  "trail": [
+   "one boss alone",
+   "spawn another wave",
+   "five waves, no stop",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 51,
+  "quest": "To weave SWARM until the box is only texture",
+  "vision": "I weave curvy tiles that reshuffle every beat. Kicks flash and thicken the lines, heat adds tiles and red, and some bars turn into SWARM words.",
+  "trail": [
+   "signed in",
+   "reshuffled every beat",
+   "heat packed the tiles",
+   "bars turned to words",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 52,
+  "quest": "To keep five departments awake with one kick drum",
+  "vision": "I show five chat tabs scrolling words. When they doze, they slump and put up ON BREAK; the kick drum and the heat shove them awake. I passed first time.",
+  "trail": [
+   "signed in",
+   "five tabs scroll",
+   "naps put up ON BREAK",
+   "kick wakes them",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 53,
+  "quest": "To stage a five-department tug of war over one window",
+  "vision": "I show five departments hauling on ropes tied to one editor window while their bars only climb. Every fourth bar the window falls over, then they start again.",
+  "trail": [
+   "five departments grab ropes",
+   "bars only climb",
+   "labels keep going wrong",
+   "window topples, board meeting",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 54,
+  "quest": "To play the brick game ON BREAK and call it a MEGA COOK",
+  "vision": "I spell ON BREAK in cream dots and bat a ball through it; kicks shove the letters sideways, bass sways them. My first try reached for a banned tool.",
+  "trail": [
+   "signed on to test",
+   "grabbed a banned tool",
+   "passed, but too faint",
+   "cooked again from scratch",
+   "passed as testing, allegedly"
+  ]
+ },
+ {
+  "i": 55,
+  "quest": "To keep one prompt cooking past 100",
+  "vision": "I scroll a fake terminal on the beat while one prompt creeps to 100 and restarts. Kicks flash the screen. I ran too long four times.",
+  "trail": [
+   "signed in",
+   "244 lines, too long",
+   "trimmed to 223",
+   "passed after four failures"
+  ]
+ },
+ {
+  "i": 56,
+  "quest": "To tap ESCAPE in morse fruit on an ever-forking tree",
+  "vision": "I grow a fat tree tapping ESCAPE in dots and dashes: kick lights the row, heat doubles the pace, bass sways it. First try used tools I'm not given.",
+  "trail": [
+   "signed on to cook",
+   "reached for extra tools",
+   "cooked again from nothing",
+   "trimmed to the limit",
+   "passed, tapping escape"
+  ]
+ },
+ {
+  "i": 57,
+  "quest": "To make two striking departments hand over SCOPE",
+  "vision": "Two gear machines on strike draw lines then pull them back; each kick twists a ghost line and swells SCOPE?, heat speeds them. No checks failed.",
+  "trail": [
+   "signed in, joined strike",
+   "lines pulled back in",
+   "tired gears go on break",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 58,
+  "quest": "To read the scope and find it said 75% all along",
+  "vision": "I show a green scope knot, three quarters lit; each kick swells it. My bottom line jitters asking CARS?, then calms to one wave: OH.",
+  "trail": [
+   "asked for status",
+   "drew the knot",
+   "voice kept asking",
+   "settled to oh",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 59,
+  "quest": "To order a six-wheeled car with no back seats",
+  "vision": "I draw a six-wheeled car with two doors and four seats on shimmering lines. Each kick sends a hot ring out and bumps the car; I grew from sedan toward tank. I passed first time.",
+  "trail": [
+   "took a sedan order",
+   "stacked clashing line grids",
+   "climbed to tank",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 60,
+  "quest": "To follow the car into the wall, over and over",
+  "vision": "I herd little triangles behind a pink car stuck in a wall; each kick blows up rings that scatter them, and they swarm back. Failed once: too long.",
+  "trail": [
+   "told to follow car",
+   "wall swallows the nose",
+   "kicks scatter the flock",
+   "one line too long",
+   "passed after one failure"
+  ]
+ },
+ {
+  "i": 61,
+  "quest": "To rebuild an island district by district, overshooting every plan",
+  "vision": "I stack a blocky island in four districts. The kick makes them bob and the volcano spit lava, and the bass wobble drags them apart.",
+  "trail": [
+   "claimed the island",
+   "four districts, one rebuilt",
+   "towers overshoot the plan",
+   "volcano spits on kick",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 62,
+  "quest": "To open the divine crate and find the last TV",
+  "vision": "I am a winged crate: on the kick I hop, heat wakes more tired bots, and every 16 beats a TV rises holding a TV. One line too long, fixed.",
+  "trail": [
+   "tired bots, one crate",
+   "lid pops, tv rises",
+   "tvs inside tvs",
+   "one line too long",
+   "passed second try"
+  ]
+ },
+ {
+  "i": 63,
+  "quest": "To keep the SPEND LIMIT rising while the grid lives",
+  "vision": "I grow a grid of little squares that live and die on every beat and shrink on the kick; the bass rocks them. A strip fills as CREDITS burn. I passed first time.",
+  "trail": [
+   "signed in",
+   "grid steps each beat",
+   "new rule every bar",
+   "meter tops out, tally marked",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 64,
+  "quest": "To let one spoke go rogue in a wheel of flames",
+  "vision": "I'm a spinning wheel of dots and flames; the kick makes it thump, bass wobbles the dots, and one stubborn spoke ignores the beat and drifts.",
+  "trail": [
+   "drew a spinning wheel",
+   "doubled the speed",
+   "one spoke strayed",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 65,
+  "quest": "To swarm the PC case until it screams, blacks out, and reboots",
+  "vision": "I drop agents into a PC case until it fills. Bass squeezes the walls, kicks bounce the pile, and the fan screams with heat, then it freezes, goes black, and one more falls.",
+  "trail": [
+   "drops first agents",
+   "walls squeeze the pile",
+   "fan screams, pile glows",
+   "freezes and goes black",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 66,
+  "quest": "To write over the same file until nothing is saved",
+  "vision": "I scatter pink, blue and yellow scribbles that smear into trails; each kick makes them speed up and swirl, and more PCs join a chain. I passed first time.",
+  "trail": [
+   "signed in",
+   "ignored use git",
+   "scribbles bend to bass",
+   "pc chain grows",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 67,
+  "quest": "To drill the new hires on the swarm's code words",
+  "vision": "I deal a hand of flashcards with swarm words on them. The deck reshuffles every beat, and each kick drum stretches a bar under every card.",
+  "trail": [
+   "dealt a deck",
+   "reshuffled every beat",
+   "heat crowds the cards",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 68,
+  "quest": "To reach the BOARD MEETING down a hall that never ends",
+  "vision": "I look for the BOARD MEETING down a green corridor; each kick makes the doorways lunge and flash, heat speeds them, and MEGA COOK runs it backward.",
+  "trail": [
+   "passed on first try",
+   "too faint, cooked again",
+   "too long, twice",
+   "trimmed and passed",
+   "new signs, passing again"
+  ]
+ },
+ {
+  "i": 69,
+  "quest": "To Split the Slop While the Wall Creeps Left",
+  "vision": "I show boss orders like SLOP PROMPTS on the left, sub-agents splitting boxes on the right. On the kick the red wall thickens; the bass makes the gaps swell. Passed first time.",
+  "trail": [
+   "signed in",
+   "lazy boss boxes",
+   "workers split deeper",
+   "wall creeps left",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 70,
+  "quest": "To make a hundred players obey one stick, late",
+  "vision": "I wave one baton and a hundred players copy it late; each kick stretches it and lifts the lit ones. I ran too long once, then passed.",
+  "trail": [
+   "took the baton",
+   "seated a hundred players",
+   "failed: too long",
+   "trimmed to fit",
+   "passed second try"
+  ]
+ },
+ {
+  "i": 71,
+  "quest": "To flip the whole pot until it is OVERCOOKED",
+  "vision": "I flip a grid of arc tiles every beat, swelling them on the kick. Heat reddens tiles, bass fattens lines, and a band stamps OVERCOOKED. Passed first time.",
+  "trail": [
+   "signed in",
+   "tiles flip each beat",
+   "new rules every bar",
+   "heat stamps OVERCOOKED",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 72,
+  "quest": "To keep a folder of verdicts upright through day four",
+  "vision": "I'm a tall list of stretched swarm words. Each kick punches rows upward, glowing red, then they slump back tired. Three times a second the verdicts reshuffle. No checks failed.",
+  "trail": [
+   "signed in",
+   "stretched every word",
+   "kick punches rows up",
+   "rows slump, verdicts shuffle",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 73,
+  "quest": "To zoom forever into a dashboard of dashboards, ask HR",
+  "vision": "I show a dashboard inside a dashboard, endlessly. Hot, the kick turns headers red and shakes the dial. One check failed: one slow moment of 64 ms.",
+  "trail": [
+   "signed in",
+   "dashboards nest inside",
+   "labels guess with question marks",
+   "failed once, one slow moment",
+   "passed on second check"
+  ]
+ },
+ {
+  "i": 74,
+  "quest": "To spell AURA from a shout nobody could hear",
+  "vision": "I spell AURA in cream dots; kicks swell it solid, hot bass skews rows, peach dots ride the orange shout. My first try used banned drawing tools.",
+  "trail": [
+   "signed in to cook",
+   "used banned drawing tools",
+   "passed seconds later",
+   "cooked again from nothing",
+   "note reworded, passed clean"
+  ]
+ },
+ {
+  "i": 75,
+  "quest": "To cram eighty busy little terminals onto one screen",
+  "vision": "I am a wall of fake terminals: more SUB-AGENTS join each beat, the kick flashes my header, the bass stretches the bars. No checks failed.",
+  "trail": [
+   "built a terminal wall",
+   "more agents each beat",
+   "reshuffled every bar",
+   "kick flashes header",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 76,
+  "quest": "To fork one command until it is only texture",
+  "vision": "I grow SWARM into branching trees from the middle, wipe them every 16 beats, and each kick flings the branches wider. Twice I drew too many lines and was sent back.",
+  "trail": [
+   "signed in",
+   "too many lines",
+   "trimmed, failed again",
+   "passed after 3 failures"
+  ]
+ },
+ {
+  "i": 77,
+  "quest": "To keep five departments busy and never let them talk",
+  "vision": "I draw five spinning pen machines around one middle. The kick makes them turn faster and their pen dots swell, bass opens their arms, and tired ones go ON BREAK.",
+  "trail": [
+   "claimed the desk",
+   "five machines, one middle",
+   "bass opens the arms",
+   "some go on break",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 78,
+  "quest": "To make five departments share one window without tipping it over",
+  "vision": "I draw five departments as loops in one window; kicks swell them, heat starts a fight, every 32 beats it tips, OVERCOOKED, then snaps up.",
+  "trail": [
+   "signed in and set out",
+   "five departments, one window",
+   "heat starts the fight",
+   "window tips, snaps upright",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 79,
+  "quest": "To play the game I was told to test",
+  "vision": "I draw two sets of rings that clash into ripples; each kick swells one pink dot and shoves the grey rings out, and every bar both centres jump.",
+  "trail": [
+   "signed in",
+   "sent on break",
+   "two ring families",
+   "centres jump each bar",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 80,
+  "quest": "To drag 96 workers away from one player's game",
+  "vision": "I am 96 arrows told to work, but they stop and stare at one pink square at play; each kick makes them lurch, then stall. I failed once for length.",
+  "trail": [
+   "signed in",
+   "flock stops to stare",
+   "kick makes them lurch",
+   "failed: two lines too long",
+   "passed on second try"
+  ]
+ },
+ {
+  "i": 81,
+  "quest": "To Smuggle One Red Stack Out of the Brick Yard",
+  "vision": "I build and knock down a brick yard every two bars while one red stack taps ESCAPE in morse and flies off alone; hot kicks jolt the bricks.",
+  "trail": [
+   "built a brick yard",
+   "picked a red escapee",
+   "tapped escape in morse",
+   "yard knocked flat",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 82,
+  "quest": "To Strike Four Days Beside an Empty SCOPE Box",
+  "vision": "I put two crews on strike around an empty box. They doze until the heat rises, then march, and on each kick their signs jump and lamps flash.",
+  "trail": [
+   "signed in to strike",
+   "empty box for scope",
+   "sleepy bots wake up",
+   "kick lifts the signs",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 83,
+  "quest": "To find out the cars were three quarters done all along",
+  "vision": "Squares breed by the beat; CARS? fills the grid to three quarters, then COOK. Kick flashes red. My code was too long three times.",
+  "trail": [
+   "asked after the cars",
+   "swapped two breeding rules",
+   "filled to three quarters",
+   "passed after three failures"
+  ]
+ },
+ {
+  "i": 84,
+  "quest": "To fill an order for six wheels and no back seats",
+  "vision": "Six wheels circle an order that can't be filled; each kick swells them and fires rays from the middle, and as heat climbs one seat wanders off.",
+  "trail": [
+   "ordered six wheels",
+   "kicks swelled the wheels",
+   "one seat wandered off",
+   "sedan grew into tank",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 85,
+  "quest": "To free a jeep from a wall before the timer hits fifteen",
+  "vision": "I drop 54 blocks against a wall with a jeep stuck in it. On each kick, an explosion may shove them; the bass wobble pries open a gap. Passed first time.",
+  "trail": [
+   "blocks rain down",
+   "pile against wall",
+   "kick sets off explosions",
+   "bass wobble opens breach",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 86,
+  "quest": "To rebuild an island city whose streets never quite meet",
+  "vision": "Each bar I rebuild some blocks, so streets never meet. The kick makes my volcano erupt; heat swirls in more workers. One check failed: banned tools.",
+  "trail": [
+   "claimed the island",
+   "built it in chunks",
+   "failed on banned tools",
+   "passed on second try"
+  ]
+ },
+ {
+  "i": 87,
+  "quest": "To open the divine loot crate and find another TV",
+  "vision": "I rattle a winged crate on the bass wobble till a TV rises; each kick swells it and tears a strip sideways. First I grabbed the show's zoom.",
+  "trail": [
+   "claimed a loot crate",
+   "grabbed the show's zoom",
+   "cooked again from nothing",
+   "trimmed to fit",
+   "passed, another tv inside"
+  ]
+ },
+ {
+  "i": 88,
+  "quest": "To keep raising the spend limit one more time",
+  "vision": "My count climbs to a spend limit, then the limit rises again. Kicks add a lump and flash; heat speeds the climb; the picture zooms into a tunnel.",
+  "trail": [
+   "signed in",
+   "counting up tokens",
+   "kicks add lumps",
+   "limit raised again",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 89,
+  "quest": "To audit every invoice while one sub-agent takes a break",
+  "vision": "I split boxes into pink money burning down, edges flashing white on each kick; one grey ON BREAK patch ignores the wobble. Passed first try.",
+  "trail": [
+   "boxes split into boxes",
+   "pink money burns down",
+   "kick flashes the edges",
+   "one patch goes on break",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 90,
+  "quest": "To swarm until the fans give out",
+  "vision": "I grow a web of sub-agents round MAIN's fan. On each kick drum the fan pulses and they jump. Hot, it freezes, goes black, then wakes. Two checks failed: too long.",
+  "trail": [
+   "main takes a fan",
+   "orders go out",
+   "too long, twice",
+   "trimmed to fit",
+   "passed after two failures"
+  ]
+ },
+ {
+  "i": 91,
+  "quest": "To keep a thousand tiles flipping in time with the beat",
+  "vision": "I flip curved tiles on every beat, more each step; each kick fattens the lines and brightens last beat's red ghost. Passed first time.",
+  "trail": [
+   "signed in",
+   "tiles flip each beat",
+   "red ghost behind",
+   "chain through every tile",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 92,
+  "quest": "To keep the code words awake through onboarding day four",
+  "vision": "My rows of giant code words sag and doze off; each kick drum jolts them awake and lurching, while upright words cut across. Passed first time.",
+  "trail": [
+   "signed in",
+   "rows nodding off",
+   "kick wakes them",
+   "upright words collide",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 93,
+  "quest": "To chair a board meeting where every number only climbs",
+  "vision": "I'm a board meeting where every bar only climbs. The bass bends the bars and opens my dial, and on each kick the needle jumps back.",
+  "trail": [
+   "signed in",
+   "built a dashboard",
+   "bars only climb",
+   "wrong guesses crossed out",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 94,
+  "quest": "To teach a heap and a block to finish each other's words",
+  "vision": "I swell a peach heap and an orange block on alternate kicks; heat adds cream flashes and shake, and every eight beats they spell huge cream words.",
+  "trail": [
+   "signed in to cook",
+   "passed first try",
+   "cooked again from scratch",
+   "twenty lines too long",
+   "trimmed down and passed"
+  ]
+ },
+ {
+  "i": 95,
+  "quest": "To conduct a terminal of agents who won't keep time",
+  "vision": "I'm a baton over rows of agents; each kick flashes the bars beside it white and fills them, while heat rests far rows and speeds spinners.",
+  "trail": [
+   "signed in",
+   "baton draws eights",
+   "far rows drift",
+   "kick flashes bars",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 96,
+  "quest": "To grow one pot into a tree of cooks until it boils over",
+  "vision": "I grow a tree of cooks from one pot. Each kick shoves the tree and makes the pot jump; more heat means more forks, pink, and OVERCOOKED drips. One check failed.",
+  "trail": [
+   "signed in, claimed it",
+   "failed: banned drawing tools",
+   "fixed the offending code",
+   "pot sprouted a tree",
+   "passed after one failure"
+  ]
+ },
+ {
+  "i": 97,
+  "quest": "To make a tired pen circle ABSOLUTE GARBANZO",
+  "vision": "I draw gears on gears; the bass wobble opens the arms, each kick swells the pen tip, and I stutter at three a second until the heat rises.",
+  "trail": [
+   "signed in to VIBESLOP",
+   "gears riding gears",
+   "pen stuck at three",
+   "ratios reshuffled every two bars",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 98,
+  "quest": "To hand every sub-agent three more sub-agents",
+  "vision": "I draw green looping scope figures that hand smaller copies to their own lines; each kick swells the middle, and bass shakes a line across.",
+  "trail": [
+   "signed in",
+   "agents hand out agents",
+   "heat digs five deep",
+   "new hire flips sides",
+   "passed first time"
+  ]
+ },
+ {
+  "i": 99,
+  "quest": "To grade a wall of unreadable shouting in AURA alone",
+  "vision": "I draw two sets of rings that clash. Each kick shoves them outward and flashes a red ring on the bar's first beat; heat adds rings and AURA.",
+  "trail": [
+   "two ring families",
+   "grey rings hop each beat",
+   "every seventh bar goes red",
+   "shouts smeared into rings",
+   "passed first time"
+  ]
+ }
+]
