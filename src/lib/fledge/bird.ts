@@ -127,21 +127,26 @@ void main() {
   if (vPart.x < .5) {
     float f = vRest.z, up = vRest.y;
     float a = atan(vRest.x, vRest.y);
-    vec2 grid = vec2(a * 5.2, -f * 26.);
+    // Small feathers, none of them quite in line; and over them the down, so
+    // fine and so soft that it is more of a nap than anything to be counted.
+    vec2 stray = vec2(noise(vec2(a * 3.1, f * 13.)), noise(vec2(a * 4.3 + 9., f * 11.))) - .5;
+    vec2 grid = vec2(a * 6.5, -f * 38.) + stray * vec2(1.1, 1.7);
     vec3 lap = lapped(grid);
+    float down = fbm(vec2(a * 34. + stray.x * 6., f * 46.), 3);
     c = mix(slate, pale, smoothstep(.10, -.10, f) * .8);
     c = mix(c, vec3(.60, .62, .64), smoothstep(-.11, -.15, f) * smoothstep(-.27, -.22, f) * smoothstep(-.02, .03, up));
     c = mix(c, slate * .82, smoothstep(.27, .31, f));
     float neck = smoothstep(.10, .17, f) * (1. - smoothstep(.27, .31, f));
     // Green one way, purple the other: thin films do that.
-    float turn = dot(n, v) * 2.4 + dot(n, uSun.xyz) * 1.3 + lap.y * .35 + a * .25;
+    float turn = dot(n, v) * 2.4 + dot(n, uSun.xyz) * 1.3 + lap.y * .12 + stray.y * .5 + a * .25;
     vec3 film = .5 + .5 * cos(6.283 * (turn * .55 + vec3(.62, .30, .82)));
     film = mix(film, vec3(.10, .55, .30), .25);
-    c = mix(c, film * film * .55 + .02, neck * .85);
+    c = mix(c, film * film * .34 + .03, neck * .72);
     sheen = neck;
     rough = mix(rough, .30, neck);
-    c *= mix(1., .72 + .42 * smoothstep(.95, .45, lap.x), close);
-    n = normalize(n + close * .20 * (lap.x - .55) * normalize(vec3(uBird.x - vPos.x, .2, 1.)));
+    float seen = smoothstep(.98, .5, min(lap.x, 1.)) - .5;
+    c *= 1. + close * (.13 * seen + .34 * (down - .5) + .10 * (lap.y - .5));
+    n = normalize(n - close * (.05 * seen + .16 * (down - .5)) * normalize(vec3(uBird.x - vPos.x, .2, 1.)));
     if (f > .40) { c = mix(vec3(.55, .53, .52), vec3(.05), smoothstep(.418, .434, f)); rough = .35; }
     // The eye.
     float eye = length(vec2(f - .365, up - .047)) ;
@@ -152,11 +157,9 @@ void main() {
     }
   } else {
     float across = vUv.x, along = vUv.y;
-    // The quill, the barbs off it, and the odd parting between them.
+    // The quill, and the barbs off it.
     float quill = smoothstep(.10, .03, abs(across) * (1. + along));
     float barb = sin((along * 74. - abs(across) * 15.) * 3.1416);
-    float parted = noise(vec2(along * 13. + vPart.y * 7.7, sign(across) * 3. + vPart.y)) ;
-    if (vPart.x > 1.5 && close > .5 && reached(3, vPos) > .5 && abs(across) > .62 && fract(along * 7. - abs(across) * 1.6 + vPart.y * .37) < .05 * parted) discard;
     float edge = smoothstep(.72, 1., abs(across));
     if (vPart.x < 1.5) {
       // The front of the wing: small feathers, row on row.
@@ -190,8 +193,10 @@ void main() {
     if (under) c = mix(c, vec3(.44, .45, .47), vPart.x < 2.5 ? .5 : .2);
   }
   s.n = n;
-  s.clay = vec3(.86, .87, .90);
-  s.flat_ = min(pow(c, vec3(.55)) * 1.45, vec3(1.));
+  // (Still the darkest thing about, before it has any colours: it is what
+  // there is to follow.)
+  s.clay = vec3(.27, .31, .40);
+  s.flat_ = min(vec3(.07, .11, .26) + c * vec3(1.05, 1.1, 1.2), vec3(1.));
   s.colour = c;
   s.rough = rough;
   s.metal = sheen * .55;

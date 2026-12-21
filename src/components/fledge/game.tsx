@@ -6,13 +6,15 @@ import { createPortal } from "react-dom";
 import { SHORE, STAGES } from "@/lib/fledge/course";
 import { autopilot, Flight, HOME, type Wish } from "@/lib/fledge/flight";
 import { context } from "@/lib/fledge/gl";
-import { clamp, smooth } from "@/lib/fledge/math";
+import * as math from "@/lib/fledge/math";
 import { readPage, trace } from "@/lib/fledge/page";
 import { Score as Music } from "@/lib/fledge/sound";
 import { FINE, LIGHTER, World } from "@/lib/fledge/world";
 import { cn } from "@/lib/utils";
 
 import "./fledge.css";
+
+const { clamp, smooth } = math;
 
 const LESS_MOTION = "(prefers-reduced-motion: reduce)";
 const BEST = "fledge:best";
@@ -360,6 +362,7 @@ export function Game({
             HOME,
             autopilot,
             around,
+            math,
             hold: () => (held = true),
             fly: (dt: number, asked?: Wish) => {
               flight!.step(dt, asked ?? autopilot(flight!));

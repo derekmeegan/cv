@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Films Fledge, the game at the foot of the About page, in half a minute: from
-// the page, through every gate and under the bridge, and away; and then the
-// address of the site.
+// Films Fledge, the game at the foot of the About page: one bird, all the way
+// from the page to the sunset, in a single shot of under a minute; and then the
+// address of the site. (Where it flies, and from where it is watched, is in
+// take.mjs.)
 //
 //   pnpm dev
 //   pnpm fledge:film                    (needs ffmpeg on the PATH, and
@@ -11,16 +12,14 @@
 //                                       the dev server: the camera gets in by
 //                                       window.__fledge, in game.tsx)
 //   --out fledge.mp4
-//   --draft                             small, ten frames a second and no lamps:
-//                                       for a look at the cut
-//   --part 1/2                          only the first half of the frames, or about
-//                                       that, to do the rest at the same time in
-//                                       another terminal; then --join to put it
-//                                       together
+//   --draft                             small, and ten frames a second
+//   --part 1/2                          only the first half of the frames, to do
+//                                       the rest at the same time in another
+//                                       terminal; then --join to put it together
 //
 // Nothing is filmed as it happens. The clock is stopped, and moved on by one
 // frame each time the last one has been photographed, so it comes out smooth
-// however slow the machine is. The autopilot flies.
+// however slow the machine is.
 
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -28,6 +27,8 @@ import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { parseArgs } from "node:util";
+
+import { BEAT, choreograph, LAST, TAKE } from "./take.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 
@@ -51,31 +52,21 @@ const [PART, PARTS] = args.part.split("/").map(Number);
 const WIDTH = 1280;
 const HEIGHT = 720;
 const SHARP = args.draft ? 0.5 : 1.5;
-const FPS = args.draft ? 10 : 30;
+const FPS = args.draft ? 10 : 60;
 /** The flight is worked out this often, whatever is filmed of it. */
 const STEPS = 60;
 
-/* --- the cut ----------------------------------------------------------------- */
+/* --- the running order -------------------------------------------------------- */
 
-// The music is at 96 to the minute, and everything is cut to it.
-const BEAT = 60 / 96;
 /** On the page, before the bird is clicked. */
 const OPENING = 1.7;
-/** Each: where the flight is when it starts, and for how many beats. */
-const cut = ({ gates, at }) => {
-  const [depth, light, color, detail, air, sunset] = gates;
-  return [
-    { from: 0, beats: 6 },
-    { from: depth - BEAT, beats: 4 },
-    { from: light - BEAT, beats: 4 },
-    { from: color - BEAT, beats: 5 },
-    { from: detail - BEAT, beats: 5 },
-    { from: air - BEAT, beats: 6 },
-    { from: sunset - BEAT, beats: 5 },
-    { from: at(-5400) - 3 * BEAT, beats: 4 },
-    { from: at(-6000), beats: 2 },
-  ];
-};
+/** How long it is followed for, from there. */
+const FLIGHT = LAST * BEAT;
+/**
+ * Some of the picture comes from the frames before it. So that nobody sees
+ * where one part was joined to the next, each starts this much early.
+ */
+const EARLY = 1;
 
 // Then it goes home, the way the game does: up out of the picture, and the
 // world comes undone behind it until there is only paper. The address is typed
@@ -169,7 +160,8 @@ async function open() {
   await page.goto(args.url, { waitUntil: "load" });
   await page.addStyleTag({
     content: `
-      nextjs-portal { display: none !important }
+      nextjs-portal, .fledge-leave, .fledge-sound, .fledge-count span + span
+        { display: none !important }
       html { scrollbar-width: none }
       #film-hand { position: fixed; left: 0; top: 0; z-index: 50; width: 22px }
       #film-title { position: fixed; inset: 0; z-index: 90; display: grid;
@@ -196,64 +188,65 @@ async function launch(page) {
     document.querySelector(".fledge-perch").click();
   });
   await page.waitForFunction(() => window.__fledge, null, { timeout: 300000 });
+  await page.evaluate(choreograph, TAKE);
 }
 
 /* --- when everything happens ------------------------------------------------------ */
 
 /**
- * The whole flight, flown through once with nobody filming: when it gets to
- * each gate, and what there is to hear on the way.
+ * The whole flight, flown through once with nobody filming, for what there is
+ * to hear on the way; and to be sure that there is nothing in the way of it, or
+ * of the camera.
  */
 async function scout() {
   const { browser, page } = await open();
   await page.evaluate(() => window.scrollTo(0, 1e6));
   await page.waitForTimeout(500);
   await launch(page);
-  const flown = await page.evaluate((steps) => {
-    const { flight, fly, around, autopilot } = window.__fledge;
-    const wishes = [];
-    const heard = [];
-    const been = [];
-    const push = flight.happened.push.bind(flight.happened);
-    flight.happened.push = (...all) => {
-      for (const h of all) heard.push({ ...h, at: flight.time });
-      return push(...all);
-    };
-    let strokes = 0;
-    let told = -1;
-    while (!flight.done) {
-      wishes.push(autopilot(flight));
-      fly(1 / steps, wishes.at(-1));
-      been.push([flight.time, flight.at[2], flight.at[0]]);
-      const stroke = Math.floor(flight.beat / (Math.PI * 2) + 0.2);
-      if (stroke !== strokes && flight.flap > 0.4)
-        heard.push({ what: "wing", power: flight.power, at: flight.time });
-      strokes = stroke;
-      if (flight.time - told > 0.1) {
-        told = flight.time;
-        heard.push({ what: "air", now: around(flight), at: flight.time });
+  const flown = await page.evaluate(
+    ({ steps, lasts }) => {
+      const { flight, fly, around } = window.__fledge;
+      const heard = [];
+      const bumps = [];
+      const push = flight.happened.push.bind(flight.happened);
+      flight.happened.push = (...all) => {
+        for (const h of all) heard.push({ ...h, at: flight.time });
+        return push(...all);
+      };
+      let strokes = 0;
+      let told = -1;
+      while (flight.time < lasts) {
+        fly(1 / steps);
+        const stroke = Math.floor(flight.beat / (Math.PI * 2) + 0.2);
+        if (stroke !== strokes && flight.flap > 0.4)
+          heard.push({ what: "wing", power: flight.power, at: flight.time });
+        strokes = stroke;
+        if (flight.time - told > 0.1) {
+          told = flight.time;
+          heard.push({ what: "air", now: around(flight), at: flight.time });
+        }
+        if (
+          flight.time > 4 &&
+          (flight.blocked(...flight.at, 0.6) ||
+            flight.blocked(...flight.watch.eye, 0.8))
+        )
+          bumps.push(flight.time);
       }
-    }
-    const { hits, caught } = flight;
-    return { wishes, heard, been, hits, caught, home: window.__fledge.HOME };
-  }, STEPS);
+      const { caught, total } = flight;
+      return { heard, bumps, caught, total, home: window.__fledge.HOME };
+    },
+    { steps: STEPS, lasts: FLIGHT },
+  );
   await browser.close();
-  const at = (z) => flown.been.find((b) => b[1] <= z)[0];
-  const gates = flown.heard.filter((h) => h.what === "gate").map((h) => h.at);
-  let clock = OPENING;
-  const scenes = cut({ gates, at }).map((s) => {
-    const scene = { ...s, starts: clock, lasts: s.beats * BEAT };
-    clock += scene.lasts;
-    return scene;
-  });
-  const typed = clock + flown.home;
+  if (flown.bumps.length)
+    throw new Error(`Into something at ${flown.bumps[0].toFixed(1)} s`);
+  const goes = OPENING + FLIGHT;
+  const typed = goes + flown.home;
   const lasts = typed + TYPES + READ;
   console.log(
-    `${flown.caught} lights, ${flown.hits} bumps; gates at`,
-    gates.map((g) => g.toFixed(1)).join(" "),
-    `; film ${lasts.toFixed(1)} s`,
+    `${flown.caught} of ${flown.total} lights; film ${lasts.toFixed(1)} s`,
   );
-  return { ...flown, scenes, goes: clock, typed, lasts };
+  return { ...flown, goes, typed, lasts };
 }
 
 /* --- the pictures ------------------------------------------------------------------ */
@@ -267,27 +260,19 @@ async function shoot(plan) {
   await mkdir(FRAMES, { recursive: true });
   const { browser, page } = await open();
   const all = Math.round(plan.lasts * FPS);
-  // (Parts start where a shot does, so that nobody sees where they were joined.)
-  const cuts = plan.scenes.map((s) => Math.round(s.starts * FPS)).slice(1);
-  const share = (k) =>
-    k % PARTS
-      ? cuts.reduce((a, b) =>
-          Math.abs(b - (all * k) / PARTS) < Math.abs(a - (all * k) / PARTS)
-            ? b
-            : a,
-        )
-      : (all * k) / PARTS;
-  const from = share(PART - 1);
-  const to = share(PART);
+  const from = Math.round((all * (PART - 1)) / PARTS);
+  const to = Math.round((all * PART) / PARTS);
+  // The first that is not there already.
+  let first = from;
   const name = (n) => path.join(FRAMES, `${String(n).padStart(5, "0")}.jpg`);
   let n = 0;
   let shot = 0;
   const began = Date.now();
-  const wanted = () => n >= from && n < to && !existsSync(name(n));
-  /** One frame: `draw` puts it up, if it is one that is wanted. */
+  while (first < to && existsSync(name(first))) first++;
+  /** One frame: `draw` puts it up, if it is one that is wanted or nearly. */
   const frame = async (draw) => {
-    if (wanted()) {
-      await draw?.();
+    if (n >= first - EARLY * FPS && n < to) await draw?.();
+    if (n >= first && n < to) {
       await page.screenshot({ path: name(n), type: "jpeg", quality: 97 });
       if (++shot % 50 === 0)
         console.log(
@@ -336,45 +321,33 @@ async function shoot(plan) {
   }
   await launch(page);
   // (Its wings are open by now; and the picture that comes up is the page.)
-  await page.evaluate(
-    ([wishes, steps]) => {
-      window.__film.take();
-      document.getElementById("film-hand").remove();
-      window.__fledge.show();
-      // The same flight again, to the stroke, or the sound would not fit it.
-      window.__on = () => window.__fledge.fly(1 / steps, wishes.shift());
-    },
-    [plan.wishes, STEPS],
-  );
+  await page.evaluate(() => {
+    window.__film.take();
+    document.getElementById("film-hand").remove();
+    window.__fledge.show();
+  });
 
   /** Flies and films, up to here in the film. */
   const fly = async (until) => {
     while (n < Math.round(until * FPS)) {
-      await page.evaluate((times) => {
-        for (let i = 0; i < times; i++) window.__on();
-      }, STEPS / FPS);
+      await page.evaluate(
+        ([times, steps]) => {
+          for (let i = 0; i < times; i++) window.__fledge.fly(1 / steps);
+        },
+        [STEPS / FPS, STEPS],
+      );
       await tick();
-      await frame(() => page.evaluate(() => window.__fledge.draw()));
+      await frame(() =>
+        page.evaluate((k) => {
+          // (Which grain it has, and which part of the clouds is painted, go by
+          // which frame it is.)
+          Object.assign(window.__fledge.world, { frame: k, strip: k % 8 });
+          window.__fledge.draw();
+        }, n),
+      );
     }
   };
-  for (const scene of plan.scenes) {
-    const [time, x] = await page.evaluate((to) => {
-      const { flight } = window.__fledge;
-      if (to > flight.time) {
-        while (flight.time < to) window.__on();
-        window.__fledge.skipped = true;
-      }
-      return [flight.time, flight.at[0]];
-    }, scene.from);
-    const there = plan.been.find((b) => b[0] >= time - 1e-6);
-    if (time && Math.abs(there[2] - x) > 0.5)
-      throw new Error(`Off course at ${time.toFixed(1)} s`);
-    await page.waitForTimeout(60);
-    await page.evaluate(() => {
-      if (window.__fledge.skipped) window.__film.step(20000);
-    });
-    await fly(scene.starts + scene.lasts);
-  }
+  await fly(plan.goes);
 
   // Away, and undone; whatever is over the picture goes at once.
   await page.evaluate(() => {
@@ -417,12 +390,6 @@ async function record(plan) {
   await page.evaluate(() => window.scrollTo(0, 1e6));
   await page.waitForTimeout(500);
   await launch(page);
-  // What can be heard is what can be seen.
-  const heard = [];
-  for (const s of plan.scenes)
-    for (const h of plan.heard)
-      if (h.at >= s.from && h.at < s.from + s.lasts)
-        heard.push({ ...h, at: s.starts + h.at - s.from });
   const sound = await page.evaluate(
     async ({ heard, starts, goes, lasts }) => {
       const rate = 48000;
@@ -470,7 +437,7 @@ async function record(plan) {
     },
     {
       heard: [
-        ...heard,
+        ...plan.heard.map((h) => ({ ...h, at: h.at + OPENING })),
         { what: "goes", at: plan.goes },
         ...[...ADDRESS].map((_, i) => ({
           what: "letter",
@@ -500,7 +467,7 @@ function join(music) {
       "-f", "s16le", "-ar", "48000", "-ac", "2", "-i", music,
       "-vf", "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p",
       "-c:v", "libx264", "-preset", "slow", "-crf", args.draft ? "24" : "16",
-      "-maxrate", "22M", "-bufsize", "44M", "-profile:v", "high",
+      "-maxrate", "24M", "-bufsize", "48M", "-profile:v", "high",
       "-g", String(FPS * 2), "-colorspace", "bt709", "-color_primaries", "bt709",
       "-color_trc", "bt709", "-c:a", "aac", "-b:a", "256k",
       "-af", "loudnorm=I=-15:TP=-1.2:LRA=11", "-ar", "48000",

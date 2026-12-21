@@ -332,11 +332,29 @@ export class Flight {
 
   step(dt: number, wish: Wish) {
     this.time += dt;
-    const c = this.course;
     if (this.going) wish = this.rise(dt);
-    const [x, y, z] = this.at;
     const off = clamp(this.time / TAKE_OFF);
+    const before = this.at[2];
+    this.move(dt, off, wish);
+    this.pose(dt, off);
+    this.meet(before, dt);
+    if (!this.going) this.spread(dt);
+    this.lead(dt);
+    this.sun = this.sunAt();
+    this.scatter(dt);
+    this.film(dt, off);
+    if (this.going) this.undo(dt);
 
+    if (!this.done && this.at[2] < END) {
+      this.done = true;
+      this.happened.push({ what: "end" });
+    }
+    if (this.done) this.after += dt;
+  }
+
+  private move(dt: number, off: number, wish: Wish) {
+    const c = this.course;
+    const [x, y, z] = this.at;
     // Where to, and how fast.
     const hurry = wish.hurry && off >= 1 && !this.knock;
     this.rush += ((hurry ? 1 : 0) - this.rush) * ease(hurry ? 3.5 : 1.8, dt);
@@ -373,21 +391,6 @@ export class Flight {
       this.vy = Math.max(this.vy, 4);
     }
     this.at = [nx, ny, nz];
-
-    this.pose(dt, off);
-    this.meet(z, dt);
-    if (!this.going) this.spread(dt);
-    this.lead(dt);
-    this.sun = this.sunAt();
-    this.scatter(dt);
-    this.film(dt, off);
-    if (this.going) this.undo(dt);
-
-    if (!this.done && nz < END) {
-      this.done = true;
-      this.happened.push({ what: "end" });
-    }
-    if (this.done) this.after += dt;
   }
 
   private pose(dt: number, off: number) {
@@ -801,7 +804,8 @@ export class Flight {
 
   /* --- watching it ------------------------------------------------------------- */
 
-  private film(dt: number, off: number) {
+  /** From behind it: where to stand, and what to look at. */
+  private follow(dt: number): { eye: V3; look: V3 } {
     const [x, y, z] = this.at;
     const c = this.course;
     // The camera cuts the corners the bird takes.
@@ -849,6 +853,12 @@ export class Flight {
       mix(y, c.y(z - 90), 0.35) + slope * 14 + 1.1 - stoop(-z),
       z - 52,
     ];
+    return { eye, look };
+  }
+
+  private film(dt: number, off: number) {
+    const [x, y, z] = this.at;
+    const { eye, look } = this.follow(dt);
     let ahead = unit([look[0] - eye[0], look[1] - eye[1], look[2] - eye[2]]);
     let up: V3 = [Math.sin(this.roll), Math.cos(this.roll), 0];
 
