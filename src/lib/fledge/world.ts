@@ -11,6 +11,7 @@ import {
   rodMesh,
 } from "./bridge";
 import {
+  boatMeshes,
   boats,
   BOX_FLOATS,
   BOX_FRAGMENT,
@@ -19,6 +20,9 @@ import {
   boxMesh,
   build,
   type Building,
+  KIND,
+  leafMesh,
+  streets,
 } from "./city";
 import { BRIDGE, course } from "./course";
 import type { Flight, Obstacles } from "./flight";
@@ -149,7 +153,11 @@ export class World {
   private land: Mesh;
   private sea: Mesh;
   private boxes: Mesh;
-  private ships: Mesh;
+  private island: Mesh;
+  private hulls: Mesh;
+  private sails: Mesh;
+  private street: Mesh;
+  private leaves: Mesh;
   private beams: Mesh;
   private rods: Mesh;
   private lamps: Mesh;
@@ -304,10 +312,24 @@ export class World {
       data: this.houses,
       layout: boxLayout,
     });
-    this.ships = new Mesh(gl, box.base, box.index, {
-      data: boxData(afloat.boxes, ground),
-      layout: boxLayout,
-    });
+    const some = (
+      from: { base: typeof box.base; index: typeof box.index },
+      list: Building[],
+    ) =>
+      new Mesh(gl, from.base, from.index, {
+        data: boxData(list, ground),
+        layout: boxLayout,
+      });
+    this.island = some(box, afloat.boxes);
+    const [hull, sails] = boatMeshes();
+    this.hulls = some(hull, afloat.afloat);
+    this.sails = some(
+      sails,
+      afloat.afloat.map((b) => ({ ...b, kind: KIND.sail })),
+    );
+    const town = streets(way);
+    this.street = some(box, town.boxes);
+    this.leaves = some(leafMesh(), town.leaves);
     const bridge = buildBridge();
     this.beams = new Mesh(gl, box.base, box.index, {
       data: bridge.beams,
@@ -779,7 +801,6 @@ export class World {
         uSky: this.whole.texture,
         uLumps: this.lumps,
         uShade1: this.shade1.texture,
-        uTurn: (this.frame * 0.61803) % 1,
         uSteps: care.steps,
       });
       this.quad.draw();
@@ -977,7 +998,15 @@ export class World {
     if (kind) while (b > a && list[b - 1].z < to - 60) b--;
     this.use(`box${kind}`, around);
     this.boxes.draw(a, b - a);
-    if (from < -2600 || to < -2600) this.ships.draw();
+    if (from > -2960 && to < -2160 && from < -1500) {
+      this.street.draw();
+      this.leaves.draw();
+    }
+    if (from < -2300 || to < -2600) {
+      this.island.draw();
+      this.hulls.draw();
+      this.sails.draw();
+    }
     if (!kind || to < BRIDGE.z + 420) {
       this.use(`beam${kind}`, around);
       this.beams.draw();

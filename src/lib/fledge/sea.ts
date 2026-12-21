@@ -278,7 +278,7 @@ void main() {
     vec3 under = skyLight(vec3(0., 1., 0.)) * vec3(.010, .034, .040) * 1.5 + uSunlight.rgb * max(l.y, .02) * vec3(.0028, .0125, .0125);
     float crest = clamp(vHigh * .55 + .28, 0., 1.);
     float back = pow(max(dot(-v, normalize(vec3(l.x, l.y * .3, l.z))), 0.), 3.);
-    under += uSunlight.rgb * vec3(.006, .040, .032) * crest * crest * back * (.4 + 2.2 * max(0., dot(n.xz, v.xz))) * sun;
+    under += uSunlight.rgb * mix(vec3(.005, .030, .027), vec3(.006, .010, .007), uSun.w) * crest * crest * back * (.4 + 2.2 * max(0., dot(n.xz, v.xz))) * sun;
     vec3 real = mix(under, shine, fres) + glitter;
 
     // White water: where it folds, and along the shore.

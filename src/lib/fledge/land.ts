@@ -165,18 +165,38 @@ void main() {
     }
     s.paper = mix(rest, type.rgb, type.a);
     s.clay = mix(vec3(1.), rest, .55);
-    // Streets.
-    vec2 lot = abs(fract((vPos.xz + vec2(0., 20.)) / 76. ) - .5) * 76.;
-    float road = max(smoothstep(29.5, 30.2, lot.x), smoothstep(29.5, 30.2, lot.y));
-    float beyond = smoothstep(-2165., -2180., vPos.z);
-    float dash = (step(37.6, lot.x) * step(.5, fract(vPos.z / 9.)) + step(37.6, lot.y) * step(.5, fract(vPos.x / 9.))) * beyond;
+    // Streets, with a sidewalk either side of each.
+    vec2 block_ = (vPos.xz + vec2(0., 38.)) / 76.;
+    vec2 lot = abs(fract(block_) - .5) * 76.;
+    float px = far / uLook.w * 1.5 + .02;
+    float beyond = smoothstep(-2150., -2170., vPos.z);
+    vec2 on = smoothstep(29. - px, 29. + px, lot);
+    float road = max(on.x, on.y);
+    float walk = max(smoothstep(24.5 - px, 24.5 + px, lot.x), smoothstep(24.5 - px, 24.5 + px, lot.y)) * (1. - road);
+    float curb = smoothstep(.35 + px, .15, abs(max(lot.x, lot.y) - 28.8)) * (1. - road);
+    // Paint: down the middle, between the lanes, and where you cross.
+    float cross_ = on.x * on.y;
+    vec2 mid = 38. - lot;
+    vec2 dashes = step(.5, fract(vPos.zx / 7.));
+    vec2 yellow = smoothstep(.12 + px, .04, abs(mid - .28)) * on * (1. - cross_);
+    vec2 white = smoothstep(.10 + px, .04, abs(mid - 4.6)) * dashes * on * (1. - cross_);
+    vec2 zebra = step(.5, fract(vPos.xz / 1.5)) * on * (1. - cross_) * smoothstep(24.6 - px, 24.6 + px, lot.yx) * (1. - smoothstep(27.8 - px, 27.8 + px, lot.yx));
+    float dash = max(max(yellow.x, yellow.y), max(max(white.x, white.y), max(zebra.x, zebra.y))) * beyond;
+    float gold = max(yellow.x, yellow.y);
+    road *= beyond;
     vec3 pave = mix(vec3(.90, .835, .72), rest, .5 * step(dot(rest, vec3(1.)), 2.9));
-    s.flat_ = mix(pave, vec3(.46, .49, .56), road * beyond);
-    s.flat_ = mix(s.flat_, vec3(1., .93, .7), dash * .8);
+    s.flat_ = mix(pave, vec3(.46, .49, .56), road);
+    s.flat_ = mix(s.flat_, mix(vec3(1.), vec3(1., .82, .4), gold), dash * .85);
+    s.flat_ = mix(s.flat_, vec3(.97, .93, .85), walk * beyond * .6);
     float wear = fbm(vPos.xz * .13, 5), fine = fbm(vPos.xz * 1.7, 3);
-    s.colour = mix(vec3(.30, .285, .26), vec3(.055, .056, .06), road * beyond) * (.6 + .75 * wear) * (.8 + .4 * fine);
-    s.colour = mix(s.colour, vec3(.5, .42, .2), dash * .6);
-    s.rough = mix(.92, .62, road * beyond * wear);
+    vec3 ground_ = mix(vec3(.30, .285, .26), vec3(.30, .29, .275), walk);
+    vec2 slab = abs(fract(vPos.xz / 1.6) - .5);
+    ground_ *= 1. - .28 * walk * smoothstep(.47 - px * .3, .49, max(slab.x, slab.y)) * exp(-px * 6.);
+    vec3 tar = vec3(.060, .061, .065) * mix(1., .72, smoothstep(1.4, .4, abs(abs(min(mid.x, mid.y) - 2.4) - .8)) * .5);
+    s.colour = mix(ground_, tar, road) * (.62 + .70 * wear) * (.8 + .4 * fine);
+    s.colour = mix(s.colour, vec3(.42, .41, .39), curb * beyond * .7);
+    s.colour = mix(s.colour, mix(vec3(.52), vec3(.52, .33, .05), gold), dash * (.55 + .4 * fine));
+    s.rough = mix(.92, .55, road * smoothstep(.3, .7, wear));
     s.line = 0.;
     finish(s);
     return;

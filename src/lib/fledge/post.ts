@@ -28,7 +28,6 @@ uniform sampler2D uThere;
 uniform sampler2D uSky;
 uniform sampler3D uLumps;
 uniform sampler2DShadow uShade1;
-uniform float uTurn;
 uniform int uSteps;
 const float CEILING = 150.;
 float slab(vec3 p) {
@@ -53,6 +52,11 @@ float fog(vec3 p, bool fine) {
   return c;
 }
 float forward(float mu, float g) { return (1. - g * g) / (4. * PI * pow(1. + g * g - 2. * g * mu, 1.5)); }
+/** Sixteen different numbers, arranged so that any four by four has them all. */
+float tiled(ivec2 p) {
+  int x = p.x & 3, y = p.y & 3, a = x ^ y;
+  return (float(((a & 1) << 3) | ((y & 1) << 2) | (a & 2) | ((y & 2) >> 1)) + .5) / 16.;
+}
 void main() {
   vec4 end = uInvViewProj * vec4(vUv * 2. - 1., 1., 1.);
   vec3 d = normalize(end.xyz / end.w - uEye.xyz);
@@ -71,7 +75,7 @@ void main() {
   vec3 up = textureLod(uSky, skyUv(vec3(0., 1., 0.)), 5.).rgb;
   vec3 low = textureLod(uSky, skyUv(normalize(vec3(d.x, .10, d.z))), 5.).rgb;
   vec3 sun = uSunlight.rgb;
-  float turn = fract(grain(gl_FragCoord.xy) + uTurn);
+  float turn = tiled(ivec2(gl_FragCoord.xy));
   vec3 sum = vec3(0.);
   float stay = 1.;
   float n = float(uSteps);
@@ -88,7 +92,7 @@ void main() {
     vec3 at = (uShadow1 * vec4(p, 1.)).xyz * .5 + .5;
     float lit = max(abs(at.x - .5), abs(at.y - .5)) < .495 && at.z < 1. ? texture(uShade1, at - vec3(0., 0., .001)) : 1.;
     // Even clear air has something in it, for the light to show up in.
-    float thin = .00011 * exp(-max(p.y, 0.) / 60.) * (1. + 1.4 * uSun.w);
+    float thin = .00010 * exp(-max(p.y, 0.) / 60.) * (1. + .8 * uSun.w);
     float thick = c * .021;
     float all = (thick + thin) * here;
     if (all < 1e-6) continue;
@@ -285,8 +289,12 @@ void main() {
     }
     // Warm lights, cool shadows; darker at the corners.
     float grey = dot(c, vec3(.2126, .7152, .0722));
-    c = mix(c, c * mix(vec3(.93, .985, 1.08), vec3(1.045, 1., .94), smoothstep(.0, .55, grey)), real * .8);
-    c *= 1. - real * .62 * smoothstep(.18, .95, dot(mid, mid) * 2.3);
+    vec3 cool = mix(vec3(.93, .985, 1.08), vec3(.96, .88, 1.22), uSun.w), hot = mix(vec3(1.045, 1., .94), vec3(1.055, .985, .95), uSun.w);
+    c = mix(c, c * mix(cool, hot, smoothstep(.0, .5, grey)), real * .85);
+    c = max(mix(vec3(grey), c, 1. + real * mix(.05, .06, uSun.w)), 0.);
+    // And a little more between the darks and the lights, as the sun goes.
+    c = mix(c, c * c * (3. - 2. * min(c, vec3(1.))) , real * .16 * uSun.w);
+    c *= 1. - real * .42 * smoothstep(.18, .95, dot(mid, mid) * 2.3);
   }
   c = toScreen(clamp(c, 0., 1.));
   c += real * (hash2(gl_FragCoord.xy + fract(uEye.w * 7.13) * 311.) - .5) * .020 * (1. - .5 * dot(c, vec3(.333)));

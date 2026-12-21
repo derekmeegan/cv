@@ -116,7 +116,7 @@ export function sunlight(up: number): V3 {
 
 /** How far open the eye is: wider as it gets dark. */
 export const exposure = (up: number) =>
-  0.4 + 0.16 * (1 - smooth(0.0, 0.36, up)) + 0.2 * (1 - clamp(up / 0.05));
+  0.56 + 0.3 * smooth(0.16, 0.5, up) + 0.2 * (1 - clamp(up / 0.05));
 
 /* --- something to make clouds out of --------------------------------------- */
 
@@ -185,11 +185,16 @@ float thickness(vec3 p, float h, bool fine) {
   float base = textureLod(uLumps, q * .00031, 0.).r;
   float shape = smoothstep(0., .09, h) * smoothstep(1., .28, h);
   float c = base * shape - (1. - cover) * .62;
-  c = clamp(c * 2.6, 0., 1.);
+  c = clamp(c * 2.2, 0., 1.);
   if (!fine || c <= 0.) return c;
-  vec3 bits = textureLod(uLumps, q * .0021, 0.).gba;
-  float wear = bits.r * .6 + bits.g * .4;
-  return clamp(c - (1. - wear) * .42 * (1. - c * .6), 0., 1.) ;
+  // Heaped up like a cauliflower on top, frayed underneath; and then the
+  // edges worn away by smaller heaps of the same.
+  vec4 bits = textureLod(uLumps, q * .00115, 0.);
+  vec4 finer = textureLod(uLumps, q * .0047, 0.);
+  float heap = bits.g * .5 + bits.b * .25 + finer.g * .16 + finer.b * .09;
+  heap = mix(1. - heap, heap, smoothstep(.02, .22, h));
+  float least = (1. - heap) * .74;
+  return clamp((c - least) / (1. - least) * 1.7, 0., 1.);
 }
 float forward(float mu, float g) { return (1. - g * g) / (4. * PI * pow(1. + g * g - 2. * g * mu, 1.5)); }
 void main() {
@@ -220,7 +225,7 @@ void main() {
     for (int k = 0; k < 5; k++) {
       q += l * step_;
       float hh = h + (l.y * step_ * 1.5) / ${HIGH - LOW}. * float(k + 1);
-      block += thickness(q, clamp(hh, 0., 1.), k < 2) * step_;
+      block += thickness(q, clamp(hh, 0., 1.), k < 3) * step_;
       step_ *= 1.7;
     }
     float e = c * .021;
@@ -237,8 +242,8 @@ void main() {
   // High up, wisps of ice.
   float hi = shell(d, 7000.);
   vec2 w = (uEye.xz + d.xz * hi) * .00006 + uEye.w * .0002;
-  w += (vec2(noise(w * 2.1), noise(w * 2.1 + 7.)) - .5) * .9;
-  float streak = fbm(w * vec2(1.4, 5.2) + 3., 6);
+  w = mat2(.94, .34, -.34, .94) * w;
+  float streak = fbm(w * vec2(1.1, 5.6) + vec2(0., noise(w * 1.3) * 1.6) + 3., 6);
   float wisp = smoothstep(.50, .82, streak) * smoothstep(.35, .6, fbm(w * .7 + 11., 3)) * .5 * smoothstep(.02, .12, d.y);
   sum += stay * wisp * (sun * (forward(mu, .7) * .6 + .055) + up * .12);
   stay *= 1. - wisp * .6;

@@ -266,7 +266,10 @@ void finish(Surface s) {
     vec3 F = f0 + (1. - f0) * pow(1. - vdh, 5.);
     vec3 matte = s.colour * (1. - s.metal);
     vec3 real = (matte / PI + min(D * G, 60.) * F) * uSunlight.rgb * lit;
-    real += matte * skyLight(s.n) * s.ao;
+    // (Eyes get used to the blue of the shade, and do not see all of it.)
+    vec3 around = skyLight(s.n);
+    around = mix(around, vec3(dot(around, vec3(.2126, .7152, .0722))) * vec3(1.06, 1., .95), .42);
+    real += matte * around * s.ao * mix(1.75, 1.2, uSun.w);
     vec4 r = s.rough * vec4(-1., -.0275, -.572, .022) + vec4(1., .0425, 1.04, -.04);
     float e = min(r.x * r.x, exp2(-9.28 * ndv)) * r.x + r.y;
     vec2 ab = vec2(-1.04, 1.04) * e + r.zw;
