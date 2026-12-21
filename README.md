@@ -208,5 +208,6 @@ All of it is in `src/lib/fledge`:
 for sending to people. A device that asks for less motion gets a steadier
 camera.
 
-`pnpm fledge:film` makes half a minute of video of it, from the dev server,
-with the autopilot flying: see the top of `scripts/fledge/film.mjs`.
+`pnpm fledge:film` makes a video of it from the dev server: a shorter way
+through the same world, in one shot that never leaves the one bird. See the top
+of `scripts/fledge/film.mjs`; where it flies is in `take.mjs`, beside it.
