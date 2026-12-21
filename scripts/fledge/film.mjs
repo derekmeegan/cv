@@ -70,7 +70,7 @@ const FLIGHT = LAST * BEAT;
  * Some of the picture comes from the frames before it. So that nobody sees
  * where one part was joined to the next, each starts this much early.
  */
-const EARLY = 1;
+const EARLY = 0.5;
 
 // Then it goes home, the way the game does: up out of the picture, and the
 // world comes undone behind it until there is only paper. The address is typed
