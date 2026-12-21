@@ -256,8 +256,18 @@ void main() {
   oCloud = vec4(sum, stay);
 }`;
 
+/**
+ * Where the sky is, for a wave to get to: near overhead and far at the edges,
+ * so that it goes over like a blind coming down, to meet the one on the ground.
+ */
+const SKY_PLACE = `
+vec3 skyPlace(vec3 d) {
+  float rag = noise(vec2(atan(d.x, -d.z) * 7., d.y * 11.)) - .5;
+  return uEye.xyz + d * (mix(3400., 1000., smoothstep(-.02, .55, d.y)) + 420. * rag);
+}`;
+
 /** Both together, small and blurred: what lights things and shines in them. */
-export const WHOLE_SKY = `${HEAD}${SKY_MAP}
+export const WHOLE_SKY = `${HEAD}${SKY_MAP}${SKY_PLACE}
 in vec2 vUv;
 out vec4 oSky;
 uniform sampler2D uAir;
@@ -265,7 +275,7 @@ uniform sampler2D uClouds;
 void main() {
   vec3 d = skyDir(vUv);
   vec3 c = textureLod(uAir, vUv, 0.).rgb;
-  float air = reached(4, uEye.xyz + vec3(d.x, abs(d.y), d.z) * 3400.);
+  float air = reached(4, skyPlace(vec3(d.x, abs(d.y), d.z)));
   if (air > 0.) {
     vec4 cloud = textureLod(uClouds, vec2(vUv.x, abs(vUv.y * 2. - 1.)), 0.);
     c = mix(c, c * cloud.a + cloud.rgb, air);
@@ -274,7 +284,7 @@ void main() {
 }`;
 
 /** The sky itself, behind everything. */
-export const SKY_FRAGMENT = `${HEAD}${SKY_MAP}${FLAT_SKY}
+export const SKY_FRAGMENT = `${HEAD}${SKY_MAP}${FLAT_SKY}${SKY_PLACE}
 in vec2 vUv;
 uniform sampler2D uAir;
 uniform sampler2D uClouds;
@@ -294,7 +304,7 @@ float lobes(vec2 p, float seed) {
 void main() {
   vec4 far = uInvViewProj * vec4(vUv * 2. - 1., 1., 1.);
   vec3 d = normalize(far.xyz / far.w - uEye.xyz);
-  vec3 p = uEye.xyz + d * 3400.;
+  vec3 p = skyPlace(d);
   if (d.y < 0.) p.y = 0.;
   float light = reached(1, p), colour = reached(2, p), detail = reached(3, p), air = reached(4, p);
   vec3 l = uSun.xyz;
@@ -302,7 +312,7 @@ void main() {
   float px = 1.4 / uLook.w;
 
   vec3 c = vec3(1.);
-  float drawn = rise(vec3(p.x * .6, 0., p.z * .6));
+  float drawn = rise(uEye.xyz + vec3(d.x, 0., d.z) * 2040.);
   float ring = smoothstep(px, 0., abs(off - .034) - px * .4);
   c = mix(c, INK, ring * .55 * clamp(drawn, 0., 1.) * step(0., d.y));
   if (light > 0.) c = mix(c, modelSky(d) + vec3(.10, .08, .04) * exp(-off * 5.), light);

@@ -498,7 +498,7 @@ function join(music) {
       "-y", "-v", "error",
       "-framerate", String(FPS), "-i", path.join(FRAMES, "%05d.jpg"),
       "-f", "s16le", "-ar", "48000", "-ac", "2", "-i", music,
-      "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+      "-vf", "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p",
       "-c:v", "libx264", "-preset", "slow", "-crf", args.draft ? "24" : "16",
       "-maxrate", "22M", "-bufsize", "44M", "-profile:v", "high",
       "-g", String(FPS * 2), "-colorspace", "bt709", "-color_primaries", "bt709",

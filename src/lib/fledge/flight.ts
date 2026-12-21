@@ -64,7 +64,7 @@ const TAKE_OFF = 3.7;
  * seconds, from when it goes.
  */
 const UNDONE = [2.15, 1.8, 1.45, 1.1, 0.75, 0.7];
-const TAKES = 0.5;
+const TAKES = 0.6;
 export const HOME = 2.75;
 
 /** What the player is asking for. */
@@ -653,7 +653,7 @@ export class Flight {
       const k = clamp((since - UNDONE[i]) / TAKES);
       if (!k) return;
       wave.at = add(watch.eye, watch.ahead, 30);
-      wave.radius = 7000 * (1 - k) ** 3;
+      wave.radius = 6500 * (1 - k) ** 2.2;
     });
     if (since - dt < HOME && since >= HOME)
       this.happened.push({ what: "home" });
