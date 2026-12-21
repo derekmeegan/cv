@@ -58,6 +58,14 @@ const DRAG = 4.9;
 const SEEN = 1.7;
 /** From the page to the air, in seconds. */
 const TAKE_OFF = 3.7;
+/**
+ * Going home: when each wave starts to be taken back in, the first of them
+ * last; how long that takes; and when there is nothing left but paper. All in
+ * seconds, from when it goes.
+ */
+const UNDONE = [2.15, 1.8, 1.45, 1.1, 0.75, 0.7];
+const TAKES = 0.5;
+export const HOME = 2.75;
 
 /** What the player is asking for. */
 export interface Wish {
@@ -75,7 +83,8 @@ export type Happening =
   | { what: "gate"; wave: number }
   | { what: "missed" }
   | { what: "hit" }
-  | { what: "end" };
+  | { what: "end" }
+  | { what: "home" };
 
 export interface Wave {
   at: V3;
@@ -162,10 +171,14 @@ export class Flight {
   private cameraX: number;
   private cameraY: number;
   private roll = 0;
+  /** How far the camera has been lifted over what it would have gone into. */
+  private lift = 0;
   private shake = 0;
   private fov: number;
   private wander = 0;
   private gliding = 0;
+  /** Once it is going home: for how long it has been, and what it left. */
+  private going: { since: number; speed: number; watch: Watch } | null = null;
   /** Less swinging about, for whoever has asked for less motion. */
   calm = false;
 
@@ -315,6 +328,7 @@ export class Flight {
   step(dt: number, wish: Wish) {
     this.time += dt;
     const c = this.course;
+    if (this.going) wish = this.rise(dt);
     const [x, y, z] = this.at;
     const off = clamp(this.time / TAKE_OFF);
 
@@ -357,11 +371,12 @@ export class Flight {
 
     this.pose(dt, off);
     this.meet(z, dt);
-    this.spread(dt);
+    if (!this.going) this.spread(dt);
     this.lead(dt);
     this.sun = this.sunAt();
     this.scatter(dt);
     this.film(dt, off);
+    if (this.going) this.undo(dt);
 
     if (!this.done && nz < END) {
       this.done = true;
@@ -589,8 +604,54 @@ export class Flight {
       if (wave.since < 0) continue;
       wave.since += dt;
       const t = wave.since;
-      wave.radius = t > 6 ? 1e5 : 46 * t + 96 * t * t + 13 * t ** 5;
+      wave.radius = t > 5 ? 1e5 : 80 * t + 210 * t * t + 110 * t ** 5;
     }
+  }
+
+  /* --- and home ---------------------------------------------------------------- */
+
+  /**
+   * Up and out of the picture, with everybody after it; and the world comes
+   * undone behind them, a wave at a time, until there is only paper.
+   */
+  leave() {
+    if (this.going) return;
+    this.going = { since: 0, speed: this.speed, watch: { ...this.watch } };
+    this.safe = Infinity;
+    for (const mote of this.course.motes) mote.taken = true;
+    for (const wave of this.waves) wave.since = -1;
+  }
+
+  private rise(dt: number): Wish {
+    const go = smooth(0, 0.45, (this.going!.since += dt));
+    this.vy += (48 - this.vy) * go * ease(13, dt);
+    this.vx += (30 - this.vx) * go * ease(7.6, dt);
+    this.speed += (22 - this.speed) * go * ease(5.6, dt);
+    return { x: 0.4, y: 1.1, hurry: false };
+  }
+
+  private undo(dt: number) {
+    const { since, speed, watch } = this.going!;
+    // Whoever was at the back has the furthest to go.
+    const late = 40 * smooth(0.5, 1.4, since) * dt;
+    for (const bird of this.flock)
+      bird.at = [bird.at[0], bird.at[1] + late, bird.at[2]];
+    // Nobody is being followed now: it comes to a stop, and level.
+    watch.eye = [
+      watch.eye[0],
+      watch.eye[1],
+      watch.eye[2] - speed * (1 - 0.9 * smooth(0, 1.1, since)) * dt,
+    ];
+    watch.up = [watch.up[0] * (1 - ease(2.5, dt)), watch.up[1], watch.up[2]];
+    this.watch = { ...watch, fov: this.fov };
+    this.waves.forEach((wave, i) => {
+      const k = clamp((since - UNDONE[i]) / TAKES);
+      if (!k) return;
+      wave.at = add(watch.eye, watch.ahead, 30);
+      wave.radius = 7000 * (1 - k) ** 3;
+    });
+    if (since - dt < HOME && since >= HOME)
+      this.happened.push({ what: "home" });
   }
 
   /* --- the flock ------------------------------------------------------------- */
@@ -753,11 +814,29 @@ export class Flight {
     const back = mix(11.8, 9.6, this.rush) + end * 3.4;
     const over = mix(2.5, 3.1, clamp((y - 20) / 60)) - end * 1.2;
     const jolt = this.calm ? 0 : this.shake * this.shake * 1.1;
+    // The words are in the way of the camera as well as the bird, and it is
+    // some way behind: up and over them, starting in good time.
+    let under = 0;
+    if (z > SHORE)
+      for (let d = back; d > -8; d -= 3)
+        under = Math.max(under, this.lettersNear(this.cameraX, z + d, 3.4));
+    const need = under ? Math.max(0, under + 3 - this.cameraY - over) : 0;
+    this.lift += (need - this.lift) * ease(need > this.lift ? 11 : 2.2, dt);
     const eye: V3 = [
       this.cameraX + Math.sin(this.time * 61) * jolt,
-      Math.max(this.cameraY + over + Math.sin(this.time * 53) * jolt, -1.4),
+      Math.max(
+        this.cameraY + over + this.lift + Math.sin(this.time * 53) * jolt,
+        -1.4,
+      ),
       z + back,
     ];
+    // Round a boat, not through its sails.
+    for (const b of this.things.boats) {
+      const [dx, dz] = [eye[0] - b.x, eye[2] - b.z];
+      const room = b.r + 2.5;
+      if (Math.hypot(dx, dz) < room && eye[1] < b.tall)
+        eye[0] = b.x + (Math.sign(dx) || 1) * Math.sqrt(room ** 2 - dz ** 2);
+    }
     // Looking where it is going, which on a climb is up.
     const slope = (c.y(z - 60) - c.y(z)) / 60;
     const look: V3 = [

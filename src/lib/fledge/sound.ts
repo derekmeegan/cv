@@ -98,6 +98,7 @@ export class Score {
   private rung = 0;
   private rang = -9;
   private last = false;
+  private over = false;
 
   constructor(
     private ctx: BaseAudioContext,
@@ -325,7 +326,45 @@ export class Score {
     o.stop(at + 0.6);
   }
 
-  /** It is over: louder or softer from here, over this many seconds. */
+  /** The last of the lights: everybody comes home, and then drifts off. */
+  finish(at: number) {
+    this.over = true;
+    const home = [38, 45, 50, 57, 62, 66, 69, 74];
+    for (const n of home) this.bow(at, n, 5.5, 0.026, 0.9, 2600);
+    for (const n of home.slice(3)) this.sing(at, n, 5.2);
+    [62, 66, 69, 74, 78, 81, 86, 90, 93].forEach((n, i) => {
+      this.string(at + i * 0.09, n, 0.2);
+      this.bell(at + 0.05 + i * 0.09, n + 12, 0.05);
+    });
+    this.drum(at, 0.6);
+    this.bass(at, 26, 6, 6);
+  }
+
+  /** And all the way back to where it began: something the size of a coin. */
+  back(at: number, over: number) {
+    this.stage = 0;
+    const slow = over / 3;
+    for (const [dial, to] of [
+      [this.high.frequency, HIGHEST[0]],
+      [this.low.frequency, LOWEST[0]],
+      [this.shine.gain, BRIGHT[0]],
+      [this.room.gain, ROOM[0]],
+      [this.wind.gain.gain, 0],
+      [this.sea.gain, 0],
+      [this.town.gain, 0],
+    ] as const) {
+      dial.cancelScheduledValues(at);
+      dial.setTargetAtTime(to, at, slow);
+    }
+  }
+
+  /** Both, one after the other: how it ends, as the world comes undone. */
+  home(at: number) {
+    this.finish(at);
+    this.back(at + 0.7, 1.7);
+  }
+
+  /** Louder or softer from here, over this many seconds. */
   fade(at: number, to: number, over: number) {
     this.master.gain.cancelScheduledValues(at);
     this.master.gain.setTargetAtTime(to, at, over / 3);
@@ -346,11 +385,11 @@ export class Score {
 
   /** One half beat. */
   private play(step: number, at: number) {
-    const k = this.stage;
+    const k = this.over ? 5 : this.stage;
     const bars = Math.floor(step / BAR);
     const inBar = step % BAR;
     const inTune = step % (BAR * 4);
-    const four = this.last ? LAST : k === 5 ? OUT : HOME;
+    const four = this.over ? OUT : this.last ? LAST : k === 5 ? OUT : HOME;
     const now = four[bars % 4];
     const soft = 0.9 + 0.2 * this.random();
     const lasts = BAR * STEP;

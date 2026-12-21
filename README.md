@@ -151,3 +151,62 @@ Every visit is a different flight. `/birds` is the About page with the birds
 sent for: they come at once, and dive without waiting to be clicked. Anyone
 whose device asks for less motion is left alone on the About page, and at
 `/birds` is put straight at the flock, as a still picture with a Play button.
+
+## Fledge
+
+There is a bird on a line at the foot of the About page. Press space (or click
+it, or tap it) and it takes off: the page tips over and becomes the ground,
+exactly as it was, and you fly up it, over your own scroll. Then there are
+gates, and each one lets go a wave that goes out over everything and makes it
+one step more real:
+
+| Gate   | What it does                                                 |
+| ------ | ------------------------------------------------------------ |
+| Depth  | The words stand up off the page, still drawn in ink          |
+| Light  | The sun comes on: a white model of it all                    |
+| Color  | Flat color, a few tones each, and San Francisco past the top |
+| Detail | Downtown for real: glass, traffic, trees; then the bay       |
+| Air    | Clouds, haze, and fog coming in through the Gate             |
+| Sunset | The end of the day, under the bridge and out over the fog    |
+
+Catch the lights: every fourth one brings another bird along. Fly into
+something and it costs you three of them, and for a moment the world drops
+back a stage. It takes a bit over two minutes, and then it takes you home: the
+bird goes up and away, the world comes undone a wave at a time until there is
+only paper, and there is the site again, from the top. The mouse, the arrow
+keys, WASD or a finger steer it; space, a press or a double tap held hurries
+it; M turns the sound off and Esc puts the page back.
+
+The sound does the same as the picture: a few beeps out of a speaker the size
+of a coin at first, and an orchestra in a hall by the end, playing the tune
+the beeps were.
+
+There is no engine, no models, no textures and no recordings. It is WebGL2 and
+Web Audio, and everything in it is worked out from numbers when it starts. It
+comes in a file of its own, which is only fetched when the bird is in sight.
+All of it is in `src/lib/fledge`:
+
+- `glsl.ts` is where to start: every surface knows how it looks drawn, as a
+  model, in flat color and for real, and `finish` decides which of them you
+  see, by how far each wave has got.
+- `course.ts` is the way through: the gates, the lights, and how much room
+  there is to either side.
+- `flight.ts` is the game: how the bird flies, what it catches and hits, the
+  flock, and the camera. It draws nothing.
+- `page.ts` reads the About page, whatever is on it, and finds the outlines of
+  the words; `letters.ts` stands them up.
+- `land.ts`, `city.ts`, `bridge.ts`, `sea.ts`, `sky.ts` and `bird.ts` are what
+  their names say. The sea is a real one (three sets of waves, added up with a
+  Fourier transform each frame) and so is the sky (sunlight, scattered by air).
+- `world.ts` draws a frame, in order, and `post.ts` is what is done to the
+  picture afterwards. How much trouble it goes to is `FINE` and `LIGHTER` at
+  the top of `world.ts` (a phone gets the second), and it draws fewer pixels
+  whenever it cannot keep up.
+- `sound.ts` is the score.
+
+`/fledge` is the About page again, but goes down to the bird by itself: a link
+for sending to people. A device that asks for less motion gets a steadier
+camera.
+
+`pnpm fledge:film` makes half a minute of video of it, from the dev server,
+with the autopilot flying: see the top of `scripts/fledge/film.mjs`.

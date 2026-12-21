@@ -4,7 +4,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 
 import { SHORE, STAGES } from "@/lib/fledge/course";
-import { autopilot, Flight, type Wish } from "@/lib/fledge/flight";
+import { autopilot, Flight, HOME, type Wish } from "@/lib/fledge/flight";
 import { context } from "@/lib/fledge/gl";
 import { clamp, smooth } from "@/lib/fledge/math";
 import { readPage, trace } from "@/lib/fledge/page";
@@ -19,8 +19,11 @@ const BEST = "fledge:best";
 const QUIET = "fledge:quiet";
 /** How long it takes to put the page back, in milliseconds. */
 const GOING = 420;
+/** And how long there is to read how it went before it goes home, in seconds. */
+const STAYS = 9;
 /** From here on the world is dark enough to want white words over it. */
 const VIVID = 4;
+const CHOOSING = ".fledge-again :is(:hover, :focus-visible)";
 
 /* --- getting ready --------------------------------------------------------- */
 
@@ -66,6 +69,9 @@ interface Score {
 /**
  * The game, over the page it starts from. `perch` is where on the page the
  * bird is sitting, and `size` how long it is there, in pixels.
+ *
+ * Whoever gets to the end is taken home: the bird goes up and away, the world
+ * comes undone, and there is the site again, from the top.
  */
 export function Game({
   perch,
@@ -82,7 +88,8 @@ export function Game({
   /** The first frame is up: the drawn bird can go. */
   onReady: () => void;
   onAgain: () => void;
-  onLeave: () => void;
+  /** `home`: it was flown to the end, and the page is back at its top. */
+  onLeave: (home: boolean) => void;
 }) {
   const holder = React.useRef<HTMLDivElement>(null);
   const [stage, setStage] = React.useState(0);
@@ -92,6 +99,9 @@ export function Game({
   const [hint, setHint] = React.useState(true);
   const [failed, setFailed] = React.useState(false);
   const [leaving, setLeaving] = React.useState(false);
+  /** Up and away, but not there yet. */
+  const [going, setGoing] = React.useState(false);
+  const finished = score !== null;
   const [quiet, setQuiet] = React.useState(() => {
     try {
       return localStorage.getItem(QUIET) === "1";
@@ -127,15 +137,23 @@ export function Game({
   }, []);
 
   const leave = React.useCallback(() => setLeaving(true), []);
+  const music = React.useRef<Music | null>(null);
+  /** The long way back, by way of the sky. */
+  const goHome = React.useRef<(() => void) | null>(null);
   const tell = React.useRef({ onReady, onLeave, leave, hush });
   React.useEffect(() => {
     tell.current = { onReady, onLeave, leave, hush };
   });
   React.useEffect(() => {
     if (!leaving) return;
-    const timer = window.setTimeout(() => tell.current.onLeave(), GOING);
+    if (sound) music.current?.back(sound.currentTime, GOING / 1000);
+    if (finished) window.scrollTo({ top: 0, behavior: "instant" });
+    const timer = window.setTimeout(
+      () => tell.current.onLeave(finished),
+      GOING,
+    );
     return () => window.clearTimeout(timer);
-  }, [leaving]);
+  }, [leaving, sound, finished]);
 
   React.useEffect(() => {
     const place = holder.current;
@@ -146,13 +164,13 @@ export function Game({
       return;
     }
     const { canvas, gl, world } = ready;
-    let music: Music | null = null;
     let strokes = 0;
     let told = 0;
     canvas.className = "fledge-canvas";
     place.prepend(canvas);
 
     let over = false;
+    let away = false;
     let frame = 0;
     let last = 0;
     let flight: Flight | null = null;
@@ -169,6 +187,7 @@ export function Game({
     setBirds(0);
     setScore(null);
     setHint(true);
+    setGoing(false);
 
     const fit = () => {
       const sharp = Math.min(window.devicePixelRatio || 1, 2);
@@ -183,18 +202,19 @@ export function Game({
       for (const h of flight.happened.splice(0)) {
         if (h.what === "caught") {
           setCaught(h.count);
-          music?.caught(now);
+          music.current?.caught(now);
         } else if (h.what === "joined") {
           setBirds(flight.birds);
-          music?.joined(now);
+          music.current?.joined(now);
         } else if (h.what === "hit") {
           setBirds(flight.birds);
-          music?.hit(now);
+          music.current?.hit(now);
         } else if (h.what === "gate") {
-          music?.gate(now, h.wave);
+          music.current?.gate(now, h.wave);
           setStage(h.wave + 1);
           setHint(false);
-        } else if (h.what === "end") {
+        } else if (h.what === "home") tell.current.leave();
+        else if (h.what === "end") {
           let best = 0;
           try {
             best = Number(localStorage.getItem(BEST)) || 0;
@@ -214,25 +234,40 @@ export function Game({
       }
     };
 
+    goHome.current = () => {
+      if (!flight || away) return;
+      if (flight.calm) return tell.current.leave();
+      away = true;
+      setGoing(true);
+      flight.leave();
+      const now = sound?.currentTime ?? 0;
+      music.current?.joined(now);
+      music.current?.home(now);
+    };
+
     const step = (dt: number, asked: Wish) => {
       if (!flight) return;
       flight.step(dt, asked);
+      // (Not while someone is about to press something.)
+      if (flight.after > STAYS && !place.querySelector(CHOOSING))
+        goHome.current?.();
       news();
       hear();
       world.draw(flight, canvas);
     };
 
     const hear = () => {
-      if (!flight || !music || !sound) return;
+      const playing = music.current;
+      if (!flight || !playing || !sound) return;
       const now = sound.currentTime;
-      music.run(now + 0.3);
+      playing.run(now + 0.3);
       const stroke = Math.floor(flight.beat / (Math.PI * 2) + 0.2);
       if (stroke !== strokes && flight.flap > 0.4)
-        music.wing(now, flight.power);
+        playing.wing(now, flight.power);
       strokes = stroke;
       if (now - told > 0.1) {
         told = now;
-        music.weather(now, around(flight));
+        playing.weather(now, around(flight));
       }
     };
 
@@ -310,29 +345,33 @@ export function Game({
       flight.calm = window.matchMedia(LESS_MOTION).matches;
       if (sound && volume) {
         void sound.resume();
-        music = new Music(sound, volume, sound.currentTime + 0.12);
-        music.off(sound.currentTime + 0.12);
+        music.current = new Music(sound, volume, sound.currentTime + 0.12);
+        music.current.off(sound.currentTime + 0.12);
       }
-      if (process.env.NODE_ENV !== "production")
+      if (process.env.NODE_ENV !== "production") {
+        // (The film has its own clock: not a moment goes by without it.)
+        held = "__film" in window;
         Object.assign(window, {
           __fledge: {
             flight,
             world,
             gl,
             Music,
+            HOME,
             around,
             hold: () => (held = true),
             fly: (dt: number, asked?: Wish) => {
               flight!.step(dt, asked ?? autopilot(flight!));
               news();
             },
-            draw: () => world.draw(flight!, canvas),
+            draw: (fade = 0) => world.draw(flight!, canvas, fade),
             show: () => {
               place.dataset.shown = "";
               tell.current.onReady();
             },
           },
         });
+      }
       frame = requestAnimationFrame(tick);
     })().catch((error) => {
       console.error(error);
@@ -445,7 +484,7 @@ export function Game({
       else void sound?.resume();
     };
     // The graphics card has been taken away: so is this.
-    const lost = () => tell.current.onLeave();
+    const lost = () => tell.current.onLeave(false);
     canvas.addEventListener("webglcontextlost", lost);
     const still = (event: Event) => event.preventDefault();
 
@@ -465,7 +504,9 @@ export function Game({
     return () => {
       over = true;
       cancelAnimationFrame(frame);
-      music?.stop();
+      music.current?.stop();
+      music.current = null;
+      goHome.current = null;
       canvas.removeEventListener("webglcontextlost", lost);
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", release);
@@ -487,6 +528,7 @@ export function Game({
     <div
       ref={holder}
       className={cn("fledge", stage >= VIVID && "fledge-vivid")}
+      data-going={going || undefined}
       data-leaving={leaving || undefined}
       role="application"
       aria-label="A bird, flying up out of the page"
@@ -544,8 +586,8 @@ export function Game({
             <button type="button" onClick={onAgain}>
               Fly again
             </button>
-            <button type="button" onClick={leave}>
-              Back to the page
+            <button type="button" onClick={() => goHome.current?.()}>
+              Back to the site
             </button>
           </p>
         </div>

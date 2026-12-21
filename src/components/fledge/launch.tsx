@@ -69,12 +69,16 @@ export function Launch({ children }: { children?: React.ReactNode }) {
     sit();
   }, [fetchGame, sit]);
 
-  const back = React.useCallback(() => {
+  const back = React.useCallback((home: boolean) => {
     leaving.current = false;
     setPerch(null);
     setFlown(false);
     void sound.current?.suspend();
-    button.current?.focus({ preventScroll: true });
+    if (!home) return button.current?.focus({ preventScroll: true });
+    // At the top of the page, and by its own name, whichever it came in by.
+    button.current?.blur();
+    if (SUMMONS.test(window.location.pathname))
+      window.history.replaceState(null, "", "/" + window.location.search);
   }, []);
 
   /* The bird itself: looks one way, then the other, and shuffles about. */
@@ -205,8 +209,14 @@ export function Launch({ children }: { children?: React.ReactNode }) {
         />
         <span className="fledge-line" />
         <span>
-          <span className="fledge-mouse">Press space to fly</span>
-          <span className="fledge-finger">Tap to fly</span>
+          {perch && !flown ? (
+            "Stretching its wings…"
+          ) : (
+            <>
+              <span className="fledge-mouse">Press space to fly</span>
+              <span className="fledge-finger">Tap to fly</span>
+            </>
+          )}
         </span>
       </button>
       {module_ && perch ? (

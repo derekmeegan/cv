@@ -265,7 +265,7 @@ uniform sampler2D uClouds;
 void main() {
   vec3 d = skyDir(vUv);
   vec3 c = textureLod(uAir, vUv, 0.).rgb;
-  float air = reached(4, uEye.xyz + vec3(d.x, abs(d.y), d.z) * 5200.);
+  float air = reached(4, uEye.xyz + vec3(d.x, abs(d.y), d.z) * 3400.);
   if (air > 0.) {
     vec4 cloud = textureLod(uClouds, vec2(vUv.x, abs(vUv.y * 2. - 1.)), 0.);
     c = mix(c, c * cloud.a + cloud.rgb, air);
@@ -294,7 +294,7 @@ float lobes(vec2 p, float seed) {
 void main() {
   vec4 far = uInvViewProj * vec4(vUv * 2. - 1., 1., 1.);
   vec3 d = normalize(far.xyz / far.w - uEye.xyz);
-  vec3 p = uEye.xyz + d * 5600.;
+  vec3 p = uEye.xyz + d * 3400.;
   if (d.y < 0.) p.y = 0.;
   float light = reached(1, p), colour = reached(2, p), detail = reached(3, p), air = reached(4, p);
   vec3 l = uSun.xyz;

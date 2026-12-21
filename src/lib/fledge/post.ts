@@ -269,8 +269,10 @@ void main() {
   if (real > .01) {
     vec2 split = mid * dot(mid, mid) * .0065;
     float r2;
-    c.r = mix(c.r, look(vUv + split, r2).r, real);
-    c.b = mix(c.b, look(vUv - split, r2).b, real);
+    // (Not while it streams: these are not blurred, and would come apart.)
+    float still = real * (1. - smoothstep(.0015, .012, rush));
+    c.r = mix(c.r, look(vUv + split, r2).r, still);
+    c.b = mix(c.b, look(vUv - split, r2).b, still);
     // The sun in the lens.
     if (uSunAt.z > 0.) {
       vec2 wide = vec2(uScreen.x / uScreen.y, 1.);

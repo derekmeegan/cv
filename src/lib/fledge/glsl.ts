@@ -237,8 +237,8 @@ void finish(Surface s) {
   float lit = max(ndl, 0.) * sun;
   float pale = 1. - exp(-far / 5200.);
 
-  // Drawn on paper.
-  vec3 c = mix(s.paper, vec3(1.), pale * .6);
+  // Drawn on paper: fainter further off, but not from straight above.
+  vec3 c = mix(s.paper, vec3(1.), .6 - .6 * exp(-max(far - uEye.y * 1.2, 0.) / 5200.));
 
   // A white model with the sun on it.
   if (light > 0. && colour < 1.) {

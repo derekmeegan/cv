@@ -98,7 +98,8 @@ void main() {
   vFace = vec4((sideways ? aAt.z * half_.y : aAt.x * half_.x), aAt.y * iTall.y + iTall.x, sideways ? iPlace.w : iPlace.z, iTall.x + iTall.y);
   vRoof = vec4(aAt.xz * half_, half_);
   vKind = vec4(iTall.z, iTall.w, aFacing.y > .5 ? 1. : 0., iTall.y);
-  gl_Position = uViewProj * vec4(vPos, 1.);
+  // Nothing at all until it comes up, or it would be a mark on the page.
+  gl_Position = k > 0. ? uViewProj * vec4(vPos, 1.) : vec4(0., 0., 2., 1.);
 }`;
 
 export const BOX_FRAGMENT = `${HEAD}${SURFACE}${PAINT}

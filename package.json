@@ -10,7 +10,8 @@
     "gallery:sync": "node scripts/gallery/sync.mjs",
     "gallery:frames": "python3 scripts/gallery/frames.py",
     "articles:sync": "node scripts/articles/sync.mjs",
-    "preview:render": "node scripts/preview/render.mjs"
+    "preview:render": "node scripts/preview/render.mjs",
+    "fledge:film": "node scripts/fledge/film.mjs"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.0.4",

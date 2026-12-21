@@ -45,6 +45,14 @@
   opacity: 1;
   transition-delay: 1.4s, 0s;
 }
+/* Up and away: nothing over the picture any more. */
+.fledge[data-going] {
+  pointer-events: none;
+}
+.fledge[data-going] > :not(canvas) {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
 
 .fledge-canvas {
   position: absolute;
@@ -105,6 +113,11 @@
   font-weight: 600;
   letter-spacing: -0.02em;
   animation: fledge-name 2.6s ease both;
+}
+.fledge-vivid > .fledge-name {
+  text-shadow:
+    0 1px 3px rgb(0 0 0 / 0.3),
+    0 0 26px rgb(0 0 0 / 0.55);
 }
 @keyframes fledge-name {
   0% {
@@ -219,6 +232,9 @@
   }
   .fledge-hint {
     bottom: 5rem;
+  }
+  .fledge-end h2 {
+    font-size: 1.75rem;
   }
 }
 

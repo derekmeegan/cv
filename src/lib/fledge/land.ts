@@ -158,12 +158,14 @@ void main() {
     vec3 rest = vec3(1.);
     vec4 type = vec4(0.);
     if (at.x > 0. && at.y > 0. && at.x < 1. && at.y < 1.) {
-      rest = pow(texture(uRest, at).rgb, vec3(2.2));
+      rest = texture(uRest, at).rgb;
       type = texture(uType, at);
-      type.rgb = pow(type.rgb, vec3(2.2));
       type.a *= 1. - smoothstep(.0, .12, up);
     }
-    s.paper = mix(rest, type.rgb, type.a);
+    // (Laid over one another the way a browser does it, or it comes out paler.)
+    s.paper = pow(mix(rest, type.rgb, type.a), vec3(2.2));
+    rest = pow(rest, vec3(2.2));
+    type.rgb = pow(type.rgb, vec3(2.2));
     s.clay = mix(vec3(1.), rest, .55);
     // Streets, with a sidewalk either side of each.
     vec2 block_ = (vPos.xz + vec2(0., 38.)) / 76.;
