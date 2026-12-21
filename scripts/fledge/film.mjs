@@ -13,6 +13,9 @@
 //                                       window.__fledge, in game.tsx)
 //   --out fledge.mp4
 //   --draft                             small, and ten frames a second
+//   --half                              every other frame, for half as many a second
+//                                       in half the time; again without it, and it
+//                                       fills in the rest
 //   --part 1/2                          only the first half of the frames, to do
 //                                       the rest at the same time in another
 //                                       terminal; then --join to put it together
@@ -38,6 +41,7 @@ const { values: args } = parseArgs({
     out: { type: "string", default: "fledge.mp4" },
     frames: { type: "string" },
     draft: { type: "boolean", default: false },
+    half: { type: "boolean", default: false },
     part: { type: "string", default: "1/1" },
     join: { type: "boolean", default: false },
   },
@@ -262,17 +266,19 @@ async function shoot(plan) {
   const all = Math.round(plan.lasts * FPS);
   const from = Math.round((all * (PART - 1)) / PARTS);
   const to = Math.round((all * PART) / PARTS);
-  // The first that is not there already.
-  let first = from;
   const name = (n) => path.join(FRAMES, `${String(n).padStart(5, "0")}.jpg`);
   let n = 0;
   let shot = 0;
   const began = Date.now();
-  while (first < to && existsSync(name(first))) first++;
+  const wanted = (k) => !(args.half && k % 2) && !existsSync(name(k));
+  // The first that is not there already.
+  let first = from;
+  while (first < to && !wanted(first)) first++;
   /** One frame: `draw` puts it up, if it is one that is wanted or nearly. */
   const frame = async (draw) => {
-    if (n >= first - EARLY * FPS && n < to) await draw?.();
-    if (n >= first && n < to) {
+    if (n >= first - EARLY * FPS && n < to && (n < first || wanted(n)))
+      if (!(args.half && n % 2)) await draw?.();
+    if (n >= first && n < to && wanted(n)) {
       await page.screenshot({ path: name(n), type: "jpeg", quality: 97 });
       if (++shot % 50 === 0)
         console.log(
@@ -340,8 +346,12 @@ async function shoot(plan) {
       await frame(() =>
         page.evaluate((k) => {
           // (Which grain it has, and which part of the clouds is painted, go by
-          // which frame it is.)
-          Object.assign(window.__fledge.world, { frame: k, strip: k % 8 });
+          // which pair of frames it is in: half of them come out as all do.)
+          const pair = k >> 1;
+          Object.assign(window.__fledge.world, {
+            frame: pair,
+            strip: pair % 8,
+          });
           window.__fledge.draw();
         }, n),
       );
@@ -463,7 +473,8 @@ function join(music) {
     // prettier-ignore
     [
       "-y", "-v", "error",
-      "-framerate", String(FPS), "-i", path.join(FRAMES, "%05d.jpg"),
+      "-framerate", String(args.half ? FPS / 2 : FPS), "-pattern_type", "glob",
+      "-i", path.join(FRAMES, args.half ? "*[02468].jpg" : "*.jpg"),
       "-f", "s16le", "-ar", "48000", "-ac", "2", "-i", music,
       "-vf", "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p",
       "-c:v", "libx264", "-preset", "slow", "-crf", args.draft ? "24" : "16",
@@ -483,8 +494,10 @@ function join(music) {
 const plan = await scout();
 if (!args.join) await shoot(plan);
 if (args.join || PARTS === 1) {
-  const there = (await readdir(FRAMES)).filter((f) => f.endsWith(".jpg"));
-  const all = Math.round(plan.lasts * FPS);
+  const there = (await readdir(FRAMES)).filter((f) =>
+    (args.half ? /[02468]\.jpg$/ : /\.jpg$/).test(f),
+  );
+  const all = Math.ceil(Math.round(plan.lasts * FPS) / (args.half ? 2 : 1));
   if (there.length < all)
     throw new Error(`Only ${there.length} of ${all} frames are there`);
   join(await record(plan));
