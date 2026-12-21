@@ -53,6 +53,14 @@ function hidden(el: Element) {
   return style.position === "absolute" && el.clientWidth <= 1;
 }
 
+/** A number of its own for each word, whatever else is on the page. */
+function numberOf(text: string, y: number) {
+  // (From a thousand: that is a page with a good way through it.)
+  let n = 1000 + Math.round(y);
+  for (const c of text) n = Math.imul(n, 31) + c.codePointAt(0)!;
+  return dice(n)();
+}
+
 /** Reads the page and draws it. `perch` is the thing the bird is sitting on. */
 export async function readPage(
   root: HTMLElement,
@@ -91,7 +99,6 @@ export async function readPage(
 
   const words: Word[] = [];
   const pictures: Promise<void>[] = [];
-  const random = dice(11);
   let name = { x: middle, y: 0 };
 
   const box = (el: Element, style: CSSStyleDeclaration) => {
@@ -228,7 +235,7 @@ export async function readPage(
         size,
         text,
         tall: 0,
-        seed: random(),
+        seed: numberOf(text, y),
       });
     }
   };

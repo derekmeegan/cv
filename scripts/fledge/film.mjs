@@ -13,9 +13,10 @@
 //   --out fledge.mp4
 //   --draft                             small, ten frames a second and no lamps:
 //                                       for a look at the cut
-//   --part 1/2                          only the first half of the frames, to do
-//                                       the rest at the same time in another
-//                                       terminal; then --join to put it together
+//   --part 1/2                          only the first half of the frames, or about
+//                                       that, to do the rest at the same time in
+//                                       another terminal; then --join to put it
+//                                       together
 //
 // Nothing is filmed as it happens. The clock is stopped, and moved on by one
 // frame each time the last one has been photographed, so it comes out smooth
@@ -203,7 +204,8 @@ async function scout() {
   await page.waitForTimeout(500);
   await launch(page);
   const flown = await page.evaluate((steps) => {
-    const { flight, fly, around } = window.__fledge;
+    const { flight, fly, around, autopilot } = window.__fledge;
+    const wishes = [];
     const heard = [];
     const been = [];
     const push = flight.happened.push.bind(flight.happened);
@@ -214,7 +216,8 @@ async function scout() {
     let strokes = 0;
     let told = -1;
     while (!flight.done) {
-      fly(1 / steps);
+      wishes.push(autopilot(flight));
+      fly(1 / steps, wishes.at(-1));
       been.push([flight.time, flight.at[2]]);
       const stroke = Math.floor(flight.beat / (Math.PI * 2) + 0.2);
       if (stroke !== strokes && flight.flap > 0.4)
@@ -226,7 +229,7 @@ async function scout() {
       }
     }
     const { hits, caught } = flight;
-    return { heard, been, hits, caught, home: window.__fledge.HOME };
+    return { wishes, heard, been, hits, caught, home: window.__fledge.HOME };
   }, STEPS);
   await browser.close();
   const at = (z) => flown.been.find((b) => b[1] <= z)[0];
@@ -258,8 +261,18 @@ async function shoot(plan) {
   await mkdir(FRAMES, { recursive: true });
   const { browser, page } = await open();
   const all = Math.round(plan.lasts * FPS);
-  const from = Math.floor((all * (PART - 1)) / PARTS);
-  const to = Math.floor((all * PART) / PARTS);
+  // (Parts start where a shot does, so that nobody sees where they were joined.)
+  const cuts = plan.scenes.map((s) => Math.round(s.starts * FPS)).slice(1);
+  const share = (k) =>
+    k % PARTS
+      ? cuts.reduce((a, b) =>
+          Math.abs(b - (all * k) / PARTS) < Math.abs(a - (all * k) / PARTS)
+            ? b
+            : a,
+        )
+      : (all * k) / PARTS;
+  const from = share(PART - 1);
+  const to = share(PART);
   const name = (n) => path.join(FRAMES, `${String(n).padStart(5, "0")}.jpg`);
   let n = 0;
   let shot = 0;
@@ -317,35 +330,34 @@ async function shoot(plan) {
   }
   await launch(page);
   // (Its wings are open by now; and the picture that comes up is the page.)
-  await page.evaluate(() => {
-    window.__film.take();
-    document.getElementById("film-hand").remove();
-    window.__fledge.show();
-  });
+  await page.evaluate(
+    ([wishes, steps]) => {
+      window.__film.take();
+      document.getElementById("film-hand").remove();
+      window.__fledge.show();
+      // The same flight again, to the stroke, or the sound would not fit it.
+      window.__on = () => window.__fledge.fly(1 / steps, wishes.shift());
+    },
+    [plan.wishes, STEPS],
+  );
 
   /** Flies and films, up to here in the film. */
   const fly = async (until) => {
     while (n < Math.round(until * FPS)) {
-      await page.evaluate(
-        ([times, steps]) => {
-          for (let i = 0; i < times; i++) window.__fledge.fly(1 / steps);
-        },
-        [STEPS / FPS, STEPS],
-      );
+      await page.evaluate((times) => {
+        for (let i = 0; i < times; i++) window.__on();
+      }, STEPS / FPS);
       await tick();
       await frame(() => page.evaluate(() => window.__fledge.draw()));
     }
   };
   for (const scene of plan.scenes) {
-    await page.evaluate(
-      ([to, steps]) => {
-        const { flight, fly } = window.__fledge;
-        if (to <= flight.time) return;
-        while (flight.time < to) fly(1 / steps);
-        window.__fledge.skipped = true;
-      },
-      [scene.from, STEPS],
-    );
+    await page.evaluate((to) => {
+      const { flight } = window.__fledge;
+      if (to <= flight.time) return;
+      while (flight.time < to) window.__on();
+      window.__fledge.skipped = true;
+    }, scene.from);
     await page.waitForTimeout(60);
     await page.evaluate(() => {
       if (window.__fledge.skipped) window.__film.step(20000);
@@ -360,6 +372,8 @@ async function shoot(plan) {
   });
   // (Not quite to the end of that, where the game would go.)
   await fly(plan.typed - 0.06);
+  const hits = await page.evaluate(() => window.__fledge.flight.hits);
+  if (hits !== plan.hits) console.warn(`${hits} bumps, not ${plan.hits}`);
 
   // And the address.
   await page.evaluate(() => {

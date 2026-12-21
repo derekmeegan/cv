@@ -273,7 +273,12 @@ export class Flight {
   }
 
   private sunAt() {
-    const z = -this.at[2];
+    let z = -this.at[2];
+    // The last gate brings the end of the day down all at once; and then it
+    // waits for you to catch up with it.
+    const { since } = this.waves[SUNSET];
+    if (since > 0)
+      z += 1000 * smooth(0.2, 2.3, since) * (1 - smooth(4500, 6100, z));
     const key = (points: [number, number][]) => {
       let i = 0;
       while (i < points.length - 2 && points[i + 1][0] < z) i++;
