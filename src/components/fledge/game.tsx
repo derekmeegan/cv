@@ -358,6 +358,7 @@ export function Game({
             gl,
             Music,
             HOME,
+            autopilot,
             around,
             hold: () => (held = true),
             fly: (dt: number, asked?: Wish) => {
