@@ -172,6 +172,7 @@ interface Stream {
 export class Mesh {
   private vao: WebGLVertexArrayObject;
   private buffer: WebGLBuffer | null = null;
+  private vertices: WebGLBuffer;
   private count: number;
   private indexed: boolean;
   private first: number;
@@ -186,8 +187,8 @@ export class Mesh {
   ) {
     this.vao = gl.createVertexArray()!;
     gl.bindVertexArray(this.vao);
-    const vertices = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
+    this.vertices = gl.createBuffer()!;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.vertices);
     gl.bufferData(gl.ARRAY_BUFFER, base.data, gl.STATIC_DRAW);
     this.point(base.layout, 0, 0, 0);
     this.first = base.layout.length;
@@ -207,6 +208,13 @@ export class Mesh {
       this.copies = each.data.length / this.stride();
     }
     gl.bindVertexArray(null);
+  }
+
+  /** (Not one with an index: those are all kept.) */
+  delete() {
+    this.gl.deleteVertexArray(this.vao);
+    this.gl.deleteBuffer(this.vertices);
+    this.gl.deleteBuffer(this.buffer);
   }
 
   private stride() {

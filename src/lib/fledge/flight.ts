@@ -23,6 +23,7 @@ import {
   mix,
   scale,
   smooth,
+  sub,
   unit,
   type V3,
 } from "./math";
@@ -50,6 +51,11 @@ const DRAWN = 11;
 /** One more bird joins for every so many caught. */
 const JOINS = 4;
 export const MOST_BIRDS = 30;
+/** How hard it is pulled to where it is wanted, and held back. */
+const SPRING = 9.5;
+const DRAG = 4.9;
+/** How far ahead the autopilot looks, in seconds. */
+const SEEN = 1.7;
 /** From the page to the air, in seconds. */
 const TAKE_OFF = 3.7;
 
@@ -207,6 +213,12 @@ export class Flight {
           under = Math.max(under, b.from + b.tall);
       if (under > 60) mote.at[0] = this.course.x(mz);
       else mote.at[1] = Math.max(mote.at[1], under + 4);
+      for (const b of things.boats) {
+        const off = Math.hypot(b.x - mx, b.z - mz);
+        const room = b.r + 5;
+        if (off < room && mote.at[1] < b.tall)
+          mote.at[0] = b.x + Math.sign(mx - b.x || 1) * room;
+      }
     }
   }
 
@@ -228,10 +240,6 @@ export class Flight {
     );
   }
 
-  /** How high the words are, about here. */
-  high(x: number, z: number) {
-    return this.lettersNear(x, z, 2.4);
-  }
   /** How much of the push from a gate is left. */
   get burstNow() {
     return this.burst;
@@ -329,11 +337,9 @@ export class Flight {
     const toX = c.x(nz) + clamp(wish.x, -1.15, 1.15) * wx;
     const toY = Math.max(c.y(nz) + clamp(wish.y, -1.15, 1.15) * wy, 2.6);
     // A spring with just enough give: it leans into a turn and out again.
-    const k = 9.5;
-    const drag = 4.9;
     const steer = smooth(0.35, 1, off);
-    this.vx += ((toX - x) * k * steer - this.vx * drag) * dt;
-    this.vy += ((toY - y) * k * steer - this.vy * drag) * dt;
+    this.vx += ((toX - x) * SPRING * steer - this.vx * DRAG) * dt;
+    this.vy += ((toY - y) * SPRING * steer - this.vy * DRAG) * dt;
     const most = 62;
     this.vx = clamp(this.vx, -most, most);
     this.vy = clamp(this.vy, -most, most * 0.8);
@@ -442,7 +448,8 @@ export class Flight {
         this.happened.push({ what: "missed" });
       }
     }
-    if (this.safe <= 0 && this.time > TAKE_OFF && this.touching()) this.hit();
+    if (this.safe <= 0 && this.time > TAKE_OFF && this.blocked(x, y, z))
+      this.hit();
   }
 
   private take(mote: Mote) {
@@ -490,46 +497,63 @@ export class Flight {
     this.happened.push({ what: "gate", wave: gate.wave });
   }
 
-  private touching() {
-    const [x, y, z] = this.at;
-    if (y < this.lettersNear(x, z, 0.9) + 0.4) return true;
+  /** Whether there is something here, or nearly. */
+  blocked(x: number, y: number, z: number, near = 0) {
+    if (y < this.lettersNear(x, z, 0.9 + near) + 0.4 + near) return true;
     for (const b of this.things.buildings) {
       if (Math.abs(b.z - z) > 60) continue;
       const t = clamp((y - b.from) / b.tall);
       const k = 1 - b.taper * t;
       if (
         y > b.from - 1 &&
-        y < b.from + b.tall + 0.6 &&
-        Math.abs(b.x - x) < (b.w / 2) * k + 0.8 &&
-        Math.abs(b.z - z) < (b.d / 2) * k + 0.8
+        y < b.from + b.tall + 0.6 + near &&
+        Math.abs(b.x - x) < (b.w / 2) * k + 0.8 + near &&
+        Math.abs(b.z - z) < (b.d / 2) * k + 0.8 + near
       )
         return true;
     }
     for (const b of this.things.boats)
-      if (Math.hypot(b.x - x, b.z - z) < b.r && y < b.tall - 3) return true;
-    if (Math.abs(z - BRIDGE.z) < 330) {
-      const [along, across] = into(x, z);
-      const { half, side, deck, height } = BRIDGE;
+      if (Math.hypot(b.x - x, b.z - z) < b.r + near && y < b.tall - 3)
+        return true;
+    if (Math.abs(z - BRIDGE.z) > 330) return false;
+    const [along, across] = into(x, z);
+    const { half, side, deck, height } = BRIDGE;
+    if (
+      Math.abs(along) < half + side &&
+      Math.abs(across) < 12 + near &&
+      y > deck - 8 - near &&
+      y < deck + 2.6 + near
+    )
+      return true;
+    if (Math.abs(Math.abs(along) - half) < 7.4 + near && y < height + 4)
       if (
-        Math.abs(along) < half + side &&
-        Math.abs(across) < 12 &&
-        y > deck - 8 &&
-        y < deck + 2.6
+        Math.abs(across) < 15 &&
+        (Math.abs(across) > 6.8 || y < deck || y > 84)
       )
         return true;
-      if (Math.abs(Math.abs(along) - half) < 7.4 && y < height + 4)
-        if (
-          Math.abs(across) < 15 &&
-          (Math.abs(across) > 6.8 || y < deck || y > 84)
-        )
-          return true;
-      if (
-        Math.abs(Math.abs(across) - 10.4) < 1.1 &&
-        Math.abs(y - cable(along)) < 1.4
-      )
-        return true;
+    return (
+      Math.abs(Math.abs(across) - 10.4) < 1.1 &&
+      Math.abs(y - cable(along)) < 1.4
+    );
+  }
+
+  /** How many seconds before this gets it into something: at most SEEN. */
+  foresee(wish: Wish) {
+    const c = this.course;
+    let [x, y, z] = this.at;
+    let { vx, vy } = this;
+    const dt = 0.04;
+    for (let t = 0; t < SEEN; t += dt) {
+      z -= this.speed * dt;
+      const toX = c.x(z) + wish.x * c.wide(z);
+      const toY = Math.max(c.y(z) + wish.y * c.tall(z), 2.6);
+      vx += ((toX - x) * SPRING - vx * DRAG) * dt;
+      vy += ((toY - y) * SPRING - vy * DRAG) * dt;
+      x += vx * dt;
+      y += vy * dt;
+      if (this.blocked(x, y, z, 1.6)) return t;
     }
-    return false;
+    return SEEN;
   }
 
   /** It costs you: speed, some of the flock, and for a moment the world. */
@@ -578,10 +602,10 @@ export class Flight {
     const place: V3 = [
       side *
         (5.5 +
-          (row % 5) * 3.6 +
+          (row % 5) * 4.3 +
           this.random() * 2.2 +
-          Math.floor(row / 5) * 1.5),
-      (this.random() - 0.35) * 5.5 + Math.floor(row / 5) * 2.2,
+          Math.floor(row / 5) * 2.4),
+      (this.random() - 0.35) * 8.5 + Math.floor(row / 5) * 3,
       -(1 + (row % 5) * 3.4 + Math.floor(row / 5) * 9 + this.random() * 3),
     ];
     // They come up from behind, off to one side.
@@ -601,6 +625,17 @@ export class Flight {
   }
 
   private lead(dt: number) {
+    // Nobody in anybody's way.
+    for (const a of this.flock)
+      for (const b of this.flock) {
+        if (a === b) break;
+        const d = sub(a.at, b.at);
+        const near = Math.hypot(...d) || 1;
+        if (near > 5) continue;
+        const push = ((5 - near) / near) * 0.5 * ease(4, dt);
+        a.at = add(a.at, d, push);
+        b.at = add(b.at, d, -push);
+      }
     for (const bird of this.flock) {
       bird.since += dt;
       bird.was = bird.at;
@@ -726,7 +761,7 @@ export class Flight {
     // Looking where it is going, which on a climb is up.
     const slope = (c.y(z - 60) - c.y(z)) / 60;
     const look: V3 = [
-      mix(x, c.x(z - 90), 0.55),
+      mix(x, c.x(z - 90), 0.55 * Math.min(1, this.wide)),
       mix(y, c.y(z - 90), 0.35) + slope * 14 + 1.1 - stoop(-z),
       z - 52,
     ];
@@ -749,9 +784,10 @@ export class Flight {
       const over = cross(right, ahead);
       const to: V3 = [x - eye[0], y - eye[1], z - eye[2]];
       const deep = dot(to, ahead);
+      const edge = Math.tan(this.fov / 2) * this.wide * 0.6;
       const across = mix(
         (this.at0[0] - from[0]) / from[1],
-        dot(to, right) / deep,
+        clamp(dot(to, right) / deep, -edge, edge),
         k,
       );
       const above = mix(
@@ -819,7 +855,7 @@ export class Flight {
  */
 export function autopilot(flight: Flight): Wish {
   const c = flight.course;
-  const [x, y, z] = flight.at;
+  const z = flight.at[2];
   // The next thing worth going for, a little way ahead.
   const next = [
     ...c.motes.filter((m) => !m.taken).map((m) => m.at),
@@ -839,18 +875,27 @@ export function autopilot(flight: Flight): Wish {
       mix(to[1], c.y(z - lead), far * 0.6),
     ];
   }
-  // Over whatever is standing in the way.
-  let over = 0;
-  for (let d = 4; d < 70; d += 3) {
-    const t = d / 70;
-    const ax = mix(x, to[0], Math.min(1, t * 2));
-    over = Math.max(over, flight.high(ax, z - d) + 5 - t * 3);
-  }
-  void y;
-  to[1] = Math.max(to[1], over);
-  return {
+  const wish: Wish = {
     x: clamp((to[0] - c.x(z)) / c.wide(z), -1.1, 1.1),
     y: clamp((to[1] - c.y(z)) / c.tall(z), -1.1, 1.1),
     hurry: false,
   };
+  // Round or over whatever is standing in the way: by as little as will do.
+  if (flight.foresee(wish) < SEEN) {
+    let best = -1e9;
+    const { x: ux, y: uy } = wish;
+    for (const dx of [0, -0.2, 0.2, -0.45, 0.45, -0.8, 0.8, -1.3, 1.3])
+      for (const dy of [0, 0.25, 0.55, 1, 1.6, -0.3]) {
+        const x = clamp(ux + dx, -1.1, 1.1);
+        const y = clamp(uy + dy, -1.1, 1.1);
+        const good =
+          flight.foresee({ x, y, hurry: false }) * 4 -
+          Math.hypot(x - ux, y - uy);
+        if (good <= best) continue;
+        best = good;
+        wish.x = x;
+        wish.y = y;
+      }
+  }
+  return wish;
 }

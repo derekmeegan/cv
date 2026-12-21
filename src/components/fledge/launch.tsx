@@ -13,11 +13,16 @@ const SIZE = 25;
 const ALONG = 0.7;
 const TOP = 44;
 
+/** The About page by another address, which goes straight down to the bird. */
+const SUMMONS = /^\/fledge\/?$/;
+
 /**
  * A bird on a line, at the foot of the About page. Press space down there, or
  * press the bird, and it takes off, and the page with it (game.tsx).
+ *
+ * `children` is whatever else is flying about, which is put away meanwhile.
  */
-export function Launch() {
+export function Launch({ children }: { children?: React.ReactNode }) {
   const button = React.useRef<HTMLButtonElement>(null);
   const canvas = React.useRef<HTMLCanvasElement>(null);
   const [module_, setModule] = React.useState<GameModule | null>(null);
@@ -28,6 +33,18 @@ export function Launch() {
   const [flown, setFlown] = React.useState(false);
   const [able, setAble] = React.useState(true);
   const leaving = React.useRef(false);
+  const sound = React.useRef<AudioContext | null>(null);
+  const [speaker, setSpeaker] = React.useState<AudioContext | null>(null);
+
+  /** Where on the page the bird is. */
+  const sit = React.useCallback(() => {
+    const box = button.current?.getBoundingClientRect();
+    if (box)
+      setPerch({
+        x: box.left + window.scrollX + box.width * ALONG,
+        y: box.top + window.scrollY + TOP,
+      });
+  }, []);
 
   const fetchGame = React.useCallback(async () => {
     const m = await import("./game");
@@ -39,19 +56,24 @@ export function Launch() {
     const at = button.current;
     if (!at || leaving.current) return;
     leaving.current = true;
+    // (Browsers only allow sound that was asked for, and this is asking.)
+    try {
+      sound.current ??= new AudioContext({ latencyHint: "interactive" });
+      void sound.current.resume();
+    } catch {
+      // Then it is a quiet one.
+    }
+    setSpeaker(sound.current);
     // Let it get its wings out before everything stops for a moment.
     await Promise.all([fetchGame(), new Promise((r) => setTimeout(r, 180))]);
-    const box = at.getBoundingClientRect();
-    setPerch({
-      x: box.left + window.scrollX + box.width * ALONG,
-      y: box.top + window.scrollY + TOP,
-    });
-  }, [fetchGame]);
+    sit();
+  }, [fetchGame, sit]);
 
   const back = React.useCallback(() => {
     leaving.current = false;
     setPerch(null);
     setFlown(false);
+    void sound.current?.suspend();
     button.current?.focus({ preventScroll: true });
   }, []);
 
@@ -134,7 +156,21 @@ export function Launch() {
     };
   }, [fetchGame]);
 
-  /* Space, at the very foot of the page, where it has nothing else to do. */
+  /* Sent for by name: down to where it is. */
+  React.useEffect(() => {
+    if (!SUMMONS.test(window.location.pathname)) return;
+    const timer = window.setTimeout(
+      () =>
+        window.scrollTo({
+          top: document.documentElement.scrollHeight,
+          behavior: "smooth",
+        }),
+      900,
+    );
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  /* Space, at the foot of the page, where it has next to nothing else to do. */
   React.useEffect(() => {
     if (perch) return;
     const key = (event: KeyboardEvent) => {
@@ -143,7 +179,7 @@ export function Launch() {
         return;
       const { scrollHeight } = document.documentElement;
       const box = button.current?.getBoundingClientRect();
-      if (window.scrollY + window.innerHeight < scrollHeight - 4) return;
+      if (window.scrollY + window.innerHeight < scrollHeight - 90) return;
       if (!box || box.top < 0 || box.top > window.innerHeight) return;
       event.preventDefault();
       void go();
@@ -152,7 +188,7 @@ export function Launch() {
     return () => window.removeEventListener("keydown", key);
   }, [go, perch]);
 
-  if (!able) return null;
+  if (!able) return children;
   return (
     <>
       <button
@@ -177,10 +213,13 @@ export function Launch() {
         <module_.Game
           perch={perch}
           size={SIZE}
+          sound={speaker}
+          onAgain={sit}
           onReady={() => setFlown(true)}
           onLeave={back}
         />
       ) : null}
+      {perch ? null : children}
     </>
   );
 }

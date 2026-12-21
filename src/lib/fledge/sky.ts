@@ -217,7 +217,8 @@ void main() {
     vec3 p = uEye.xyz + d * t;
     float over = length(vec3(p.x - uEye.x, p.y + BALL, p.z - uEye.z)) - BALL;
     float h = clamp((over - ${LOW}.) / ${HIGH - LOW}., 0., 1.);
-    float c = thickness(p, h, true);
+    // (Past here they are too thin a line to draw.)
+    float c = thickness(p, h, true) * smoothstep(25000., 13000., t);
     if (c <= .003) continue;
     float block = 0.;
     float step_ = 42.;

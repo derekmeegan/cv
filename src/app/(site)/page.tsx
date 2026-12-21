@@ -218,9 +218,10 @@ export default async function Page() {
           );
         })}
       </Section>
-      <Launch />
-      {/* Nothing to see here, most of the time (components/birds). */}
-      <Scouts />
+      <Launch>
+        {/* Nothing to see here, most of the time (components/birds). */}
+        <Scouts />
+      </Launch>
     </>
   );
 }

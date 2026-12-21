@@ -479,6 +479,11 @@ export class World {
         gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
       return t;
     };
+    // (The last page, if this is another go.)
+    gl.deleteTexture(this.type);
+    gl.deleteTexture(this.rest);
+    this.walls?.delete();
+    this.roofs?.delete();
     this.type = upload(page.type);
     this.rest = upload(page.rest);
     const [x, z] = page.place(page.left, 0);
@@ -592,6 +597,25 @@ export class World {
       orthographic(radius, 1, 3400),
       view(at, scale(back, -1), up),
     );
+  }
+
+  /**
+   * Draws everything there is once, very small and out of sight, so that the
+   * driver has seen it all before and nothing is held up on the way.
+   */
+  warm(flight: Flight) {
+    for (const wave of flight.waves) wave.radius = 1e5;
+    this.width = 0;
+    this.resize(64, 36);
+    this.painted = true;
+    this.paintedAt = flight.time;
+    this.draw(flight, { width: 1, height: 1 });
+    for (const wave of flight.waves) wave.radius = 300;
+    this.draw(flight, { width: 1, height: 1 });
+    this.painted = false;
+    this.airFor = -9;
+    this.strip = 0;
+    this.gl.finish();
   }
 
   /** Draws one frame, onto whatever the canvas is. */

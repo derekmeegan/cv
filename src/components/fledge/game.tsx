@@ -3,11 +3,12 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 
-import { STAGES } from "@/lib/fledge/course";
+import { SHORE, STAGES } from "@/lib/fledge/course";
 import { autopilot, Flight, type Wish } from "@/lib/fledge/flight";
 import { context } from "@/lib/fledge/gl";
-import { clamp } from "@/lib/fledge/math";
+import { clamp, smooth } from "@/lib/fledge/math";
 import { readPage, trace } from "@/lib/fledge/page";
+import { Score as Music } from "@/lib/fledge/sound";
 import { FINE, LIGHTER, World } from "@/lib/fledge/world";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +16,9 @@ import "./fledge.css";
 
 const LESS_MOTION = "(prefers-reduced-motion: reduce)";
 const BEST = "fledge:best";
+const QUIET = "fledge:quiet";
+/** How long it takes to put the page back, in milliseconds. */
+const GOING = 420;
 /** From here on the world is dark enough to want white words over it. */
 const VIVID = 4;
 
@@ -24,6 +28,8 @@ interface Set {
   canvas: HTMLCanvasElement;
   gl: WebGL2RenderingContext;
   world: World;
+  /** It has all been drawn once. */
+  warm: boolean;
 }
 let set: Set | null = null;
 
@@ -33,11 +39,17 @@ let set: Set | null = null;
  */
 export function prepare(): Set | null {
   if (set && !set.gl.isContextLost()) return set;
+  set = null;
   const canvas = document.createElement("canvas");
   const gl = context(canvas);
   if (!gl) return null;
   const phone = window.matchMedia("(pointer: coarse)").matches;
-  set = { canvas, gl, world: new World(gl, phone ? LIGHTER : FINE) };
+  set = {
+    canvas,
+    gl,
+    world: new World(gl, phone ? LIGHTER : FINE),
+    warm: false,
+  };
   return set;
 }
 
@@ -58,27 +70,72 @@ interface Score {
 export function Game({
   perch,
   size,
+  sound,
   onReady,
+  onAgain,
   onLeave,
 }: {
   perch: { x: number; y: number };
   size: number;
+  /** Something to play the music on. (Only a click may ask for one.) */
+  sound: AudioContext | null;
   /** The first frame is up: the drawn bird can go. */
   onReady: () => void;
+  onAgain: () => void;
   onLeave: () => void;
 }) {
   const holder = React.useRef<HTMLDivElement>(null);
-  const [run, setRun] = React.useState(0);
   const [stage, setStage] = React.useState(0);
   const [caught, setCaught] = React.useState(0);
   const [birds, setBirds] = React.useState(0);
   const [score, setScore] = React.useState<Score | null>(null);
   const [hint, setHint] = React.useState(true);
   const [failed, setFailed] = React.useState(false);
-  const tell = React.useRef({ onReady, onLeave });
-  React.useEffect(() => {
-    tell.current = { onReady, onLeave };
+  const [leaving, setLeaving] = React.useState(false);
+  const [quiet, setQuiet] = React.useState(() => {
+    try {
+      return localStorage.getItem(QUIET) === "1";
+    } catch {
+      return false;
+    }
   });
+
+  /* Everything goes out through one knob. */
+  const volume = React.useMemo(() => {
+    if (!sound) return null;
+    const g = sound.createGain();
+    g.connect(sound.destination);
+    return g;
+  }, [sound]);
+  React.useEffect(() => {
+    if (!sound || !volume) return;
+    volume.gain.setTargetAtTime(
+      quiet || leaving ? 0 : 1,
+      sound.currentTime,
+      0.09,
+    );
+  }, [sound, volume, quiet, leaving]);
+  const hush = React.useCallback(() => {
+    setQuiet((was) => {
+      try {
+        localStorage.setItem(QUIET, was ? "0" : "1");
+      } catch {
+        // Nowhere to keep it.
+      }
+      return !was;
+    });
+  }, []);
+
+  const leave = React.useCallback(() => setLeaving(true), []);
+  const tell = React.useRef({ onReady, onLeave, leave, hush });
+  React.useEffect(() => {
+    tell.current = { onReady, onLeave, leave, hush };
+  });
+  React.useEffect(() => {
+    if (!leaving) return;
+    const timer = window.setTimeout(() => tell.current.onLeave(), GOING);
+    return () => window.clearTimeout(timer);
+  }, [leaving]);
 
   React.useEffect(() => {
     const place = holder.current;
@@ -89,6 +146,9 @@ export function Game({
       return;
     }
     const { canvas, gl, world } = ready;
+    let music: Music | null = null;
+    let strokes = 0;
+    let told = 0;
     canvas.className = "fledge-canvas";
     place.prepend(canvas);
 
@@ -119,11 +179,19 @@ export function Game({
 
     const news = () => {
       if (!flight) return;
+      const now = sound?.currentTime ?? 0;
       for (const h of flight.happened.splice(0)) {
-        if (h.what === "caught") setCaught(h.count);
-        else if (h.what === "joined") setBirds(flight.birds);
-        else if (h.what === "hit") setBirds(flight.birds);
-        else if (h.what === "gate") {
+        if (h.what === "caught") {
+          setCaught(h.count);
+          music?.caught(now);
+        } else if (h.what === "joined") {
+          setBirds(flight.birds);
+          music?.joined(now);
+        } else if (h.what === "hit") {
+          setBirds(flight.birds);
+          music?.hit(now);
+        } else if (h.what === "gate") {
+          music?.gate(now, h.wave);
           setStage(h.wave + 1);
           setHint(false);
         } else if (h.what === "end") {
@@ -150,7 +218,22 @@ export function Game({
       if (!flight) return;
       flight.step(dt, asked);
       news();
+      hear();
       world.draw(flight, canvas);
+    };
+
+    const hear = () => {
+      if (!flight || !music || !sound) return;
+      const now = sound.currentTime;
+      music.run(now + 0.3);
+      const stroke = Math.floor(flight.beat / (Math.PI * 2) + 0.2);
+      if (stroke !== strokes && flight.flap > 0.4)
+        music.wing(now, flight.power);
+      strokes = stroke;
+      if (now - told > 0.1) {
+        told = now;
+        music.weather(now, around(flight));
+      }
     };
 
     const tick = (now: number) => {
@@ -208,21 +291,36 @@ export function Game({
       stand(page);
       const letters = trace(page);
       world.lay(page, letters);
+      const begin = () =>
+        new Flight(
+          page,
+          { x: cx, z: cz, tall: window.innerHeight * page.scale },
+          window.innerWidth / window.innerHeight,
+          world.things,
+          size * page.scale,
+        );
+      if (!ready.warm) {
+        const rehearsal = begin();
+        rehearsal.at = [0, 30, -4600];
+        world.warm(rehearsal);
+        ready.warm = true;
+      }
       fit();
-      flight = new Flight(
-        page,
-        { x: cx, z: cz, tall: window.innerHeight * page.scale },
-        window.innerWidth / window.innerHeight,
-        world.things,
-        size * page.scale,
-      );
+      flight = begin();
       flight.calm = window.matchMedia(LESS_MOTION).matches;
+      if (sound && volume) {
+        void sound.resume();
+        music = new Music(sound, volume, sound.currentTime + 0.12);
+        music.off(sound.currentTime + 0.12);
+      }
       if (process.env.NODE_ENV !== "production")
         Object.assign(window, {
           __fledge: {
             flight,
             world,
             gl,
+            Music,
+            around,
             hold: () => (held = true),
             fly: (dt: number, asked?: Wish) => {
               flight!.step(dt, asked ?? autopilot(flight!));
@@ -265,7 +363,9 @@ export function Game({
       Shift: "hurry",
     };
     const down = (event: KeyboardEvent) => {
-      if (event.key === "Escape") return tell.current.onLeave();
+      if (event.key === "Escape") return tell.current.leave();
+      if (event.key.toLowerCase() === "m" && !event.repeat && !event.metaKey)
+        return tell.current.hush();
       const name = NAMES[event.key] ?? NAMES[event.key.toLowerCase()];
       if (!name || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.target instanceof HTMLButtonElement && event.key === " ")
@@ -341,7 +441,12 @@ export function Game({
       last = 0;
       keys.clear();
       pressed = false;
+      if (document.hidden) void sound?.suspend();
+      else void sound?.resume();
     };
+    // The graphics card has been taken away: so is this.
+    const lost = () => tell.current.onLeave();
+    canvas.addEventListener("webglcontextlost", lost);
     const still = (event: Event) => event.preventDefault();
 
     window.addEventListener("keydown", down);
@@ -360,6 +465,8 @@ export function Game({
     return () => {
       over = true;
       cancelAnimationFrame(frame);
+      music?.stop();
+      canvas.removeEventListener("webglcontextlost", lost);
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", release);
       window.removeEventListener("pointermove", point);
@@ -374,12 +481,13 @@ export function Game({
       place.removeEventListener("contextmenu", still);
       canvas.remove();
     };
-  }, [perch, size, run]);
+  }, [perch, size, sound, volume]);
 
   return createPortal(
     <div
       ref={holder}
       className={cn("fledge", stage >= VIVID && "fledge-vivid")}
+      data-leaving={leaving || undefined}
       role="application"
       aria-label="A bird, flying up out of the page"
     >
@@ -433,32 +541,49 @@ export function Game({
               : "."}
           </p>
           <p className="fledge-again">
-            <button type="button" onClick={() => setRun((n) => n + 1)}>
+            <button type="button" onClick={onAgain}>
               Fly again
             </button>
-            <button type="button" onClick={() => tell.current.onLeave()}>
+            <button type="button" onClick={leave}>
               Back to the page
             </button>
           </p>
         </div>
       ) : (
-        <button
-          type="button"
-          className="fledge-leave"
-          onClick={() => tell.current.onLeave()}
-        >
+        <button type="button" className="fledge-leave" onClick={leave}>
           Back to the page
         </button>
       )}
+      {sound ? (
+        <button
+          type="button"
+          className="fledge-sound"
+          aria-pressed={!quiet}
+          onClick={hush}
+        >
+          {quiet ? "Sound off" : "Sound on"}
+        </button>
+      ) : null}
     </div>,
     document.body,
   );
 }
 
+/** How it is where the bird is: for the wind, the water and the town. */
+export function around(flight: Flight) {
+  const [, high, z] = flight.at;
+  return {
+    rush: clamp((flight.speed - 40) / 60) * 0.7 + flight.burstNow * 0.5,
+    high: Math.max(0, high),
+    water: smooth(-SHORE - 160, -SHORE + 40, -z),
+    town: smooth(1900, 2250, -z) * (1 - smooth(-SHORE - 60, -SHORE + 240, -z)),
+  };
+}
+
 /** Decides how high each word will stand. */
 function stand(page: Awaited<ReturnType<typeof readPage>>) {
   for (const word of page.words) {
-    const [x, z] = page.place(word.x + word.w / 2, word.y + word.h / 2);
+    const [, z] = page.place(word.x + word.w / 2, word.y + word.h / 2);
     const along = clamp(-z / 2100);
     let tall = 3 + 9 * along + 5 * word.seed;
     // Now and then one goes up and up, further on more than here.
@@ -467,7 +592,6 @@ function stand(page: Awaited<ReturnType<typeof readPage>>) {
     if (word.size >= 19) tall = 15 + 15 * along;
     // The first few lines stay low, so that they can still be read.
     tall *= clamp((-z - 60) / 700) * 0.65 + 0.35;
-    void x;
     word.tall = tall;
   }
 }

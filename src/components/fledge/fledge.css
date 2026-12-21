@@ -24,6 +24,12 @@
 .fledge[data-shown] {
   pointer-events: auto;
 }
+/* Back to the page. (Nothing in it can be pressed twice.) */
+.fledge[data-leaving] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
 .fledge-vivid {
   --over: 0 0% 100%;
   --quiet: 0 0% 100% / 0.6;
@@ -154,6 +160,12 @@
   bottom: max(2rem, env(safe-area-inset-bottom));
 }
 
+.fledge-sound {
+  position: absolute;
+  right: 2rem;
+  bottom: max(2rem, env(safe-area-inset-bottom));
+}
+
 .fledge > .fledge-end {
   position: absolute;
   inset: auto 0 14%;
@@ -201,6 +213,9 @@
   }
   .fledge-leave {
     left: 1rem;
+  }
+  .fledge-sound {
+    right: 1rem;
   }
   .fledge-hint {
     bottom: 5rem;
