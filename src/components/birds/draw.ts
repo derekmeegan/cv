@@ -289,9 +289,10 @@ function at(
 
 /* --- sitting -------------------------------------------------------------- */
 
-function sitting(
+/** A bird sitting on something at x, y, `len` pixels long. */
+export function sitting(
   ctx: CanvasRenderingContext2D,
-  b: Bird,
+  b: Pick<Bird, "face" | "fold" | "beat">,
   x: number,
   y: number,
   len: number,

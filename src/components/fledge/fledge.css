@@ -1,0 +1,255 @@
+/* ==========================================================================
+   Fledge: the bird at the foot of the About page, and the game it starts.
+   What is over the picture is set like the rest of the site; only its colour
+   changes, once there is a sky behind it.
+   ========================================================================== */
+
+.fledge {
+  --over: var(--foreground);
+  --quiet: var(--muted-foreground);
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: hsl(var(--over));
+  cursor: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: none;
+}
+.fledge[data-shown] {
+  pointer-events: auto;
+}
+.fledge-vivid {
+  --over: 0 0% 100%;
+  --quiet: 0 0% 100% / 0.6;
+  text-shadow: 0 0 14px rgb(0 0 0 / 0.35);
+}
+.fledge > :not(canvas) {
+  opacity: 0;
+  transition:
+    opacity 0.7s ease,
+    color 0.7s ease;
+}
+.fledge[data-shown] > :not(canvas) {
+  opacity: 1;
+  transition-delay: 1.4s, 0s;
+}
+
+.fledge-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.16s linear;
+}
+.fledge[data-shown] > .fledge-canvas {
+  opacity: 1;
+}
+
+.fledge-top {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: max(1.5rem, env(safe-area-inset-top)) 2rem 0;
+}
+.fledge-stages {
+  display: flex;
+  gap: 1.75rem;
+}
+.fledge-stages li {
+  color: hsl(var(--quiet));
+  opacity: 0.55;
+  transition: all 0.8s ease;
+}
+.fledge-stages li[data-on] {
+  color: hsl(var(--over));
+  opacity: 1;
+}
+.fledge-count {
+  display: flex;
+  gap: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fledge-count span:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 0.45rem;
+  border: 1.5px solid currentcolor;
+  border-radius: 50%;
+}
+
+.fledge > .fledge-name {
+  position: absolute;
+  inset: auto 0 17%;
+  text-align: center;
+  font-size: 2.25rem;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  animation: fledge-name 2.6s ease both;
+}
+@keyframes fledge-name {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(10px);
+  }
+  18%,
+  62% {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+
+.fledge-hint {
+  position: absolute;
+  inset: auto 1.5rem max(2rem, env(safe-area-inset-bottom));
+  text-align: center;
+  color: hsl(var(--quiet));
+}
+.fledge-finger {
+  display: none;
+}
+@media (pointer: coarse) {
+  .fledge-mouse {
+    display: none;
+  }
+  .fledge-finger {
+    display: inline;
+  }
+}
+
+.fledge button {
+  color: hsl(var(--quiet));
+  cursor: pointer;
+}
+.fledge button:hover {
+  color: hsl(var(--over));
+}
+.fledge button:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+.fledge-leave {
+  position: absolute;
+  left: 2rem;
+  bottom: max(2rem, env(safe-area-inset-bottom));
+}
+
+.fledge > .fledge-end {
+  position: absolute;
+  inset: auto 0 14%;
+  text-align: center;
+  cursor: auto;
+  animation: fledge-end 1.6s ease 1.2s both;
+}
+@keyframes fledge-end {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.fledge-end h2 {
+  font-size: 2.25rem;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.fledge-end p {
+  margin-top: 0.75rem;
+}
+.fledge-again {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+}
+.fledge-end button {
+  color: hsl(var(--over));
+}
+.fledge-end button:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .fledge-top {
+    padding-inline: 1rem;
+  }
+  /* Only the one it has got to. */
+  .fledge-stages li {
+    display: none;
+  }
+  .fledge-stages li[data-on]:not(:has(+ li[data-on])) {
+    display: block;
+  }
+  .fledge-leave {
+    left: 1rem;
+  }
+  .fledge-hint {
+    bottom: 5rem;
+  }
+}
+
+/* --- on the page ------------------------------------------------------------ */
+
+.fledge-perch {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding-top: 2.75rem;
+  text-align: left;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: hsl(var(--muted-foreground));
+  -webkit-tap-highlight-color: transparent;
+}
+.fledge-perch canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4.5rem;
+  pointer-events: none;
+}
+.fledge-line {
+  display: block;
+  height: 1px;
+  background: hsl(var(--border));
+}
+.fledge-perch > span:last-child {
+  display: block;
+  padding-top: 0.75rem;
+  transition: color 0.2s ease;
+}
+.fledge-perch:hover > span:last-child {
+  color: hsl(var(--foreground));
+}
+.fledge-perch:focus-visible {
+  outline: 2px solid hsl(var(--ring) / 0.6);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+@media print {
+  .fledge-perch,
+  .fledge {
+    display: none;
+  }
+}

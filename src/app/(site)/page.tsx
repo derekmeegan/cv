@@ -6,6 +6,7 @@ import { LinkableHeading } from "@/components/linkable-heading";
 import { GlobeIcon, MailIcon, PhoneIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Scouts } from "@/components/birds/scouts";
+import { Launch } from "@/components/fledge/launch";
 import { TypingDescriptor } from "@/components/typing-descriptor";
 import { CONTACT } from "@/constants/contact";
 import { EDUCATION } from "@/constants/education";
@@ -217,6 +218,7 @@ export default async function Page() {
           );
         })}
       </Section>
+      <Launch />
       {/* Nothing to see here, most of the time (components/birds). */}
       <Scouts />
     </>
