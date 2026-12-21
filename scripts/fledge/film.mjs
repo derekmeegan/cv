@@ -186,6 +186,12 @@ async function open() {
 /** The bird is clicked, and the game is up and holding still. */
 async function launch(page) {
   await page.evaluate(() => {
+    // The line that types itself is never the same twice, and would stand up
+    // differently each time. (It is off the top of the picture by now.)
+    for (const line of document.querySelectorAll(
+      "[aria-hidden]:has(> .animate-pulse)",
+    ))
+      line.style.visibility = "hidden";
     window.__film.give();
     document.querySelector(".fledge-perch").click();
   });
@@ -218,7 +224,7 @@ async function scout() {
     while (!flight.done) {
       wishes.push(autopilot(flight));
       fly(1 / steps, wishes.at(-1));
-      been.push([flight.time, flight.at[2]]);
+      been.push([flight.time, flight.at[2], flight.at[0]]);
       const stroke = Math.floor(flight.beat / (Math.PI * 2) + 0.2);
       if (stroke !== strokes && flight.flap > 0.4)
         heard.push({ what: "wing", power: flight.power, at: flight.time });
@@ -352,12 +358,17 @@ async function shoot(plan) {
     }
   };
   for (const scene of plan.scenes) {
-    await page.evaluate((to) => {
+    const [time, x] = await page.evaluate((to) => {
       const { flight } = window.__fledge;
-      if (to <= flight.time) return;
-      while (flight.time < to) window.__on();
-      window.__fledge.skipped = true;
+      if (to > flight.time) {
+        while (flight.time < to) window.__on();
+        window.__fledge.skipped = true;
+      }
+      return [flight.time, flight.at[0]];
     }, scene.from);
+    const there = plan.been.find((b) => b[0] >= time - 1e-6);
+    if (time && Math.abs(there[2] - x) > 0.5)
+      throw new Error(`Off course at ${time.toFixed(1)} s`);
     await page.waitForTimeout(60);
     await page.evaluate(() => {
       if (window.__fledge.skipped) window.__film.step(20000);
@@ -372,8 +383,6 @@ async function shoot(plan) {
   });
   // (Not quite to the end of that, where the game would go.)
   await fly(plan.typed - 0.06);
-  const hits = await page.evaluate(() => window.__fledge.flight.hits);
-  if (hits !== plan.hits) console.warn(`${hits} bumps, not ${plan.hits}`);
 
   // And the address.
   await page.evaluate(() => {
