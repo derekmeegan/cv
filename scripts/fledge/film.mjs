@@ -164,7 +164,7 @@ async function open() {
   await page.goto(args.url, { waitUntil: "load" });
   await page.addStyleTag({
     content: `
-      nextjs-portal, .fledge-leave, .fledge-sound, .fledge-count span + span
+      .birds-scouts, nextjs-portal, .fledge-leave, .fledge-sound, .fledge-count span + span
         { display: none !important }
       html { scrollbar-width: none }
       #film-hand { position: fixed; left: 0; top: 0; z-index: 50; width: 22px }
