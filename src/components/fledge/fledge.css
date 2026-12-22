@@ -218,6 +218,84 @@
   text-decoration: underline;
 }
 
+/* The board, out to the side: the middle is the bird's. */
+.fledge > .fledge-board {
+  position: absolute;
+  top: 50%;
+  right: 2rem;
+  width: 13rem;
+  transform: translateY(-60%);
+  cursor: auto;
+  animation: fledge-board 1.2s ease 2s both;
+}
+@keyframes fledge-board {
+  from {
+    opacity: 0;
+  }
+}
+.fledge-board li {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr 2.5rem 3rem;
+  padding-block: 0.1875rem;
+  font-variant-numeric: tabular-nums;
+}
+.fledge-board li > :first-child {
+  color: hsl(var(--quiet));
+}
+.fledge-board li > :nth-child(n + 3) {
+  text-align: right;
+}
+.fledge-board li[data-you] {
+  font-weight: 600;
+}
+.fledge-board > p {
+  margin-top: 0.75rem;
+}
+.fledge-board form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+  margin-top: 0.5rem;
+}
+/* (Any smaller, and an iPhone zooms in on it.) */
+.fledge-board input {
+  width: 4rem;
+  height: 2.75rem;
+  border-bottom: 1.5px solid hsl(var(--over));
+  border-radius: 0;
+  background: none;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.fledge-board input::placeholder {
+  color: hsl(var(--over) / 0.6);
+}
+.fledge-board input:focus::placeholder {
+  color: transparent;
+}
+.fledge-board form button {
+  height: 2.75rem;
+  font-weight: 600;
+  color: hsl(var(--over));
+}
+.fledge-board form button:hover {
+  text-decoration: underline;
+}
+.fledge-board form button:disabled {
+  color: hsl(var(--quiet));
+  text-decoration: none;
+  cursor: default;
+}
+.fledge-board form p {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
 @media (max-width: 640px) {
   .fledge-top {
     padding-inline: 1rem;
@@ -237,6 +315,13 @@
   }
   .fledge-again {
     gap: 1rem;
+  }
+  /* Up in the sky, where a keyboard will not cover it. */
+  .fledge > .fledge-board {
+    top: 6.5rem;
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
   }
   .fledge-end h2 {
     font-size: 1.75rem;
@@ -258,6 +343,21 @@
   }
   .fledge > .fledge-name {
     bottom: 24%;
+  }
+}
+
+/* On its side there is not the height for all that in the middle. */
+@media (max-height: 480px) and (min-width: 641px) {
+  .fledge > .fledge-board {
+    top: 5.75rem;
+    transform: none;
+  }
+  .fledge > .fledge-end {
+    right: 13rem;
+    bottom: 6%;
+  }
+  .fledge-end h2 {
+    font-size: 1.75rem;
   }
 }
 

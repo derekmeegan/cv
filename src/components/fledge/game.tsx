@@ -3,6 +3,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 
+import { clock, setOff } from "@/lib/fledge/board";
 import { SHORE, STAGES } from "@/lib/fledge/course";
 import { autopilot, Flight, HOME, type Wish } from "@/lib/fledge/flight";
 import { context } from "@/lib/fledge/gl";
@@ -13,6 +14,8 @@ import { Score as Music } from "@/lib/fledge/sound";
 import { Steering } from "@/lib/fledge/steer";
 import { FINE, LIGHTER, World } from "@/lib/fledge/world";
 import { cn } from "@/lib/utils";
+
+import { Board } from "./board";
 
 import "./fledge.css";
 
@@ -25,9 +28,12 @@ const QUIET = "fledge:quiet";
 const GOING = 420;
 /** And how long there is to read how it went before it goes home, in seconds. */
 const STAYS = 9;
+/** Or longer, with the board to look at. */
+const LINGERS = 20;
 /** From here on the world is dark enough to want white words over it. */
 const VIVID = 4;
-const CHOOSING = ".fledge-again :is(:hover, :focus-visible)";
+const CHOOSING =
+  ".fledge-again :is(:hover, :focus-visible), .fledge-board :is(:hover, :focus)";
 
 /* --- getting ready --------------------------------------------------------- */
 
@@ -68,6 +74,7 @@ interface Score {
   total: number;
   hits: number;
   best: number;
+  seconds: number;
 }
 
 /**
@@ -106,6 +113,10 @@ export function Game({
   /** Up and away, but not there yet. */
   const [going, setGoing] = React.useState(false);
   const finished = score !== null;
+  /** What it takes to get on the board: there may not be one. */
+  const [ticket, setTicket] = React.useState<string | null>(null);
+  const linger = React.useRef<(() => void) | null>(null);
+  const busy = React.useCallback(() => linger.current?.(), []);
   const [quiet, setQuiet] = React.useState(() => {
     try {
       return localStorage.getItem(QUIET) === "1";
@@ -180,6 +191,7 @@ export function Game({
     let flight: Flight | null = null;
     let held = false;
     let shown = 0;
+    let stays = STAYS;
     const pace = new Pace();
     const steering = new Steering(place, {
       leave: () => tell.current.leave(),
@@ -192,6 +204,13 @@ export function Game({
     setScore(null);
     setHint(true);
     setGoing(false);
+    setTicket(null);
+    void setOff().then((ticket) => {
+      if (!over) setTicket(ticket);
+    });
+    linger.current = () => {
+      if (flight) stays = Math.max(stays, flight.after + LINGERS);
+    };
 
     const fit = () => {
       const sharp = Math.min(window.devicePixelRatio || 1, 2);
@@ -234,6 +253,7 @@ export function Game({
             total: flight.total,
             hits: flight.hits,
             best,
+            seconds: flight.time,
           });
         }
       }
@@ -254,7 +274,7 @@ export function Game({
       if (!flight) return;
       flight.step(dt, asked);
       // (Not while someone is about to press something.)
-      if (flight.after > STAYS && !place.querySelector(CHOOSING))
+      if (flight.after > stays && !place.querySelector(CHOOSING))
         goHome.current?.();
       news();
       hear();
@@ -383,6 +403,7 @@ export function Game({
       music.current?.stop();
       music.current = null;
       goHome.current = null;
+      linger.current = null;
       canvas.removeEventListener("webglcontextlost", lost);
       steering.stop();
       window.removeEventListener("resize", fit);
@@ -434,13 +455,20 @@ export function Game({
       {failed ? (
         <p className="fledge-hint">This needs WebGL2, which is not on here.</p>
       ) : null}
+      {score && ticket ? (
+        <Board
+          run={{ lights: score.caught, seconds: score.seconds }}
+          ticket={ticket}
+          onBusy={busy}
+        />
+      ) : null}
       {score ? (
         <div className="fledge-end">
           <h2>
             {score.birds} {score.birds === 1 ? "bird" : "birds"} came with you
           </h2>
           <p>
-            {score.caught} of {score.total} lights
+            {score.caught} of {score.total} lights in {clock(score.seconds)}
             {score.hits
               ? `, ${score.hits} ${score.hits === 1 ? "bump" : "bumps"}`
               : ""}

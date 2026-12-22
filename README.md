@@ -205,6 +205,14 @@ All of it is in `src/lib/fledge`:
   the top of `world.ts` (a phone gets the second), and it draws fewer pixels
   whenever it cannot keep up (`pace.ts`).
 - `sound.ts` is the score.
+- `board.ts` and `scores.ts` are the leaderboard, in the browser and on the
+  server. It is kept in Redis: connect an Upstash one in the Storage tab in
+  Vercel and it is there from the next deployment; without one, the game does
+  without. Three letters each, by the lights caught and then by the time. A
+  score has to come with a ticket from when the bird took off, so it cannot be
+  quicker than it says, but anybody who is determined can still make one up. To
+  take one off: `ZREVRANGE fledge:production:scores 0 20` in the database's
+  console, and then `ZREM fledge:production:scores` with the one it is.
 
 `/fledge` is the About page again, but goes down to the bird by itself: a link
 for sending to people. A device that asks for less motion gets a steadier

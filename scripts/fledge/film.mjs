@@ -75,8 +75,8 @@ const EARLY = 0.5;
 // Then it goes home, the way the game does: up out of the picture, and the
 // world comes undone behind it until there is only paper. The address is typed
 // on that. All in seconds, from when there is nothing else there.
-const ADDRESS = "derekmeegan.com";
-const LETTER = 0.07;
+const ADDRESS = "derekmeegan.com/fledge";
+const LETTER = 0.055;
 const READ = 1.6;
 const TYPES = ADDRESS.length * LETTER;
 

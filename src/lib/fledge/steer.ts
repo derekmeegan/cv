@@ -19,6 +19,8 @@ const COAST = 0.2;
 const DRAG = [0.3, 0.17];
 /** But never further ahead of the bird than this. */
 const LEASH = [28, 18];
+/** Things to press and to write in, which are not for steering with. */
+const OTHER = "button, form";
 /** The mouse gets it back from the keys once it has moved this far, in pixels. */
 const MEANT = 40;
 
@@ -89,7 +91,7 @@ export class Steering {
     // Nothing on the page underneath is to move, nor (from the edge of an
     // iPhone) is the page before it to come back.
     const still = (event: Event) => {
-      if (!(event.target as Element).closest("button")) event.preventDefault();
+      if (!(event.target as Element).closest(OTHER)) event.preventDefault();
     };
     on(place, "touchstart", still, { passive: false });
     on(place, "touchmove", still, { passive: false });
@@ -160,6 +162,7 @@ export class Steering {
 
   private down = (event: KeyboardEvent) => {
     if (event.key === "Escape") return this.say.leave();
+    if (event.target instanceof HTMLInputElement) return;
     if (event.key.toLowerCase() === "m" && !event.repeat && !event.metaKey)
       return this.say.hush();
     const name = KEYS[event.key] ?? KEYS[event.key.toLowerCase()];
@@ -209,7 +212,7 @@ export class Steering {
   };
 
   private press = (event: PointerEvent) => {
-    if ((event.target as Element).closest("button")) return;
+    if ((event.target as Element).closest(OTHER)) return;
     if (event.pointerType !== "touch") {
       this.pressed = true;
       return;
