@@ -178,7 +178,7 @@ void main() {
         c = pale * 1.04;
         c = mix(c, dark, smoothstep(.48, .56, along) * (1. - smoothstep(.86, .93, along)) * step(id, 31.));
       }
-      c *= .93 + .14 * hash1(id * 3.7 + vSeed);
+      c *= .93 + .14 * hash1(id * 3.7 + abs(vSeed));
     } else {
       c = mix(pale * .82, dark, smoothstep(.70, .76, along));
       c = mix(c, pale * .7, smoothstep(.95, .985, along));
@@ -191,6 +191,13 @@ void main() {
       through = (c * 1.9 + vec3(.05, .032, .018)) * (1. - quill * .7) * .85;
     }
     if (under) c = mix(c, vec3(.44, .45, .47), vPart.x < 2.5 ? .5 : .2);
+  }
+  // The one you fly is a darker bird than the rest, the more of them there are
+  // to tell it from.
+  if (vSeed < 0.) {
+    float shade = 1. - .5 * uFlock.x;
+    c *= shade;
+    through *= shade;
   }
   s.n = n;
   // (Still the darkest thing about, before it has any colours: it is what

@@ -54,6 +54,12 @@ export const MOST_BIRDS = 30;
 /** How hard it is pulled to where it is wanted, and held back. */
 const SPRING = 9.5;
 const DRAG = 4.9;
+/**
+ * And the most it will hurry over that, however far off that is: world units
+ * a second across, and up and down.
+ */
+const ACROSS = 38;
+const UP = 24;
 /** How far ahead the autopilot looks, in seconds. */
 const SEEN = 1.7;
 /** From the page to the air, in seconds. */
@@ -140,6 +146,8 @@ export class Flight {
   /** Sideways and up, a second. */
   private vx = 0;
   private vy = 0;
+  /** How much of that is only the way going round a bend. */
+  private bend = [0, 0];
   bank = 0;
   pitch = 0;
   yaw = 0;
@@ -173,6 +181,9 @@ export class Flight {
   private roll = 0;
   /** How far the camera has been lifted over what it would have gone into. */
   private lift = 0;
+  /** And how far to the side; and which side of each of the boats it went. */
+  private aside = 0;
+  private sides = new Map<Obstacles["boats"][number], number>();
   private shake = 0;
   private fov: number;
   private wander = 0;
@@ -192,7 +203,12 @@ export class Flight {
     size: number,
   ) {
     const [x] = page.place(page.perch.x, page.perch.y);
-    this.course = course(x, page.name.x);
+    // (A tall window shows less to either side, so less goes on there.)
+    this.course = course(
+      x,
+      page.name.x,
+      mix(0.66, 0.8, clamp((wide - 0.5) / 0.8)),
+    );
     this.at = [x, 0, 0];
     this.at0 = [x, 0, 0];
     this.fov = this.view(0);
@@ -228,16 +244,21 @@ export class Flight {
       else mote.at[1] = Math.max(mote.at[1], under + 4);
       for (const b of things.boats) {
         const off = Math.hypot(b.x - mx, b.z - mz);
-        const room = b.r + 5;
+        const room = b.r + 9;
         if (off < room && mote.at[1] < b.tall)
           mote.at[0] = b.x + Math.sign(mx - b.x || 1) * room;
       }
     }
   }
 
+  /** The window has changed shape. */
+  fit(wide: number) {
+    this.wide = wide;
+  }
+
   /** How much the camera takes in: more across a tall window. */
   private view(rush: number) {
-    const base = this.wide > 1 ? 0.98 : 1.18;
+    const base = this.wide > 1 ? 0.98 : 1.24;
     return base + (this.calm ? 0.05 : 0.2) * rush;
   }
 
@@ -270,6 +291,20 @@ export class Flight {
   }
   get total() {
     return this.course.motes.length;
+  }
+  /** How far there is to go from the middle of the way: across, and up. */
+  get room() {
+    const z = this.at[2];
+    return [this.course.wide(z), this.course.tall(z)];
+  }
+  /** Where it is in that, as a wish would put it; or will be, if let go. */
+  where(soon = 0) {
+    const [x, y, z] = this.at;
+    const [wide, tall] = this.room;
+    return [
+      (x + (this.vx - this.bend[0]) * soon - this.course.x(z)) / wide,
+      (y + (this.vy - this.bend[1]) * soon - this.course.y(z)) / tall,
+    ];
   }
 
   private sunAt() {
@@ -369,14 +404,11 @@ export class Flight {
     this.speed += (fast - this.speed) * ease(2.6, dt);
     const nz = z - this.speed * dt;
 
-    const wx = c.wide(nz);
-    const wy = c.tall(nz);
-    const toX = c.x(nz) + clamp(wish.x, -1.15, 1.15) * wx;
-    const toY = Math.max(c.y(nz) + clamp(wish.y, -1.15, 1.15) * wy, 2.6);
-    // A spring with just enough give: it leans into a turn and out again.
     const steer = smooth(0.35, 1, off);
-    this.vx += ((toX - x) * SPRING * steer - this.vx * DRAG) * dt;
-    this.vy += ((toY - y) * SPRING * steer - this.vy * DRAG) * dt;
+    const to = this.toward(wish, z, nz, dt);
+    this.bend = [to.bend[0] * steer, to.bend[1] * steer];
+    this.vx += this.pull(to.x - x, this.vx, this.bend[0], ACROSS, steer) * dt;
+    this.vy += this.pull(to.y - y, this.vy, this.bend[1], UP, steer) * dt;
     const most = 62;
     this.vx = clamp(this.vx, -most, most);
     this.vy = clamp(this.vy, -most, most * 0.8);
@@ -391,6 +423,27 @@ export class Flight {
       this.vy = Math.max(this.vy, 4);
     }
     this.at = [nx, ny, nz];
+  }
+
+  /** Where a wish would have it by `nz`, and how fast the way itself turns. */
+  private toward(wish: Wish, z: number, nz: number, dt: number) {
+    const c = this.course;
+    const at = (z: number) => [
+      c.x(z) + clamp(wish.x, -1.15, 1.15) * c.wide(z),
+      Math.max(c.y(z) + clamp(wish.y, -1.15, 1.15) * c.tall(z), 2.6),
+    ];
+    const [ax, ay] = at(z);
+    const [x, y] = at(nz);
+    return { x, y, bend: [(x - ax) / dt, (y - ay) / dt] };
+  }
+
+  /**
+   * A spring with just enough give: it leans into a turn and out again. The
+   * bends it goes round by itself; and it takes its time over the rest.
+   */
+  private pull(far: number, v: number, bend: number, most: number, k = 1) {
+    const reach = ((most * DRAG) / SPRING) * mix(0.7, 1, this.speed / CRUISE);
+    return clamp(far, -reach, reach) * SPRING * k - (v - bend) * DRAG;
   }
 
   private pose(dt: number, off: number) {
@@ -562,16 +615,14 @@ export class Flight {
 
   /** How many seconds before this gets it into something: at most SEEN. */
   foresee(wish: Wish) {
-    const c = this.course;
     let [x, y, z] = this.at;
     let { vx, vy } = this;
     const dt = 0.04;
     for (let t = 0; t < SEEN; t += dt) {
+      const to = this.toward(wish, z, z - this.speed * dt, dt);
       z -= this.speed * dt;
-      const toX = c.x(z) + wish.x * c.wide(z);
-      const toY = Math.max(c.y(z) + wish.y * c.tall(z), 2.6);
-      vx += ((toX - x) * SPRING - vx * DRAG) * dt;
-      vy += ((toY - y) * SPRING - vy * DRAG) * dt;
+      vx += this.pull(to.x - x, vx, to.bend[0], ACROSS) * dt;
+      vy += this.pull(to.y - y, vy, to.bend[1], UP) * dt;
       x += vx * dt;
       y += vy * dt;
       if (this.blocked(x, y, z, 1.6)) return t;
@@ -810,7 +861,7 @@ export class Flight {
     const c = this.course;
     // The camera cuts the corners the bird takes.
     const middle = c.x(z - 40);
-    const toX = mix(middle, x, 0.8);
+    const toX = mix(middle, x, mix(0.94, 0.8, clamp(this.wide - 0.5)));
     const toY = mix(c.y(z), y, 0.86);
     this.cameraX += (toX - this.cameraX) * ease(6.5, dt);
     this.cameraY += (toY - this.cameraY) * ease(5.5, dt);
@@ -820,7 +871,9 @@ export class Flight {
       (this.view(this.rush * 0.8 + this.burst * 0.5) - this.fov) * ease(3, dt);
 
     const end = smooth(0, 7, this.after);
-    const back = mix(11.8, 9.6, this.rush) + end * 3.4;
+    // (On a small screen held upright, from nearer: it is easily lost.)
+    const near = mix(0.8, 1, clamp(this.wide - 0.4));
+    const back = mix(11.8, 9.6, this.rush) * near + end * 3.4;
     const over = mix(2.5, 3.1, clamp((y - 20) / 60)) - end * 1.2;
     const jolt = this.calm ? 0 : this.shake * this.shake * 1.1;
     // The words are in the way of the camera as well as the bird, and it is
@@ -839,13 +892,20 @@ export class Flight {
       ),
       z + back,
     ];
-    // Round a boat, not through its sails.
+    // Round a boat, not through its sails: on the side the bird went, even if
+    // it has cut in behind it since; and starting in good time.
+    let aside = 0;
     for (const b of this.things.boats) {
-      const [dx, dz] = [eye[0] - b.x, eye[2] - b.z];
       const room = b.r + 2.5;
-      if (Math.hypot(dx, dz) < room && eye[1] < b.tall)
-        eye[0] = b.x + (Math.sign(dx) || 1) * Math.sqrt(room ** 2 - dz ** 2);
+      const near = smooth(room + 44, room, Math.abs(eye[2] - b.z));
+      const low = smooth(b.tall + 5, b.tall, eye[1]);
+      if (z > b.z) this.sides.set(b, x < b.x ? -1 : 1);
+      const side = this.sides.get(b) ?? 1;
+      const short = room - (eye[0] - b.x) * side;
+      if (short > 0) aside += side * short * near * low;
     }
+    this.aside += (aside - this.aside) * ease(4.5, dt);
+    eye[0] += this.aside;
     // Looking where it is going, which on a climb is up.
     const slope = (c.y(z - 60) - c.y(z)) / 60;
     const look: V3 = [
@@ -853,6 +913,18 @@ export class Flight {
       mix(y, c.y(z - 90), 0.35) + slope * 14 + 1.1 - stoop(-z),
       z - 52,
     ];
+    // And however it turns, the bird is in the picture.
+    const half = Math.tan(this.fov / 2);
+    const deep = eye[2] - z;
+    const keep = (i: 0 | 1, half: number) => {
+      const room = Math.atan(half);
+      const bird = Math.atan2(this.at[i] - eye[i], deep);
+      const off = bird - Math.atan2(look[i] - eye[i], eye[2] - look[2]);
+      const to = bird - room * Math.tanh(off / room);
+      look[i] = eye[i] + Math.tan(to) * (eye[2] - look[2]);
+    };
+    keep(0, half * this.wide * 0.52);
+    keep(1, half * 0.62);
     return { eye, look };
   }
 
@@ -970,8 +1042,8 @@ export function autopilot(flight: Flight): Wish {
     ];
   }
   const wish: Wish = {
-    x: clamp((to[0] - c.x(z)) / c.wide(z), -1.1, 1.1),
-    y: clamp((to[1] - c.y(z)) / c.tall(z), -1.1, 1.1),
+    x: clamp((to[0] - c.x(z - lead)) / c.wide(z), -1.1, 1.1),
+    y: clamp((to[1] - c.y(z - lead)) / c.tall(z), -1.1, 1.1),
     hurry: false,
   };
   // Round or over whatever is standing in the way: by as little as will do.

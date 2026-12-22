@@ -67,9 +67,10 @@ export interface Course {
 
 /**
  * The course. `start` is where on the page the bird was sitting, and `name`
- * where the name at the top is: it flies over that on its way out.
+ * where the name at the top is: it flies over that on its way out. `room` is
+ * how much of the way across to use, 0 to 1.
  */
-export function course(start: number, name: number): Course {
+export function course(start: number, name: number, room = 1): Course {
   // Curves run the way the flight does, so by how far along.
   const along = (points: [number, number][]) => {
     const f = curve(points);
@@ -128,7 +129,7 @@ export function course(start: number, name: number): Course {
     [6600, 236],
     [7000, 250],
   ]);
-  const wide = along([
+  const whole = along([
     [0, 20],
     [300, 46],
     [1900, 50],
@@ -140,6 +141,11 @@ export function course(start: number, name: number): Course {
     [5450, 46],
     [5900, 70],
   ]);
+  // (Among the towers there is none to spare.)
+  const wide = (z: number) => {
+    const w = whole(z);
+    return Math.max(Math.min(w, 28), w * room);
+  };
   const tall = along([
     [0, 8],
     [300, 13],

@@ -174,8 +174,8 @@ something and it costs you three of them, and for a moment the world drops
 back a stage. It takes a bit over two minutes, and then it takes you home: the
 bird goes up and away, the world comes undone a wave at a time until there is
 only paper, and there is the site again, from the top. The mouse, the arrow
-keys, WASD or a finger steer it; space, a press or a double tap held hurries
-it; M turns the sound off and Esc puts the page back.
+keys, WASD or a finger steer it; space, a press, a second finger or a double
+tap held hurries it; M turns the sound off and Esc puts the page back.
 
 The sound does the same as the picture: a few beeps out of a speaker the size
 of a coin at first, and an orchestra in a hall by the end, playing the tune
@@ -193,6 +193,8 @@ All of it is in `src/lib/fledge`:
   there is to either side.
 - `flight.ts` is the game: how the bird flies, what it catches and hits, the
   flock, and the camera. It draws nothing.
+- `steer.ts` is what the keys, the mouse and a finger ask of it. How much each
+  of them does is in the numbers at the top.
 - `page.ts` reads the About page, whatever is on it, and finds the outlines of
   the words; `letters.ts` stands them up.
 - `land.ts`, `city.ts`, `bridge.ts`, `sea.ts`, `sky.ts` and `bird.ts` are what
@@ -201,7 +203,7 @@ All of it is in `src/lib/fledge`:
 - `world.ts` draws a frame, in order, and `post.ts` is what is done to the
   picture afterwards. How much trouble it goes to is `FINE` and `LIGHTER` at
   the top of `world.ts` (a phone gets the second), and it draws fewer pixels
-  whenever it cannot keep up.
+  whenever it cannot keep up (`pace.ts`).
 - `sound.ts` is the score.
 
 `/fledge` is the About page again, but goes down to the bird by itself: a link

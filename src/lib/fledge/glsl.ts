@@ -40,7 +40,7 @@ layout(std140) uniform Frame {
   vec4 uBird;     // where the bird is; how hard it is flying
   vec4 uLook;     // which way the camera faces; pixels per unit at 1 away
   vec4 uPage;     // the page on the ground: left, top, one over its size
-  vec4 uSpare;
+  vec4 uFlock;    // how much company it has, 0 to 1
   vec4 uWave[7];
 };
 

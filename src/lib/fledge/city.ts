@@ -271,7 +271,7 @@ void main() {
     s.colour = mix(s.colour, tint * .32, band * .8);
   }
   // Glass down among the buildings has the buildings in it.
-  if (pane > 0. && uSpare.x < .5) {
+  if (pane > 0.) {
     vec3 r = reflect(-v, s.n);
     float az = atan(r.x, -r.z) * 5.;
     float roofs = 40. + 120. * hash1(floor(az * 1.4 + vPos.x * .004) + 3.) * smoothstep(330., 90., abs(vPos.x + 30.));

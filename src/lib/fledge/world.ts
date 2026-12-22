@@ -58,6 +58,7 @@ import {
   unit,
   type V3,
   view,
+  smooth,
 } from "./math";
 import { type Letters, type Page, ROOF_FLOATS, WALL_FLOATS } from "./page";
 import {
@@ -664,6 +665,7 @@ export class World {
       d.set([...flight.at, flight.power], 84);
       d.set([...watch.ahead, h / 2 / Math.tan(watch.fov / 2)], 88);
       d.set(this.pageBox, 92);
+      d.set([smooth(1, 9, flight.flock.length)], 96);
       waves.forEach((wave, i) => d.set([...wave.at, wave.radius], 100 + i * 4));
       this.upload(s);
     };
@@ -1060,7 +1062,8 @@ export class World {
       flight.flap,
       flight.tuck,
       flight.fan,
-      0.37,
+      // (Less than nothing: it is the one you fly.)
+      -0.37,
     ]);
     this.bird.update(one, 1);
     let n = 0;

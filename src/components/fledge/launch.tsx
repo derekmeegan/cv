@@ -139,22 +139,30 @@ export function Launch({ children }: { children?: React.ReactNode }) {
     };
   }, []);
 
-  /* Once it is in sight, the game is fetched; and with a mouse, built. */
+  /*
+   * Once it is in sight, the game is fetched, and then built: on a phone, only
+   * if somebody has stopped to look.
+   */
   React.useEffect(() => {
     const place = button.current;
     if (!place) return;
     setAble(typeof WebGL2RenderingContext !== "undefined");
     let timer = 0;
+    let seen = false;
     const sight = new IntersectionObserver((entries) => {
       window.clearTimeout(timer);
-      if (!entries[entries.length - 1].isIntersecting) return;
+      seen = entries[entries.length - 1].isIntersecting;
+      if (!seen) return;
       timer = window.setTimeout(async () => {
         const m = await fetchGame();
-        if (window.matchMedia("(pointer: fine)").matches) m.prepare();
+        if (!seen) return;
+        const wait = window.matchMedia("(pointer: fine)").matches ? 0 : 900;
+        timer = window.setTimeout(() => m.prepare(), wait);
       }, 500);
     });
     sight.observe(place);
     return () => {
+      seen = false;
       window.clearTimeout(timer);
       sight.disconnect();
     };

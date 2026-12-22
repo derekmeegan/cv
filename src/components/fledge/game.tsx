@@ -7,8 +7,10 @@ import { SHORE, STAGES } from "@/lib/fledge/course";
 import { autopilot, Flight, HOME, type Wish } from "@/lib/fledge/flight";
 import { context } from "@/lib/fledge/gl";
 import * as math from "@/lib/fledge/math";
+import { Pace } from "@/lib/fledge/pace";
 import { readPage, trace } from "@/lib/fledge/page";
 import { Score as Music } from "@/lib/fledge/sound";
+import { Steering } from "@/lib/fledge/steer";
 import { FINE, LIGHTER, World } from "@/lib/fledge/world";
 import { cn } from "@/lib/utils";
 
@@ -177,12 +179,12 @@ export function Game({
     let last = 0;
     let flight: Flight | null = null;
     let held = false;
-    let detail = 1;
-    let slow = 0;
-    let settled = 0;
     let shown = 0;
-    const wish: Wish = { x: 0, y: 0, hurry: false };
-    const keys = new Set<string>();
+    const pace = new Pace();
+    const steering = new Steering(place, {
+      leave: () => tell.current.leave(),
+      hush: () => tell.current.hush(),
+    });
 
     setStage(0);
     setCaught(0);
@@ -195,7 +197,8 @@ export function Game({
       const sharp = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(window.innerWidth * sharp);
       canvas.height = Math.round(window.innerHeight * sharp);
-      world.resize(canvas.width, canvas.height, detail);
+      world.resize(canvas.width, canvas.height, pace.detail);
+      flight?.fit(window.innerWidth / window.innerHeight);
     };
 
     const news = () => {
@@ -280,30 +283,8 @@ export function Game({
       const took = last ? (now - last) / 1000 : 1 / 60;
       last = now;
       const dt = Math.min(1 / 24, took);
-      // The arrow keys push the aim about; it drifts back when let go.
-      const across = Number(keys.has("right")) - Number(keys.has("left"));
-      const up = Number(keys.has("up")) - Number(keys.has("down"));
-      if (across || up || keyed) {
-        const k = 1 - Math.exp(-dt * 4.2);
-        wish.x += (across * 1.05 - wish.x) * k;
-        wish.y += (up * 1.05 - wish.y) * k;
-      }
-      wish.hurry = keys.has("hurry") || pressed;
-      step(dt, wish);
-
-      // Draw less, if it cannot keep up.
-      if (took < 0.25) slow += (took - slow) * 0.06;
-      if (++settled > 50) {
-        if (slow > 1 / 47 && detail > 0.42) {
-          detail *= 0.84;
-          fit();
-          settled = 0;
-        } else if (slow < 1 / 58 && detail < 0.99 && settled > 420) {
-          detail = Math.min(1, detail * 1.12);
-          fit();
-          settled = 0;
-        }
-      }
+      step(dt, steering.ask(dt, flight));
+      if (pace.took(took)) fit();
       if (++shown === 2) {
         place.dataset.shown = "";
         tell.current.onReady();
@@ -357,6 +338,7 @@ export function Game({
           __fledge: {
             flight,
             world,
+            steering,
             gl,
             Music,
             HOME,
@@ -382,128 +364,18 @@ export function Game({
       setFailed(true);
     });
 
-    /* --- steering ------------------------------------------------------------ */
-
-    let keyed = false;
-    let pressed = false;
-    let finger: {
-      id: number;
-      x: number;
-      y: number;
-      fx: number;
-      fy: number;
-    } | null = null;
-    const NAMES: Record<string, string> = {
-      ArrowLeft: "left",
-      ArrowRight: "right",
-      ArrowUp: "up",
-      ArrowDown: "down",
-      a: "left",
-      d: "right",
-      w: "up",
-      s: "down",
-      " ": "hurry",
-      Shift: "hurry",
-    };
-    const down = (event: KeyboardEvent) => {
-      if (event.key === "Escape") return tell.current.leave();
-      if (event.key.toLowerCase() === "m" && !event.repeat && !event.metaKey)
-        return tell.current.hush();
-      const name = NAMES[event.key] ?? NAMES[event.key.toLowerCase()];
-      if (!name || event.metaKey || event.ctrlKey || event.altKey) return;
-      if (event.target instanceof HTMLButtonElement && event.key === " ")
-        return;
-      event.preventDefault();
-      keys.add(name);
-      if (name !== "hurry") keyed = true;
-    };
-    const release = (event: KeyboardEvent) => {
-      const name = NAMES[event.key] ?? NAMES[event.key.toLowerCase()];
-      if (name) keys.delete(name);
-    };
-    const point = (event: PointerEvent) => {
-      if (event.pointerType === "touch") {
-        if (!finger || finger.id !== event.pointerId) return;
-        // A finger moves the bird by as much as it moves, from anywhere.
-        const reach = Math.min(window.innerWidth, window.innerHeight) * 0.3;
-        wish.x = clamp(
-          finger.fx + (event.clientX - finger.x) / reach,
-          -1.1,
-          1.1,
-        );
-        wish.y = clamp(
-          finger.fy - (event.clientY - finger.y) / reach,
-          -1.1,
-          1.1,
-        );
-        return;
-      }
-      keyed = false;
-      const reach = Math.min(
-        window.innerWidth * 0.36,
-        window.innerHeight * 0.6,
-      );
-      wish.x = clamp(
-        (event.clientX - window.innerWidth / 2) / reach,
-        -1.1,
-        1.1,
-      );
-      wish.y = clamp(
-        (window.innerHeight * 0.52 - event.clientY) /
-          (window.innerHeight * 0.36),
-        -1.1,
-        1.1,
-      );
-    };
-    let taps = 0;
-    const press = (event: PointerEvent) => {
-      if ((event.target as Element).closest("button")) return;
-      if (event.pointerType === "touch") {
-        if (finger) {
-          // A second finger, or a second tap held, hurries it.
-          pressed = true;
-          return;
-        }
-        finger = {
-          id: event.pointerId,
-          x: event.clientX,
-          y: event.clientY,
-          fx: wish.x,
-          fy: wish.y,
-        };
-        if (event.timeStamp - taps < 320) pressed = true;
-        taps = event.timeStamp;
-        keyed = false;
-      } else pressed = true;
-    };
-    const lift = (event: PointerEvent) => {
-      pressed = false;
-      if (finger?.id === event.pointerId) finger = null;
-    };
     const hide = () => {
       last = 0;
-      keys.clear();
-      pressed = false;
+      steering.rest();
       if (document.hidden) void sound?.suspend();
       else void sound?.resume();
     };
     // The graphics card has been taken away: so is this.
     const lost = () => tell.current.onLeave(false);
     canvas.addEventListener("webglcontextlost", lost);
-    const still = (event: Event) => event.preventDefault();
-
-    window.addEventListener("keydown", down);
-    window.addEventListener("keyup", release);
-    window.addEventListener("pointermove", point);
-    place.addEventListener("pointerdown", press);
-    window.addEventListener("pointerup", lift);
-    window.addEventListener("pointercancel", lift);
     window.addEventListener("resize", fit);
     window.addEventListener("blur", hide);
     document.addEventListener("visibilitychange", hide);
-    place.addEventListener("touchmove", still, { passive: false });
-    place.addEventListener("wheel", still, { passive: false });
-    place.addEventListener("contextmenu", still);
 
     return () => {
       over = true;
@@ -512,18 +384,10 @@ export function Game({
       music.current = null;
       goHome.current = null;
       canvas.removeEventListener("webglcontextlost", lost);
-      window.removeEventListener("keydown", down);
-      window.removeEventListener("keyup", release);
-      window.removeEventListener("pointermove", point);
-      place.removeEventListener("pointerdown", press);
-      window.removeEventListener("pointerup", lift);
-      window.removeEventListener("pointercancel", lift);
+      steering.stop();
       window.removeEventListener("resize", fit);
       window.removeEventListener("blur", hide);
       document.removeEventListener("visibilitychange", hide);
-      place.removeEventListener("touchmove", still);
-      place.removeEventListener("wheel", still);
-      place.removeEventListener("contextmenu", still);
       canvas.remove();
     };
   }, [perch, size, sound, volume]);
