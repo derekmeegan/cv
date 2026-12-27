@@ -154,11 +154,12 @@ whose device asks for less motion is left alone on the About page, and at
 
 ## Fledge
 
-There is a bird on a line at the foot of the About page. Press space (or click
-it, or tap it) and it takes off: the page tips over and becomes the ground,
-exactly as it was, and you fly up it, over your own scroll. Then there are
-gates, and each one lets go a wave that goes out over everything and makes it
-one step more real:
+`/fledge` is the About page with a bird on a line at the foot of it. (The About
+page itself had one too, for a while.) Press space (or click it, or tap it)
+and it takes off: the page tips over and becomes the ground, exactly as it
+was, and you fly up it, over your own scroll. Then there are gates, and each
+one lets go a wave that goes out over everything and makes it one step more
+real:
 
 | Gate   | What it does                                                 |
 | ------ | ------------------------------------------------------------ |
@@ -214,9 +215,9 @@ All of it is in `src/lib/fledge`:
   take one off: `ZREVRANGE fledge:production:scores 0 20` in the database's
   console, and then `ZREM fledge:production:scores` with the one it is.
 
-`/fledge` is the About page again, but goes down to the bird by itself: a link
-for sending to people. A device that asks for less motion gets a steadier
-camera.
+The page goes down to the bird by itself, so it is a link for sending to people.
+Nothing on the site links to it. A device that asks for less motion gets a
+steadier camera.
 
 `pnpm fledge:film` makes a video of it from the dev server: a shorter way
 through the same world, in one shot that never leaves the one bird. See the top

@@ -161,7 +161,7 @@ async function open() {
   });
   page.on("pageerror", (e) => console.error("page:", e.message));
   await page.addInitScript(director);
-  await page.goto(args.url, { waitUntil: "load" });
+  await page.goto(new URL("/fledge", args.url).href, { waitUntil: "load" });
   await page.addStyleTag({
     content: `
       .birds-scouts, nextjs-portal, .fledge-top, .fledge-hint, .fledge-leave,

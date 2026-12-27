@@ -13,11 +13,11 @@ const SIZE = 25;
 const ALONG = 0.7;
 const TOP = 44;
 
-/** The About page by another address, which goes straight down to the bird. */
+/** Where the game is: it goes straight down to the bird. */
 const SUMMONS = /^\/fledge\/?$/;
 
 /**
- * A bird on a line, at the foot of the About page. Press space down there, or
+ * A bird on a line, at the foot of the page at /fledge. Press space down there, or
  * press the bird, and it takes off, and the page with it (game.tsx).
  *
  * `children` is whatever else is flying about, which is put away meanwhile.
@@ -75,10 +75,7 @@ export function Launch({ children }: { children?: React.ReactNode }) {
     setFlown(false);
     void sound.current?.suspend();
     if (!home) return button.current?.focus({ preventScroll: true });
-    // At the top of the page, and by its own name, whichever it came in by.
     button.current?.blur();
-    if (SUMMONS.test(window.location.pathname))
-      window.history.replaceState(null, "", "/" + window.location.search);
   }, []);
 
   /* The bird itself: looks one way, then the other, and shuffles about. */
