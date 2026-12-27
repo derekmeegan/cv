@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 
+import { About } from "@/components/about";
 import { PROFILE } from "@/constants/profile";
-
-import About from "../page";
 
 // The About page by another address: one that sends for the birds. Scouts
 // (components/birds/scouts.tsx) sees where it is, and they come at once and
@@ -15,4 +14,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default About;
+export default function Birds() {
+  return <About />;
+}

@@ -5,8 +5,6 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 
-import { FLEDGE_OPEN } from "@/constants/fledge";
-
 import {
   HOUSE,
   initials,
@@ -25,7 +23,7 @@ import { course } from "./course";
 const PLACE = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN =
   process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
-export const open = FLEDGE_OPEN && Boolean(PLACE && TOKEN);
+export const open = Boolean(PLACE && TOKEN);
 
 /** (What is tried out in a preview stays there.) */
 const OURS = `fledge:${process.env.VERCEL_ENV ?? "development"}`;
