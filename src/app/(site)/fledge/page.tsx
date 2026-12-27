@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
+import { FLEDGE_OPEN } from "@/constants/fledge";
 import { PROFILE } from "@/constants/profile";
 
 import About from "../page";
@@ -15,4 +17,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default About;
+export default function Fledge() {
+  // Links to it are still out there, so while it is off they go somewhere.
+  if (!FLEDGE_OPEN) redirect("/");
+  return <About />;
+}

@@ -154,6 +154,11 @@ whose device asks for less motion is left alone on the About page, and at
 
 ## Fledge
 
+Fledge is off at the moment: it was only up for a while. `FLEDGE_OPEN` in
+`src/constants/fledge.ts` brings it back, with the leaderboard as it was left.
+While it is off, `/fledge` goes to the About page. What follows is how it is
+when it is on.
+
 There is a bird on a line at the foot of the About page. Press space (or click
 it, or tap it) and it takes off: the page tips over and becomes the ground,
 exactly as it was, and you fly up it, over your own scroll. Then there are

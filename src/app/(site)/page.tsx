@@ -10,6 +10,7 @@ import { Launch } from "@/components/fledge/launch";
 import { TypingDescriptor } from "@/components/typing-descriptor";
 import { CONTACT } from "@/constants/contact";
 import { EDUCATION } from "@/constants/education";
+import { FLEDGE_OPEN } from "@/constants/fledge";
 import { PROFILE } from "@/constants/profile";
 import { ROLES } from "@/constants/roles";
 import { formatDateRange, formatPositionDuration } from "@/lib/dates";
@@ -218,10 +219,14 @@ export default async function Page() {
           );
         })}
       </Section>
-      <Launch>
-        {/* Nothing to see here, most of the time (components/birds). */}
+      {/* Nothing to see here, most of the time (components/birds). */}
+      {FLEDGE_OPEN ? (
+        <Launch>
+          <Scouts />
+        </Launch>
+      ) : (
         <Scouts />
-      </Launch>
+      )}
     </>
   );
 }
