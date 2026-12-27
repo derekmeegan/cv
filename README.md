@@ -222,3 +222,71 @@ steadier camera.
 `pnpm fledge:film` makes a video of it from the dev server: a shorter way
 through the same world, in one shot that never leaves the one bird. See the top
 of `scripts/fledge/film.mjs`; where it flies is in `take.mjs`, beside it.
+
+## Stream
+
+`/stream` is a stream of words that does not end and, beside it, a painting of
+whatever it is saying. They are one thing: the picture is worked out from the
+words, so changing either changes the other. There is one of it, and everybody
+who has the page open sees the same words at the same moment. Anybody can
+change it at any time, several people at once if they like, and the rest see
+it within a second or two. Nothing links to it yet.
+
+The words are text like any other: put the caret anywhere in the dark ones and
+type, delete, select or paste. The picture takes it up at the end of a word,
+and everybody else gets it when the typing pauses, so nobody sees half a word.
+What was said more than two minutes ago is pale, and has set (`wetSince` in
+`host.ts`). "Go on from here" drops what comes after the caret and carries on
+from there. Blue words came of somebody's hand, and underlined ones are in the
+painting. Scrolling back brings back the picture as it was.
+
+In the picture: touch a thing to type over its word, move it, scroll over it
+to make it more or less, throw it off the edge, smear the paint, or press an
+empty part and say what goes there. A word put there that it has no picture
+for, it paints as the word. Whatever is done, the stream takes up in its next
+thought.
+
+It is all in `src/lib/stream`:
+
+- `lexicon.ts` is where to start: which words paint which things, and which
+  change the hour, the weather or the colour. A new word is one more on a line.
+- `mind.ts` is the words, and `sceneAt`, which turns them into a scene. Weight
+  and place are kept on each word; the picture remembers nothing by itself.
+- `things.ts` and `stage.ts` draw what the painter looks at, small and plain,
+  and `paint.ts` copies it in strokes, on a canvas that is never wiped. It
+  lays paint only where the canvas is wrong. It paints as the Impressionists
+  did: broad dabs, no black, blue shadows, and every touch a little off the
+  colour that is meant (`PIGMENTS`, `broken`). (WebGL2, and no image model.)
+- `log.ts` is how it is shared. What is kept is not the words but the list of
+  everything that was done, and `fold` makes the words of it, the same ones
+  for everybody. Undoing takes one thing out of the list. Each word has the
+  moment it is said at, so a stop is only a stop on one page.
+- `teller.ts` has the next passage written, a little before it is needed.
+- `host.ts` hands out what is new and checks whatever anybody does; `keep.ts`
+  keeps the list in Redis; `room.ts` is the page's side, which asks for what
+  is new every second and a half.
+- `settle.ts` finds each new thing its place in the picture, once, so that it
+  is in the same place for everybody. (The brushstrokes are each page's own.)
+- `voice.ts` is what is said when Claude cannot be reached: `fragments.ts`.
+- `brief.ts` is what Claude is told, and `writer.ts` asks it, on the server.
+
+The page is in `src/components/stream`: `sheet.ts` is the text that is typed
+in, and finds out which words were changed, and `stream.tsx` is the rest.
+
+With nobody watching, nothing is written and nothing is asked of the database.
+The stream stops where it is and goes on when somebody comes. A page that
+nobody has touched for half an hour only gets fragments, and one in a hidden
+tab or that was stopped gets nothing written for it.
+
+It needs two things in the environment. One is the same Redis as the
+leaderboard; without it, each page has a stream of its own. The other is
+`ANTHROPIC_API_KEY`, for Claude (Sonnet 5.6); without it the stream is made of
+fragments. One passage, about 70 words, does for everybody, so it costs the
+same for one visitor as for a thousand. `STREAM_DAILY_PASSAGES` is the most in
+a day (1500 if it is not set). Put a spending limit on the key as well.
+
+What somebody types is seen by everybody, so Claude (Haiku 5.5) reads it first
+and turns away what should not be there. With no key there is only a short
+list of words that are not let in. One visitor can do 400 things in ten
+minutes. To begin the stream again from nothing, delete the key
+`stream:production:list` in the database, and after a minute reload the page.
