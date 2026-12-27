@@ -32,6 +32,7 @@ const HOURS = [
 
 const STORMY: RGB = [70, 82, 98];
 const HORIZON = 0.58;
+const MIDDLE = { x: 0.5, y: 0.5 };
 
 /** How fast things come and go, per second. */
 const COME = 0.9;
@@ -42,7 +43,7 @@ interface Actor {
   motif?: Motif;
   model?: Model;
   /** The word that has it here at the moment. */
-  id: number;
+  id: string;
   text: string;
   x: number;
   y: number;
@@ -53,7 +54,7 @@ interface Actor {
 }
 
 export interface Touched {
-  id: number;
+  id: string;
   key: string;
   text: string;
   x: number;
@@ -94,7 +95,7 @@ export class Stage {
     return this.canvas.height;
   }
 
-  show(scene: Scene, fresh?: number) {
+  show(scene: Scene, fresh?: string) {
     for (const actor of this.actors.values()) actor.to.here = 0;
     for (const seen of scene.seen) this.bring(seen, seen.id === fresh);
     scene.hours.forEach((h, i) => (this.wanted.hours[i] = h));
@@ -114,18 +115,7 @@ export class Stage {
     if (!actor) {
       const model =
         seen.motif && isThing(seen.motif) ? MODELS[seen.motif] : undefined;
-      const [x, y] = seen.place
-        ? [seen.place.x, seen.place.y]
-        : thing
-          ? this.spot(
-              model?.spots ?? [
-                [0.5, 0.44],
-                [0.4, 0.7],
-                [0.6, 0.24],
-              ],
-              model,
-            )
-          : [0.5, 0.5];
+      const { x, y } = seen.place ?? seen.home ?? MIDDLE;
       actor = {
         ...seen,
         model,
@@ -141,41 +131,9 @@ export class Stage {
     actor.text = seen.text;
     actor.to.here = here;
     actor.to.scale = seen.scale;
-    if (seen.place) Object.assign(actor.to, seen.place);
+    const { x, y } = seen.place ?? seen.home ?? actor.to;
+    Object.assign(actor.to, { x, y });
     if (fresh) this.look(actor.to.x, actor.to.y, thing ? 0.2 : 0.6, 1.6);
-  }
-
-  /** How far a thing reaches from its middle, in parts of the shorter side. */
-  private reach(model: Model | undefined, scale: number) {
-    if (!model) return 0.2;
-    return (model.size * scale * (1 + Math.min(model.wide, 2))) / 4;
-  }
-
-  /** Of the places a thing likes, on either side, the one with most room. */
-  private spot(spots: [number, number][], model?: Model): [number, number] {
-    const unit = Math.min(this.W, this.H);
-    const mine = this.reach(model, 1);
-    const middle = (y: number, m?: Model) =>
-      y - (m?.stands ? (m.size * unit) / this.H / 2 : 0);
-    let best = spots[0];
-    let most = -Infinity;
-    for (const [sx, sy] of spots)
-      for (const flip of [false, true]) {
-        const x = (flip ? 1 - sx : sx) + (Math.random() - 0.5) * 0.06;
-        let room = 1.4 + Math.random() * 0.3;
-        for (const a of this.actors.values()) {
-          // Rain and stars are behind or in front of everything anyway.
-          if (a.to.here <= 0 || (a.motif && !a.model)) continue;
-          if (a.key === "rain" || a.key === "stars") continue;
-          const apart = Math.hypot(
-            ((a.to.x - x) * this.W) / unit,
-            ((middle(a.to.y, a.model) - middle(sy, model)) * this.H) / unit,
-          );
-          room = Math.min(room, apart / (mine + this.reach(a.model, a.scale)));
-        }
-        if (room > most) [most, best] = [room, [x, sy]];
-      }
-    return best;
   }
 
   /** Sends the painter somewhere for a while. */
@@ -229,7 +187,7 @@ export class Stage {
     return on("stars") ?? on("rain") ?? on("room");
   }
 
-  where(id: number): { x: number; y: number } | null {
+  where(id: string): { x: number; y: number } | null {
     for (const a of this.actors.values())
       if (a.id === id && a.here > 0.2) return { x: a.x, y: a.y };
     return null;

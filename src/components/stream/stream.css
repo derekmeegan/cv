@@ -154,6 +154,18 @@
   background: #ece9e2;
 }
 
+/* Somebody else has just had hold of it. */
+.str-word[data-theirs] {
+  animation: str-theirs 2.6s ease-out;
+}
+
+@keyframes str-theirs {
+  from {
+    color: var(--ink);
+    background: #f3d9a4;
+  }
+}
+
 .str-word[data-held] {
   background: var(--ink);
   color: #fff;

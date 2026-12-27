@@ -1,5 +1,4 @@
 import { bare, isMark, isThing, moodOf, motifOf, type Motif } from "./lexicon";
-import type { Said } from "./voice";
 
 /**
  * The stream itself, and what it adds up to.
@@ -11,35 +10,31 @@ import type { Said } from "./voice";
  * scrolling back to an old word brings back the picture it was in.
  */
 export interface Token {
-  id: number;
+  id: string;
   text: string;
   turns: string[];
   /** Words that were said in one breath share one. */
-  phrase: number;
+  phrase: string;
   /** 1 as it was said, more if made to matter, 0 if struck out. */
   weight: number;
   /** It came of a hand, not of the stream. */
   hand: boolean;
   /** Typed in by a person: painted as lettering if it is no known thing. */
   typed: boolean;
+  /** When it is said, in milliseconds, by the stream's own clock. */
+  at: number;
   /** Where its thing was put, as parts of the picture's width and height. */
-  place?: { x: number; y: number };
+  place?: Spot;
+  /** Where its thing is if nobody has put it anywhere (see settle.ts). */
+  home?: Spot;
+}
+
+export interface Spot {
+  x: number;
+  y: number;
 }
 
 export const HEAVIEST = 3;
-
-let ids = 0;
-export function token(said: Said, phrase: number, typed = false): Token {
-  return {
-    id: ++ids,
-    text: said.text,
-    turns: said.turns ?? [],
-    phrase,
-    weight: 1,
-    hand: said.hand ?? false,
-    typed,
-  };
-}
 
 /* --- how much is held ------------------------------------------------------ */
 
@@ -70,12 +65,13 @@ export interface Seen {
   key: string;
   motif?: Motif;
   /** The word that put it there. */
-  id: number;
+  id: string;
   text: string;
   /** 0 to about 1, more if it was made to matter. */
   strength: number;
   scale: number;
-  place?: { x: number; y: number };
+  place?: Spot;
+  home?: Spot;
 }
 
 export interface Scene {
@@ -90,9 +86,18 @@ const PLACES_AT_ONCE = 3;
 const THINGS_AT_ONCE = 6;
 const LETTERINGS_AT_ONCE = 2;
 /** How many words back the picture reaches. */
-const REACH = 110;
+export const REACH = 110;
 const SMALL_WORDS =
   /^(the|a|an|and|or|but|so|of|to|in|on|at|it|is|was|be|i|you|he|she|we|they|not|no|by|for|with|as|if|that|this)$/;
+
+/** What a word puts in the picture: a motif, or itself, or nothing. */
+export function keyOf(word: { text: string; typed?: boolean }) {
+  const motif = motifOf(word.text);
+  if (motif) return motif;
+  const lettering =
+    word.typed && !moodOf(word.text) && !SMALL_WORDS.test(bare(word.text));
+  return lettering ? `word:${bare(word.text)}` : null;
+}
 
 export function sceneAt(tokens: Token[], at: number): Scene {
   const seen = new Map<string, Seen>();
@@ -104,23 +109,24 @@ export function sceneAt(tokens: Token[], at: number): Scene {
 
   let age = 0;
   for (let i = at; i >= 0 && age < REACH; i--) {
-    const { id, text, weight, typed, place } = tokens[i];
+    const { id, text, weight, place, home } = tokens[i];
     if (isMark(text)) continue;
     age++;
     const motif = motifOf(text);
-    const lettering =
-      typed && !motif && !moodOf(text) && !SMALL_WORDS.test(bare(text));
-
-    if (motif || lettering) {
-      const key = motif ?? `word:${bare(text)}`;
+    const key = keyOf(tokens[i]);
+    if (key) {
       const lasts = motif && isThing(motif) ? 26 : 38;
       const strength = weight * Math.exp(-age / lasts);
       const already = seen.get(key);
       if (!already) {
         const scale = Math.max(0.4, weight) ** 0.75;
-        seen.set(key, { key, motif, id, text, strength, scale, place });
+        seen.set(key, {
+          ...{ key, motif, id, text, strength, scale },
+          ...{ place, home },
+        });
       } else {
         already.place ??= place;
+        already.home ??= home;
         if (strength > already.strength)
           Object.assign(already, {
             id,

@@ -10,18 +10,6 @@ export interface Said {
   hand?: boolean;
 }
 
-/**
- * Whatever writes the stream. It is told what has been said so far, as it
- * reads now (so with every change made to it by hand), and gives the next
- * few words. A model can take the place of `Rambler` by doing the same.
- */
-export interface Voice {
-  next(soFar: string[]): Said[];
-  /** Another way to have said a phrase. */
-  instead(phrase: string[], soFar: string[]): Said[];
-  answer(kind: Answer, it: string): void;
-}
-
 const pick = <T>(list: readonly T[]) =>
   list[Math.floor(Math.random() * list.length)];
 
@@ -52,8 +40,12 @@ const thoughts = THOUGHTS.map((line) => {
   return { line, about };
 });
 
-/** Says one thing after another, each because of something in the last few. */
-export class Rambler implements Voice {
+/**
+ * Says one thing after another, each because of something in the last few. It
+ * is told what has been said so far, as it reads now, so with every change
+ * made to it by hand. It is who speaks when Claude cannot be reached.
+ */
+export class Rambler {
   private used: number[] = [];
   private owed: Said[][] = [];
   private sinceStop = 0;
@@ -78,6 +70,7 @@ export class Rambler implements Voice {
     return [...this.join(said), ...said];
   }
 
+  /** Another way to have said a phrase. */
   instead(phrase: string[], soFar: string[]): Said[] {
     return speak(this.think([...soFar, ...phrase]));
   }
@@ -122,10 +115,8 @@ export class Rambler implements Voice {
   }
 }
 
-/* --- Claude ---------------------------------------------------------------- */
-
 /** What Claude is told when something has been done by hand. */
-const HAPPENED: Record<Answer, (it: string) => string> = {
+export const HAPPENED: Record<Answer, (it: string) => string> = {
   up: (it) => `"${it}" was lifted higher.`,
   down: (it) => `"${it}" was pulled down lower.`,
   left: (it) => `"${it}" was moved to the left.`,
@@ -137,137 +128,6 @@ const HAPPENED: Record<Answer, (it: string) => string> = {
   smear: () => "Everything was smeared sideways, as if by a sleeve or a wind.",
   change: (it) => `What was said before was changed to "${it}".`,
 };
-
-/** Gets the next passage from Claude, a piece at a time. */
-export type Ask = (
-  soFar: string,
-  done: string[],
-  signal: AbortSignal,
-  hear: (piece: string) => void,
-) => Promise<void>;
-
-/** By way of the server, which is how the site does it (see writer.ts). */
-export const askServer: Ask = async (soFar, done, signal, hear) => {
-  const answer = await fetch("/api/stream", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ soFar, done }),
-    signal,
-  });
-  if (!answer.ok || !answer.body) throw new Error(`${answer.status}`);
-  const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader();
-  for (;;) {
-    const { done: over, value } = await reader.read();
-    if (over) return;
-    hear(value);
-  }
-};
-
-/** Words kept ready, so that there is never a wait between passages. */
-const READY = 26;
-/** How long to go without Claude after it could not be reached. */
-const SULK_MS = 60_000;
-/** How long a silence can be before it is filled some other way. */
-const SILENCE_MS = 6000;
-/** With nobody touching anything for this long, nobody may be there. */
-const ALONE_MS = 10 * 60_000;
-
-/**
- * Claude. When it cannot be reached, or is slow, or nobody seems to be there
- * to read it, the rambler carries on by itself.
- */
-export class Claude implements Voice {
-  private alone = new Rambler();
-  private ready: string[] = [];
-  private done: string[] = [];
-  private asking: AbortController | null = null;
-  private asked = 0;
-  /** The rambler has spoken since, so the answer starts afresh. */
-  private late = false;
-  private sulkUntil = 0;
-  private stirred = Date.now();
-
-  constructor(private from: Ask = askServer) {}
-
-  /** Somebody is there. */
-  stir() {
-    this.stirred = Date.now();
-  }
-
-  answer(kind: Answer, it: string) {
-    this.done.push(HAPPENED[kind](it.slice(0, 120)));
-    this.alone.answer(kind, it);
-    this.forget();
-  }
-
-  /** Drops what it was about to say, because it no longer follows. */
-  forget() {
-    this.asking?.abort();
-    this.asking = null;
-    this.ready = [];
-  }
-
-  instead(phrase: string[], soFar: string[]) {
-    return this.alone.instead(phrase, soFar);
-  }
-
-  next(soFar: string[]): Said[] {
-    const now = Date.now();
-    const away = now < this.sulkUntil || now - this.stirred > ALONE_MS;
-    if (!this.asking && !away && this.ready.length < READY)
-      void this.ask([...soFar, ...this.ready]);
-
-    // One breath at a time: up to and with the next mark.
-    const stop = this.ready.findIndex((w, i) => i > 0 && isMark(w));
-    if (stop > 0 || (!this.asking && this.ready.length)) {
-      const count = stop > 0 ? stop + 1 : this.ready.length;
-      return this.ready.splice(0, count).map((text) => ({ text }));
-    }
-    if (this.asking) {
-      if (this.ready.length || now - this.asked < SILENCE_MS) return [];
-      this.late = true;
-    }
-    return this.alone.next(soFar);
-  }
-
-  private async ask(soFar: string[]) {
-    const asking = (this.asking = new AbortController());
-    const done = [...this.done];
-    this.asked = Date.now();
-    this.late = false;
-    let rest = "";
-    let any = false;
-    const take = (until: number) => {
-      const words = wordsOf(rest.slice(0, until));
-      rest = rest.slice(until);
-      if (!words.length) return;
-      if (!any && this.late) this.ready.push(".");
-      any = true;
-      this.ready.push(...words);
-    };
-    try {
-      await this.from(
-        write(soFar.slice(-300)),
-        done,
-        asking.signal,
-        (piece) => {
-          if (asking.signal.aborted) return;
-          rest += piece;
-          // The last word may still be on its way.
-          take(rest.search(/\S*$/));
-        },
-      );
-      if (asking.signal.aborted) return;
-      take(rest.length);
-      if (!any) throw new Error("It had nothing to say");
-      this.done = this.done.filter((line) => !done.includes(line));
-    } catch {
-      if (!asking.signal.aborted) this.sulkUntil = Date.now() + SULK_MS;
-    } finally {
-      if (this.asking === asking) this.asking = null;
-    }
-  }
-}
 
 /** Text, as the words and marks it is made of. */
 export function wordsOf(text: string): string[] {
