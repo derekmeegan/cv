@@ -232,14 +232,19 @@ who has the page open sees the same words at the same moment. Anybody can
 change it at any time, several people at once if they like, and the rest see
 it within a second or two. Nothing links to it yet.
 
-What a hand can do to the words, a letter, a word, a phrase or a sentence at a
-time: drag up or down to turn it into something else, sideways to make it
-matter more or less, type over it, strike it out, or go on from there and
-forget the rest. Scrolling back brings back the picture as it was. And to the
-picture: move a thing, scroll over it to make it more or less, throw it off
-the edge, smear the paint, or press an empty part and say what goes there. A
-word it has no picture for, it paints as the word. Whatever is done, the
-stream takes up in its next thought.
+The words are text like any other: put the caret anywhere in the dark ones and
+type, delete, select or paste. The picture takes it up at the end of a word,
+and everybody else gets it when the typing pauses, so nobody sees half a word.
+What was said more than two minutes ago is pale, and has set (`wetSince` in
+`host.ts`). "Go on from here" drops what comes after the caret and carries on
+from there. Blue words came of somebody's hand, and underlined ones are in the
+painting. Scrolling back brings back the picture as it was.
+
+In the picture: touch a thing to type over its word, move it, scroll over it
+to make it more or less, throw it off the edge, smear the paint, or press an
+empty part and say what goes there. A word put there that it has no picture
+for, it paints as the word. Whatever is done, the stream takes up in its next
+thought.
 
 It is all in `src/lib/stream`:
 
@@ -249,7 +254,9 @@ It is all in `src/lib/stream`:
   and place are kept on each word; the picture remembers nothing by itself.
 - `things.ts` and `stage.ts` draw what the painter looks at, small and plain,
   and `paint.ts` copies it in strokes, on a canvas that is never wiped. It
-  lays paint only where the canvas is wrong. (WebGL2, and no image model.)
+  lays paint only where the canvas is wrong. It paints as the Impressionists
+  did: broad dabs, no black, blue shadows, and every touch a little off the
+  colour that is meant (`PIGMENTS`, `broken`). (WebGL2, and no image model.)
 - `log.ts` is how it is shared. What is kept is not the words but the list of
   everything that was done, and `fold` makes the words of it, the same ones
   for everybody. Undoing takes one thing out of the list. Each word has the
@@ -262,6 +269,9 @@ It is all in `src/lib/stream`:
   is in the same place for everybody. (The brushstrokes are each page's own.)
 - `voice.ts` is what is said when Claude cannot be reached: `fragments.ts`.
 - `brief.ts` is what Claude is told, and `writer.ts` asks it, on the server.
+
+The page is in `src/components/stream`: `sheet.ts` is the text that is typed
+in, and finds out which words were changed, and `stream.tsx` is the rest.
 
 With nobody watching, nothing is written and nothing is asked of the database.
 The stream stops where it is and goes on when somebody comes. A page that
@@ -277,6 +287,6 @@ a day (1500 if it is not set). Put a spending limit on the key as well.
 
 What somebody types is seen by everybody, so Claude (Haiku 5.5) reads it first
 and turns away what should not be there. With no key there is only a short
-list of words that are not let in. One visitor can do 200 things in ten
+list of words that are not let in. One visitor can do 400 things in ten
 minutes. To begin the stream again from nothing, delete the key
 `stream:production:list` in the database, and after a minute reload the page.

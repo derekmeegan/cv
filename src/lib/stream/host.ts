@@ -3,10 +3,10 @@ import { bare } from "./lexicon";
 import {
   type Did,
   type Entry,
+  endOf,
   fold,
   isAfter,
   type Op,
-  timeOf,
   type Word,
 } from "./log";
 import { HEAVIEST, type Spot, type Token } from "./mind";
@@ -28,13 +28,15 @@ export type Screen = (typed: string, around: string) => Promise<boolean>;
 
 /** The most that is kept between two passages, however busy it gets. */
 const FULL = 3000;
-/** How far back the stream can be taken up again, in milliseconds. */
-export const BACK_MS = 120_000;
+/** How long after a word is said it can be changed, in milliseconds. */
+const WET_MS = 120_000;
+/** And how much longer, for somebody who is in the middle of it. */
+const GRACE_MS = 45_000;
 const LONGEST = 60;
 
 /** Why something was not done. */
 export class No extends Error {
-  constructor(readonly why: "bad" | "unfit" | "full") {
+  constructor(readonly why: "bad" | "unfit" | "full" | "late" | "gone") {
     super(why);
   }
 }
@@ -117,8 +119,8 @@ const spot = (v: unknown): Spot => {
 };
 
 function word(v: unknown): Partial<Word> {
-  const { text, weight, typed, place, home } = loose(v);
-  const out: Partial<Word> = { hand: true };
+  const { text, hand, weight, typed, place, home } = loose(v);
+  const out: Partial<Word> = { hand: hand !== false };
   if (text !== undefined) {
     const one = typeof text === "string" ? wordsOf(text) : [];
     if (one.length !== 1 || one[0].length > 40) throw bad();
@@ -160,6 +162,15 @@ function checked(given: unknown, entries: Entry[]): Op {
     );
     return { did: [kind as Answer, write(said)] as Did };
   };
+  /** Which word it is, if it can still be written over. */
+  const wet = (v: unknown) => {
+    const tokens = fold(entries.map(([, o]) => o));
+    const at = tokens.findIndex((t) => t.id === wordId(v));
+    if (at < 0) throw new No("gone");
+    if (tokens[at].at < wetSince(tokens, Date.now(), true))
+      throw new No("late");
+    return at;
+  };
   switch (op.k) {
     case "set": {
       const all = Object.entries(loose(op.words));
@@ -167,23 +178,26 @@ function checked(given: unknown, entries: Entry[]): Op {
       const set = Object.fromEntries(
         all.map(([at, one]) => [wordId(at), word(one)]),
       );
+      // This is for weight and place. Other words come by "swap".
+      if (Object.values(set).some((one) => one.text)) throw bad();
       return { k: "set", id, words: set, ...did() };
     }
-    case "swap":
+    case "swap": {
+      const [from, to] = [wet(op.from), wet(op.to)];
+      if (to < from || to - from >= LONGEST) throw bad();
       return {
         ...{ k: "swap", id, from: wordId(op.from), to: wordId(op.to) },
         ...{ words: words(op.words), ...did() },
       };
+    }
     case "put": {
       const now = Date.now();
       const at = within(op.at, now - 5000, now);
       return { k: "put", id, at, words: words(op.words), ...did() };
     }
     case "cut": {
-      const after = wordId(op.after);
-      const from = fold(entries.map(([, o]) => o)).find((t) => t.id === after);
-      if (!from || !canGoBackTo(from, entries)) throw bad();
-      return { k: "cut", id, after };
+      wet(op.after);
+      return { k: "cut", id, after: wordId(op.after) };
     }
     case "undo": {
       const of = entries.find(([, o]) => o.id === op.of)?.[1];
@@ -201,11 +215,12 @@ function checked(given: unknown, entries: Entry[]): Op {
 }
 
 /**
- * Taking the stream up again from an old word would lose everybody all that
- * came after it, so only the last of it can be. The stream may have been
- * asleep, so it is counted from when there was last anything written.
+ * Words set, like paint. Only what was said since this can be written over,
+ * or gone on from, so that nobody loses what everybody has read long since.
+ * The stream may have been asleep: then it is counted from where it stopped.
  */
-export function canGoBackTo(token: Token, entries: Entry[]) {
-  const said = entries.findLast(([, op]) => op.k === "say");
-  return !!said && token.at > timeOf(said[0]) - BACK_MS;
+export function wetSince(tokens: Token[], now: number, held = false) {
+  const last = tokens[tokens.length - 1];
+  const from = last ? Math.min(now, endOf(last)) : now;
+  return from - WET_MS - (held ? GRACE_MS : 0);
 }

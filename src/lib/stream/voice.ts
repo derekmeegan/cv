@@ -4,8 +4,6 @@ import { bare, isMark, motifOf, type Motif } from "./lexicon";
 /** A word on its way into the stream. */
 export interface Said {
   text: string;
-  /** What else it could have been. */
-  turns?: string[];
   /** It answers something that was done by hand. */
   hand?: boolean;
 }
@@ -25,9 +23,7 @@ function speak(line: string, hand = false): Said[] {
     const chosen = made.get(choice[2]) ?? pick(options);
     made.set(choice[2], chosen);
     const words = (choice[1] + chosen + choice[3]).split(" ");
-    if (words.length > 1) return words.map((text) => ({ text, hand }));
-    const others = options.filter((o) => o !== chosen && !o.includes(" "));
-    return [{ text: words[0], turns: others, hand }];
+    return words.map((text) => ({ text, hand }));
   });
 }
 
@@ -70,11 +66,6 @@ export class Rambler {
     return [...this.join(said), ...said];
   }
 
-  /** Another way to have said a phrase. */
-  instead(phrase: string[], soFar: string[]): Said[] {
-    return speak(this.think([...soFar, ...phrase]));
-  }
-
   /** How one thought gets to the next: a comma, a stop, or a "because". */
   private join(said: Said[]): Said[] {
     const starts = bare(said[0].text);
@@ -86,12 +77,9 @@ export class Rambler {
     }
     if (joined || Math.random() < 0.4) return [{ text: "," }];
     const word = pick(["and", "and", "and", "but", "because", "so", "or"]);
-    const turns = ["and", "but", "because", "so", "or", "until"].filter(
-      (w) => w !== word,
-    );
     return word === "and" && Math.random() < 0.5
-      ? [{ text: word, turns }]
-      : [{ text: "," }, { text: word, turns }];
+      ? [{ text: word }]
+      : [{ text: "," }, { text: word }];
   }
 
   /** The thought with most to do with what was just said, more or less. */

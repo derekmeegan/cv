@@ -9,11 +9,14 @@
  * is left alone but for a touch here and there.
  */
 
-/** Strokes tried each frame, and how long and wide they are. */
+/**
+ * Strokes tried each frame, how long and wide they are, and how wrong the
+ * canvas has to be. Even the smallest is broad: it can only hint at a thing.
+ */
 const BRUSHES = [
-  { tries: 220, long: 0.08, wide: 0.018, wrong: 0.15 },
-  { tries: 1100, long: 0.04, wide: 0.0085, wrong: 0.085 },
-  { tries: 5200, long: 0.018, wide: 0.0042, wrong: 0.045 },
+  { tries: 130, long: 0.13, wide: 0.024, wrong: 0.12 },
+  { tries: 650, long: 0.056, wide: 0.0115, wrong: 0.09 },
+  { tries: 2400, long: 0.026, wide: 0.0052, wrong: 0.07 },
 ];
 /** Points across the smear, which bends the picture where it was rubbed. */
 const GRID = 40;
@@ -25,6 +28,7 @@ uniform sampler2D look, seen, smear;
 uniform vec2 size;          // of the picture, with its shorter side 1
 uniform vec3 brush;         // long, wide, how wrong before it is worth it
 uniform float seed, time, storm, calm;
+uniform vec2 ground;        // where it begins, and how much of it is grass
 uniform vec4 news[6];       // x, y, radius, how much
 uniform int newsCount;
 out vec2 at;
@@ -45,6 +49,32 @@ float noise(vec2 p) {
 }
 float grey(vec3 c) { return dot(c, vec3(.3, .59, .11)); }
 
+// What is squeezed out on the palette. There is no black.
+const vec3 PIGMENTS[8] = vec3[8](
+  vec3(.23, .40, .78), vec3(.44, .36, .72), vec3(.16, .52, .47),
+  vec3(.42, .60, .28), vec3(.93, .74, .30), vec3(.90, .50, .28),
+  vec3(.86, .50, .56), vec3(.62, .74, .86));
+
+// Colour as they saw it: shadows are blue and violet, light is warm.
+vec3 seenAs(vec3 c) {
+  float l = grey(c);
+  c = mix(vec3(l), c, 1.04);
+  c = mix(c, vec3(.27, .28, .47) + c * .45, (1. - smoothstep(.0, .5, l)) * .55);
+  return mix(c, vec3(1., .96, .84), smoothstep(.72, 1., l) * .25);
+}
+// One touch of it. No two are the same, and only from further off do they
+// come to the colour that was meant.
+vec3 broken(vec3 c, float which, float how, float tone, float much) {
+  float l = grey(c);
+  // Cool ones for the shadows, warm ones for the light.
+  float warm = clamp(l * 1.25 + (how - .5) * .9, 0., .999);
+  int i = int(floor(which * 4.)) + (warm > .55 ? 4 : 0);
+  vec3 p = PIGMENTS[i];
+  p *= l / max(.05, grey(p));
+  c = mix(c, p, (.10 + .32 * how * how) * much);
+  return c * (1. + tone * .22 * much);
+}
+
 void main() {
   float n = float(gl_InstanceID);
   vec2 uv = vec2(hash(vec2(n, seed)), hash(vec2(seed + 7.3, n + 3.1)));
@@ -58,38 +88,45 @@ void main() {
   vec2 from = clamp(uv - bent, .002, .998);
 
   float lod = log2(brush.x * float(textureSize(look, 0).y) * .5);
-  vec3 want = textureLod(look, from, max(0., lod - 1.)).rgb;
+  vec3 want = seenAs(textureLod(look, from, max(0., lod - 1.)).rgb);
   vec3 have = textureLod(seen, uv, max(0., lod - 1.)).rgb;
   float wrong = distance(want, have);
   float chance = hash(vec2(n + 1.7, seed + 2.9));
   bool lay = wrong > brush.z || chance < .012 * calm;
 
-  // Along the edges of things; in the open, with the weather.
-  vec2 px = vec2(2.5) / vec2(textureSize(look, 0));
-  float gx = grey(textureLod(look, from + vec2(px.x, 0), 1.5).rgb)
-           - grey(textureLod(look, from - vec2(px.x, 0), 1.5).rgb);
-  float gy = grey(textureLod(look, from + vec2(0, px.y), 1.5).rgb)
-           - grey(textureLod(look, from - vec2(0, px.y), 1.5).rgb);
-  float drift = (noise(uv * size * 2.6 + time * .03) - .5) * (1.6 + storm * 4.);
-  vec2 open = vec2(cos(drift), sin(drift));
+  // Round the forms of things. In the open the sky drifts, water lies flat
+  // and grass stands up.
+  vec2 px = vec2(5.) / vec2(textureSize(look, 0));
+  float gx = grey(textureLod(look, from + vec2(px.x, 0), 2.5).rgb)
+           - grey(textureLod(look, from - vec2(px.x, 0), 2.5).rgb);
+  float gy = grey(textureLod(look, from + vec2(0, px.y), 2.5).rgb)
+           - grey(textureLod(look, from - vec2(0, px.y), 2.5).rgb);
+  float drift = -.35 + (noise(uv * size * 2.2 + time * .03) - .5) * (2.2 + storm * 3.);
+  float loose = hash(vec2(n, 1.)) - .5;
+  float below = smoothstep(ground.x - .01, ground.x + .03, uv.y);
+  float turn = drift + loose * .7;
+  turn = mix(turn, loose * .35, below);
+  turn = mix(turn, -1.35 + loose * 1.5 + (noise(uv * 7.) - .5), below * ground.y);
+  vec2 open = vec2(cos(turn), sin(turn));
   vec2 along = vec2(-gy, gx);
   if (dot(along, open) < 0.) along = -along;
-  vec2 dir = normalize(open * .045 + along + bent * size * 2.);
-  dir = normalize(dir + (vec2(hash(vec2(n, 1.)), hash(vec2(n, 2.))) - .5) * .35);
+  vec2 dir = normalize(open * .1 + along + bent * size * 3.);
 
   float grow = .7 + .6 * hash(vec2(n, seed + 11.));
   vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.;
+  // A turn of the wrist: none of them is quite straight.
+  float bow = (hash(vec2(n, seed + 13.)) - .5) * .5 * brush.x * corner.x * corner.x;
   vec2 p = uv * size + dir * corner.x * brush.x * grow * .5
-         + vec2(-dir.y, dir.x) * corner.y * brush.y * grow;
+         + vec2(-dir.y, dir.x) * (corner.y * brush.y * grow + bow);
   gl_Position = lay ? vec4(p / size * 2. - 1., 0, 1) : vec4(2, 2, 2, 1);
   gl_Position.y *= -1.;
 
-  float warm = hash(vec2(n, seed + 21.)) - .5;
-  float tone = hash(vec2(n, seed + 31.)) - .5;
-  colour = want * (1. + tone * .16) + vec3(warm, warm * .2, -warm) * .05;
+  colour = broken(want, hash(vec2(n, seed + 21.)), hash(vec2(n, seed + 23.)),
+                  hash(vec2(n, seed + 31.)) - .5,
+                  mix(.62, 1., below) * (1. - .45 * smoothstep(.06, .3, length(along))));
   at = corner;
   id = hash(vec2(n, seed + 41.)) * 90.;
-  fade = smoothstep(brush.z * .5, brush.z * 2., wrong) * .4 + .55;
+  fade = smoothstep(brush.z * .5, brush.z * 2., wrong) * .25 + .72;
 }`;
 
 const STROKE = `#version 300 es
@@ -106,7 +143,7 @@ float bristle(float x) {
   return mix(hash(i), hash(i + 1.), f * f * (3. - 2. * f));
 }
 void main() {
-  float hair = bristle(at.y * 5. + id) * .65 + bristle(at.y * 13. + id * 3.) * .35;
+  float hair = bristle(at.y * 3. + id) * .65 + bristle(at.y * 8. + id * 3.) * .35;
   // Rounded where the brush comes down, ragged where it runs dry.
   float round = sqrt(max(0., 1. - pow(abs(at.x), 5.)));
   float edge = 1. - smoothstep(.62, 1., abs(at.y) / max(round, .01) + (hair - .5) * .4);
@@ -240,7 +277,7 @@ export class Painter {
     from: HTMLCanvasElement,
     news: { x: number; y: number; r: number }[],
     dt: number,
-    { time = 0, storm = 0, effort = 1 },
+    { time = 0, storm = 0, effort = 1, ground = [0.58, 0] },
   ) {
     const { gl, canvas } = this;
     this.frame++;
@@ -281,6 +318,7 @@ export class Painter {
     gl.uniform1f(at("time"), time);
     gl.uniform1f(at("storm"), storm);
     gl.uniform1f(at("calm"), Math.min(1, effort));
+    gl.uniform2f(at("ground"), ground[0], ground[1]);
     gl.uniform1i(at("newsCount"), Math.min(6, news.length));
     news
       .slice(0, 6)

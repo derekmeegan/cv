@@ -15,7 +15,7 @@ const READER = "claude-haiku-5-5";
 /** How many passages a day. Each is about 70 words, or half a minute. */
 const DAILY = Number(process.env.STREAM_DAILY_PASSAGES) || 1500;
 /** How many changes one visitor can make in ten minutes. */
-const MANY = 200;
+const MANY = 400;
 
 const client = open ? new Anthropic({ maxRetries: 1, timeout: 15_000 }) : null;
 

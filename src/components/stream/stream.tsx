@@ -1,81 +1,35 @@
 "use client";
 
 import * as React from "react";
-import {
-  ArrowDown,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Minus,
-  Pause,
-  Play,
-  Plus,
-  Undo2,
-} from "lucide-react";
+import { ArrowDown, Pause, Play, Undo2 } from "lucide-react";
 
-import type { Answer } from "@/lib/stream/fragments";
-import {
-  bare,
-  isMark,
-  lettersFor,
-  motifOf,
-  turnsOf,
-} from "@/lib/stream/lexicon";
-import { canGoBackTo } from "@/lib/stream/host";
+import { bare, isMark, motifOf } from "@/lib/stream/lexicon";
+import { wetSince } from "@/lib/stream/host";
 import { type Did, newId, type Op, type Word as Told } from "@/lib/stream/log";
-import {
-  type Grip,
-  GRIPS,
-  HEAVIEST,
-  sceneAt,
-  span,
-  type Token,
-} from "@/lib/stream/mind";
+import { HEAVIEST, sceneAt, type Token } from "@/lib/stream/mind";
 import { Painter } from "@/lib/stream/paint";
 import { alone, Room, together } from "@/lib/stream/room";
 import { settle } from "@/lib/stream/settle";
 import { Stage, type Touched } from "@/lib/stream/stage";
 import type { Ask } from "@/lib/stream/teller";
-import { Rambler, type Said, wordsOf } from "@/lib/stream/voice";
+import { wordsOf, write } from "@/lib/stream/voice";
 
-/** How far a word is dragged, in pixels, to turn once or to double. */
-const TURN_PX = 24;
-const WEIGH_PX = 110;
+import { type Draft, Sheet } from "./sheet";
+
 const UNDOS = 40;
+
+/** How long the typing has to stop before the picture takes it up, */
+const PAINT_MS = 350;
+/** and before everybody else gets it: nobody has to see half a word. */
+const SEND_MS = 1100;
 
 /** How long a change that somebody else made is pointed out. */
 const NOTICED_MS = 2600;
 /** How long a remark stays. */
 const REMARK_MS = 6000;
 
-interface Hold {
-  from: number;
-  to: number;
-  grip: Grip;
-  letter: number;
-  /** What was held, as it was, and everything else it could be. */
-  was: Token[];
-  options: Said[][];
-  turned: number;
-  /** The same as options, once they have been seen. */
-  settled: Told[][];
-  /** What it was made to weigh, if it was. */
-  weight: number | null;
-  /** What it is turned into was typed. */
-  typed: boolean;
-  id: string;
-}
-
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
-const heavy = (weight: number) =>
-  weight === 1
-    ? undefined
-    : {
-        fontWeight: Math.round(clamp(400 + (weight - 1) * 230, 200, 860)),
-        fontSize: `${clamp(1 + (weight - 1) * 0.22, 0.8, 1.45)}em`,
-      };
-
 /** Enough of a rub to do it again somewhere else: at most 30 parts of it. */
 function fewer(rubs: number[]) {
   const n = rubs.length / 4;
@@ -91,63 +45,6 @@ function fewer(rubs: number[]) {
   }
   return out;
 }
-
-/** Which letter of a word is under the pointer. */
-function letterAt(el: Element, x: number): number {
-  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-  const range = document.createRange();
-  let n = 0;
-  for (let node = walk.nextNode(); node; node = walk.nextNode())
-    for (let i = 0; i < (node.textContent ?? "").length; i++, n++) {
-      range.setStart(node, i);
-      range.setEnd(node, i + 1);
-      if (x <= range.getBoundingClientRect().right) return n;
-    }
-  return Math.max(0, n - 1);
-}
-
-const Word = React.memo(function Word(props: {
-  at: number;
-  text: string;
-  weight: number;
-  hand: boolean;
-  seen: boolean;
-  lit: boolean;
-  /** Somebody else has just done something to it. */
-  theirs: boolean;
-  held: boolean;
-  letter: number;
-  before?: string;
-  after?: string;
-}) {
-  const { at, text, weight, held, letter, before, after } = props;
-  const dial = before !== undefined;
-  return (
-    <span
-      data-i={at}
-      className={dial ? "str-word str-dial" : "str-word"}
-      data-seen={props.seen || undefined}
-      data-hand={props.hand || undefined}
-      data-lit={props.lit || undefined}
-      data-theirs={props.theirs || undefined}
-      data-held={held || undefined}
-      data-struck={weight === 0 || undefined}
-      data-before={before}
-      data-after={after}
-      style={heavy(weight)}
-    >
-      {held && letter >= 0 ? (
-        <>
-          {text.slice(0, letter)}
-          <mark>{text[letter]}</mark>
-          {text.slice(letter + 1)}
-        </>
-      ) : (
-        text
-      )}
-    </span>
-  );
-});
 
 /**
  * With `ask`, which is some other way to reach Claude, the page has a stream
@@ -172,25 +69,50 @@ export function Stream({ ask }: { ask?: Ask }) {
     gaze: -1,
     following: true,
     playing: true,
-    hold: null as Hold | null,
-    writing: false,
+    /** There is something that can still be changed. */
+    wet: false,
+    /** What is being typed, before the draft of it is sent. */
+    was: [] as Token[],
+    /** The word that the caret is in. */
+    at: null as string | null,
+    lit: undefined as string | undefined,
     seen: new Set<string>(),
   }).current;
   const room = React.useRef<Room>(null);
-  const rambler = React.useRef<Rambler>(null);
+  const old = React.useRef<HTMLSpanElement>(null);
+  const live = React.useRef<HTMLSpanElement>(null);
+  const sheet = React.useRef<Sheet>(null);
+  const timers = React.useRef({ paint: 0, send: 0 }).current;
   const stage = React.useRef<Stage>(null);
-  const [grip, setGrip] = React.useState<Grip>("word");
   const [over, setOver] = React.useState<
     (Touched & { px: number; py: number }) | null
   >(null);
   const [plant, setPlant] = React.useState<{ x: number; y: number } | null>(
     null,
   );
+  const remarked = React.useRef(0);
   const [remark, setRemark] = React.useState<string | null>(null);
-  const [draft, setDraft] = React.useState<string | null>(null);
-  it.writing = plant !== null || draft !== null;
+
+  const say = React.useCallback((why: string) => {
+    setRemark(why);
+    window.clearTimeout(remarked.current);
+    remarked.current = window.setTimeout(() => setRemark(null), REMARK_MS);
+  }, []);
 
   /* --- what is the case ----------------------------------------------------- */
+
+  /** Keeps to the last word, unless that would take the caret out of view. */
+  const keepUp = React.useCallback(() => {
+    const el = words.current;
+    if (!el || !it.following) return;
+    let by = el.scrollHeight - el.clientHeight - el.scrollTop;
+    const caret = sheet.current?.caretBox();
+    if (caret) {
+      const { top, height } = el.getBoundingClientRect();
+      by = Math.min(by, caret.top - top - height * 0.2);
+    }
+    if (by > 0) el.scrollTop += by;
+  }, [it]);
 
   const look = React.useCallback(
     (fresh?: string) => {
@@ -199,9 +121,14 @@ export function Stream({ ask }: { ask?: Ask }) {
       const scene = sceneAt(it.tokens, it.gaze);
       it.seen = new Set(scene.seen.map((s) => s.id));
       stage.current?.show(scene, fresh);
+      const since = wetSince(it.all, room.current?.now() ?? 0);
+      const wet = it.tokens.findIndex((t) => t.at >= since);
+      it.wet = wet >= 0;
+      sheet.current?.show(it.tokens, wet < 0 ? it.tokens.length : wet, it);
+      keepUp();
       redraw();
     },
-    [it],
+    [it, keepUp],
   );
 
   /** Works the words out again, after anything was done to them. */
@@ -219,26 +146,20 @@ export function Stream({ ask }: { ask?: Ask }) {
         const at = it.tokens.findIndex((t) => t.id === gaze);
         it.gaze = at >= 0 ? at : it.gaze + it.tokens.length - count;
       }
-      const { hold } = it;
-      if (hold) {
-        const op = room.current.doing;
-        const ids =
-          op?.k === "swap"
-            ? op.words.map((_, i) => `${op.id}.${i}`)
-            : hold.was.map((t) => t.id);
-        hold.from = it.tokens.findIndex((t) => t.id === ids[0]);
-        hold.to = it.tokens.findIndex((t) => t.id === ids[ids.length - 1]);
-        if (hold.from < 0 || hold.to < hold.from) {
-          // Somebody else has had it out of our hands.
-          it.hold = null;
-          room.current.doing = null;
-          setDraft(null);
-          return refold(fresh);
-        }
+      // Somebody else may have had what is being typed in out of our hands.
+      const op = room.current.doing;
+      const mine =
+        op?.k === "swap" ? op.words.map((_, i) => `${op.id}.${i}`) : [];
+      const ids = mine.length ? mine : (sheet.current?.draft?.ids ?? []);
+      if (ids.some((id) => !it.all.some((t) => t.id === id))) {
+        if (mine.length) room.current.doing = null;
+        sheet.current?.drop();
+        say("Somebody else got to that word first.");
+        return refold(fresh);
       }
       look(fresh);
     },
-    [it, look],
+    [it, look, say],
   );
 
   /** Does something, here at once and for everybody a moment later. */
@@ -252,174 +173,134 @@ export function Stream({ ask }: { ask?: Ask }) {
     [it, refold],
   );
 
-  const undo = React.useCallback(() => {
-    const of = it.past.pop();
-    if (!of) return;
-    it.hold = null;
-    room.current?.do({ k: "undo", id: newId(), of });
-    refold();
-  }, [it, refold]);
+  /* --- typing ---------------------------------------------------------------- */
 
-  /* --- holding words ---------------------------------------------------------- */
-
-  /** What has been done to what is held, as something to do. */
-  const deed = (hold: Hold): Op | null => {
-    const { was, options, turned, weight, typed, id } = hold;
-    const said = options[turned];
-    if (turned === 0) {
-      if (weight === null) return null;
-      const words = was
-        .filter((t) => !isMark(t.text))
-        .map((t) => [t.id, { weight }]);
-      return { k: "set", id, words: Object.fromEntries(words) };
+  /** Puts in what has been typed so far, for this page alone. */
+  const take = React.useCallback(() => {
+    window.clearTimeout(timers.paint);
+    const draft = sheet.current?.draft;
+    if (!draft || !room.current) return;
+    const { doing } = room.current;
+    const before = doing?.k === "swap" ? doing : null;
+    // What it stands for: the words that were there before any of this.
+    const was: Token[] = [];
+    for (const id of draft.ids)
+      if (!before || !id.startsWith(`${before.id}.`)) {
+        const token = it.all.find((t) => t.id === id);
+        if (token) was.push(token);
+      } else if (!was.includes(it.was[0])) was.push(...it.was);
+    if (!was.length) return;
+    it.was = was;
+    const said = wordsOf(draft.raw);
+    if (said.join(" ") === was.map((t) => t.text).join(" ")) {
+      room.current.doing = null;
+      sheet.current!.became(was.map((t) => t.id));
+      return refold();
     }
-    // Each thing it could be has a place to be in, found the first time.
-    const settled = (hold.settled[turned] ??= settle(
-      it.tokens.slice(0, hold.from),
-      said.map(({ text }) => ({ text, hand: true, ...(typed && { typed }) })),
-    ));
-    const old = was.find((t) => !isMark(t.text))?.weight || 1;
-    const words = settled.map((word) =>
-      isMark(word.text) ? word : { ...word, weight: weight ?? old },
-    );
-    if (words.length === was.length)
-      // (Where somebody put it, it stays.)
-      return {
-        ...{ k: "set", id },
-        words: Object.fromEntries(was.map((t, i) => [t.id, words[i]])),
-      };
-    const [from, to] = [was[0].id, was[was.length - 1].id];
-    return { k: "swap", id, from, to, words };
-  };
-
-  /** Shows the held words as they are after being turned or weighed. */
-  const reshape = (hold: Hold) => {
-    room.current!.doing = deed(hold);
-    refold();
-    const held = it.tokens.slice(hold.from, hold.to + 1);
-    look(held.find((t) => !isMark(t.text))?.id);
-  };
-
-  /** Lets go, and lets everybody know if anything was done. */
-  const letGo = () => {
-    const hold = it.hold;
-    if (!hold) return;
-    const op = room.current!.doing;
-    const now = it.tokens.slice(hold.from, hold.to + 1);
-    it.hold = null;
-    room.current!.doing = null;
-    setDraft(null);
-    const text = (list: Token[]) =>
-      list
-        .filter((t) => !isMark(t.text))
-        .map((t) => t.text)
-        .join(" ");
-    const weigh = (list: Token[]) =>
-      list.find((t) => !isMark(t.text))?.weight ?? 1;
-    const [a, b] = [weigh(hold.was), weigh(now)];
-    const turned = text(now) !== text(hold.was);
-    if (!op || (!turned && a === b)) return refold();
-    const kind: Answer =
-      b === 0 ? "erase" : turned ? "change" : b > a ? "grow" : "shrink";
-    change({ ...op, did: [kind, text(now)] } as Op);
-  };
-
-  const pickUp = (at: number, by: Grip, letter = 0) => {
-    const id = it.tokens[at]?.id;
-    letGo();
-    const { tokens } = it;
-    // (Letting go may have moved it along.)
-    at = tokens.findIndex((t) => t.id === id);
-    if (at < 0 || isMark(tokens[at].text)) return null;
-    const { from, to } = span(tokens, at, by);
-    const was = tokens.slice(from, to + 1);
-    const one = tokens[at];
-    const spot = clamp(letter, 0, one.text.length - 1);
-    const options: Said[][] =
-      by === "letter"
-        ? lettersFor(one.text, spot).map((text) => [{ text }])
-        : by === "word"
-          ? turnsOf(one.text, one.turns).map((text) => [{ text }])
-          : [was];
-    it.hold = {
-      ...{
-        from,
-        to,
-        was,
-        options,
-        turned: 0,
-        settled: [],
-        weight: null,
-        typed: false,
-      },
-      ...{ grip: by, id: newId() },
-      letter: by === "letter" ? spot : -1,
+    // A word that was there already is still that word, where it was.
+    const known: Told[] = [...(before?.words ?? []), ...was];
+    const words = said.map((text): Told => {
+      const i = known.findIndex((w) => w.text === text);
+      if (i < 0) return { text, hand: true };
+      const [{ weight, place, home, hand }] = known.splice(i, 1);
+      return { text, weight, place, home, hand };
+    });
+    const id = before?.id ?? newId();
+    const at = it.all.findIndex((t) => t.id === draft.ids[0]);
+    room.current.doing = {
+      ...{ k: "swap", id, from: was[0].id, to: was[was.length - 1].id },
+      words: settle(it.all.slice(0, at), words),
     };
-    redraw();
-    return it.hold;
-  };
+    sheet.current!.became(words.map((_, i) => `${id}.${i}`));
+    const old = new Set(was.map((t) => t.text));
+    const fresh = said.findIndex((text) => !old.has(text) && !isMark(text));
+    refold(fresh < 0 ? undefined : `${id}.${fresh}`);
+  }, [it, refold, timers]);
 
-  const turn = (by: number) => {
-    const hold = it.hold;
-    if (!hold || !by) return;
-    const many = hold.grip === "phrase" || hold.grip === "sentence";
-    let to = hold.turned + by;
-    if (many) {
-      to = Math.max(0, to);
-      const mark = hold.was[hold.was.length - 1];
-      rambler.current ??= new Rambler();
-      while (hold.options.length <= to)
-        hold.options.push([
-          ...rambler.current.instead(
-            hold.was.map((t) => t.text),
-            it.tokens.slice(0, hold.from).map((t) => t.text),
-          ),
-          ...(isMark(mark.text) ? [{ text: mark.text }] : []),
-        ]);
-    } else {
-      const n = hold.options.length;
-      to = ((to % n) + n) % n;
+  /** Lets everybody have it. */
+  const send = React.useCallback(() => {
+    window.clearTimeout(timers.send);
+    take();
+    const op = room.current?.doing;
+    if (op?.k !== "swap" || !sheet.current?.draft) return;
+    room.current!.doing = null;
+    const texts = (list: { text: string }[]) =>
+      list.map((w) => w.text).filter((text) => !isMark(text));
+    const [had, has] = [texts(it.was), texts(op.words)];
+    const gone = had.filter((text) => !has.includes(text));
+    const did: Did = has.some((text) => !had.includes(text))
+      ? ["change", write(has)]
+      : ["erase", write(gone.length ? gone : had)];
+    sheet.current.settle();
+    change({ ...op, did });
+  }, [it, change, take, timers]);
+
+  const typed = React.useCallback(
+    ({ raw }: Draft) => {
+      room.current?.stir();
+      window.clearTimeout(timers.paint);
+      window.clearTimeout(timers.send);
+      // The end of a word is as good as a pause.
+      if (/[\s.,;:?!]$/.test(raw)) take();
+      else timers.paint = window.setTimeout(take, PAINT_MS);
+      timers.send = window.setTimeout(send, SEND_MS);
+    },
+    [take, send, timers],
+  );
+
+  const undo = React.useCallback(() => {
+    if (sheet.current?.draft && room.current) {
+      // It has not gone anywhere yet.
+      window.clearTimeout(timers.paint);
+      window.clearTimeout(timers.send);
+      const { doing } = room.current;
+      room.current.doing = null;
+      sheet.current.drop();
+      if (doing) return refold();
     }
-    hold.turned = to;
-    reshape(hold);
-  };
+    const of = it.past.pop();
+    if (of) room.current?.do({ k: "undo", id: newId(), of });
+    refold();
+  }, [it, refold, timers]);
 
-  const weigh = (how: (w: number) => number) => {
-    const hold = it.hold;
-    if (!hold) return;
-    const is = it.tokens
-      .slice(hold.from, hold.to + 1)
-      .find((t) => !isMark(t.text));
-    hold.weight = how(is?.weight ?? 1);
-    reshape(hold);
-  };
+  /* The words themselves are not React's: see sheet.ts. */
+  React.useEffect(() => {
+    const paper = new Sheet(old.current!, live.current!, {
+      typed,
+      undo,
+      left: send,
+      at: (id) => {
+        it.at = id;
+        redraw();
+      },
+      no: say,
+    });
+    sheet.current = paper;
+    return () => {
+      paper.close();
+      sheet.current = null;
+    };
+  }, [it, typed, undo, send, say]);
 
-  const rewrite = (text: string) => {
-    const hold = it.hold;
-    setDraft(null);
-    if (!hold) return;
-    const said = wordsOf(text);
-    if (!said.length) return weigh(() => 0);
-    const ending = hold.was[hold.was.length - 1].text;
-    if (isMark(ending) && !isMark(said[said.length - 1])) said.push(ending);
-    hold.options.push(said.map((t) => ({ text: t, hand: true })));
-    hold.turned = hold.options.length - 1;
-    // A word or two may be meant as a thing. A whole sentence is only talk.
-    hold.typed = said.filter((w) => !isMark(w)).length < 3;
-    reshape(hold);
-    letGo();
-    words.current?.focus({ preventScroll: true });
-  };
-
-  /** Forgets everything after what is held, and carries on from there. */
+  /** Forgets everything after the caret, and carries on from there. */
   const goOn = () => {
-    const at = it.hold?.to ?? -1;
-    letGo();
-    const after = it.tokens[at]?.id;
+    send();
+    const after = it.at && it.tokens.some((t) => t.id === it.at) && it.at;
     if (!after) return;
+    live.current?.blur();
     it.following = true;
     play(true);
     change({ k: "cut", id: newId(), after });
+  };
+
+  const onWords = (event: React.MouseEvent) => {
+    room.current?.stir();
+    const el = event.target as Element;
+    if (live.current!.contains(el)) return;
+    if (el.closest(".str-old .str-word"))
+      say("Those have set. The dark ones can still be changed.");
+    // Below the last word is the end of it.
+    else if (!sheet.current?.focused && it.wet) sheet.current?.end();
   };
 
   /** Stopping it only stops it here. Everybody else is somewhere else. */
@@ -432,128 +313,6 @@ export function Stream({ ask }: { ask?: Ask }) {
   };
 
   const stir = () => room.current?.stir();
-
-  /** A drag that began on a word: up and down turns it, sideways weighs it. */
-  const onWordDown = (event: React.PointerEvent) => {
-    stir();
-    const el = (event.target as Element).closest?.("[data-i]");
-    if (event.button !== 0 || (event.target as Element).closest("input"))
-      return;
-    if (!el) return letGo();
-    const at = Number(el.getAttribute("data-i"));
-    const already = it.hold && at >= it.hold.from && at <= it.hold.to;
-    // A finger on a loose word may only want to scroll. It picks the word up
-    // by tapping it (onWordTap), and drags it after that.
-    if (event.pointerType !== "mouse" && !already) return;
-    const sameLetter =
-      grip !== "letter" || it.hold?.letter === letterAt(el, event.clientX);
-    if (!already || !sameLetter) pickUp(at, grip, letterAt(el, event.clientX));
-    if (!it.hold) return;
-    event.preventDefault();
-    words.current?.focus({ preventScroll: true });
-
-    const [x0, y0] = [event.clientX, event.clientY];
-    const weights = it.hold.was.map((t) => t.weight);
-    const start = weights.find((w) => w !== 1) ?? weights[0];
-    let way: "turn" | "weigh" | null = null;
-    let turned = 0;
-    const move = (e: PointerEvent) => {
-      const [dx, dy] = [e.clientX - x0, e.clientY - y0];
-      if (!way && Math.hypot(dx, dy) > 6)
-        way = Math.abs(dy) > Math.abs(dx) ? "turn" : "weigh";
-      if (way === "turn") {
-        const to = Math.round(dy / TURN_PX);
-        turn(to - turned);
-        turned = to;
-      } else if (way === "weigh") {
-        const w = clamp(start + dx / WEIGH_PX, 0, HEAVIEST);
-        weigh(() => (w < 0.15 ? 0 : w));
-      }
-    };
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      window.removeEventListener("pointercancel", up);
-      if (way) letGo();
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-    window.addEventListener("pointercancel", up);
-  };
-
-  const onWordTap = (event: React.MouseEvent) => {
-    const el = (event.target as Element).closest?.("[data-i]");
-    if (!el || it.hold || it.writing) return;
-    // (A mouse has had its say by now: this is a finger.)
-    if ((event.nativeEvent as PointerEvent).pointerType === "mouse") return;
-    pickUp(
-      Number(el.getAttribute("data-i")),
-      grip,
-      letterAt(el, event.clientX),
-    );
-  };
-
-  const regrip = (to: Grip) => {
-    setGrip(to);
-    const hold = it.hold;
-    if (hold) pickUp(hold.from, to, Math.max(0, hold.letter));
-  };
-
-  const onKey = (event: React.KeyboardEvent) => {
-    if (event.target instanceof HTMLInputElement) return;
-    stir();
-    const { key } = event;
-    if ((event.metaKey || event.ctrlKey) && key === "z") {
-      event.preventDefault();
-      return undo();
-    }
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
-    const hold = it.hold;
-    const used = () => event.preventDefault();
-    const step = (by: 1 | -1) => {
-      if (!hold) return;
-      if (hold.grip === "letter") {
-        const to = hold.letter + by;
-        if (to >= 0 && to < it.tokens[hold.from].text.length)
-          return pickUp(hold.from, "letter", to);
-      }
-      let at = by > 0 ? hold.to + 1 : hold.from - 1;
-      while (it.tokens[at] && isMark(it.tokens[at].text)) at += by;
-      if (it.tokens[at]) pickUp(at, hold.grip, by > 0 ? 0 : 99);
-    };
-    if (!hold) {
-      if (key === " ") {
-        used();
-        play(!it.playing);
-      } else if (key.startsWith("Arrow") || key === "Enter") {
-        used();
-        let at = it.gaze;
-        while (it.tokens[at] && isMark(it.tokens[at].text)) at--;
-        pickUp(at, grip);
-      }
-      return;
-    }
-    if (key === "Escape") letGo();
-    else if (key === "ArrowUp") turn(-1);
-    else if (key === "ArrowDown") turn(1);
-    else if (key === "ArrowLeft") step(-1);
-    else if (key === "ArrowRight") step(1);
-    else if (key === "Backspace" || key === "Delete") {
-      weigh(() => 0);
-      letGo();
-    } else if (key === "Enter") setDraft(heldText());
-    else if (/^[\p{L}\p{N}]$/u.test(key)) setDraft(key);
-    else return;
-    used();
-  };
-
-  const heldText = () => {
-    const hold = it.hold;
-    if (!hold) return "";
-    return it.tokens
-      .slice(hold.from, hold.to + 1)
-      .reduce((s, t) => s + (isMark(t.text) || !s ? "" : " ") + t.text, "");
-  };
 
   /* --- touching the picture ---------------------------------------------------- */
 
@@ -597,7 +356,7 @@ export function Stream({ ask }: { ask?: Ask }) {
     if (event.button !== 0 || !stage.current) return;
     stir();
     event.preventDefault();
-    letGo();
+    live.current?.blur();
     setPlant(null);
     const at = spotOf(event);
     const thing = stage.current.at(at.x, at.y);
@@ -640,14 +399,9 @@ export function Stream({ ask }: { ask?: Ask }) {
       if (e.type === "pointercancel") return;
       if (went <= 5) {
         // Only a touch: on a thing it finds the word, on nothing it asks for one.
-        const i = thing ? it.tokens.findIndex((t) => t.id === thing.id) : -1;
-        if (carried && i >= 0) {
-          pickUp(i, "word");
-          setGrip("word");
-          words.current
-            ?.querySelector(`[data-i="${i}"]`)
-            ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-          words.current?.focus({ preventScroll: true });
+        if (carried) {
+          if (!sheet.current?.select(carried.id))
+            say("The word for that has set. It can still be moved.");
         } else setPlant({ x: at.x, y: at.y });
         return;
       }
@@ -680,6 +434,10 @@ export function Stream({ ask }: { ask?: Ask }) {
     const at = spotOf(event);
     const thing = stage.current?.at(at.x, at.y) ?? null;
     setOver(thing && { ...thing, px: at.px, py: at.py });
+    if (it.lit !== thing?.id) {
+      it.lit = thing?.id;
+      look();
+    }
   };
 
   const planted = (text: string) => {
@@ -725,7 +483,7 @@ export function Stream({ ask }: { ask?: Ask }) {
     };
     const wheel = (event: WheelEvent) => {
       event.preventDefault();
-      if (it.hold || !stage.current || !room.current) return;
+      if (sheet.current?.draft || !stage.current || !room.current) return;
       const box = el.getBoundingClientRect();
       const thing =
         now?.thing ??
@@ -768,14 +526,16 @@ export function Stream({ ask }: { ask?: Ask }) {
       plain = el.getContext("2d");
     }
     let notice = 0;
-    const live = (room.current = new Room(
+    const here = (room.current = new Room(
       ask ? alone(ask) : together,
       (theirs) => {
         const ids = theirs.flatMap((op) =>
           op.k === "set"
             ? Object.keys(op.words)
             : op.k === "swap" || op.k === "put"
-              ? op.words.map((_, i) => `${op.id}.${i}`)
+              ? op.words.flatMap((w, i) =>
+                  w.hand === false ? [] : [`${op.id}.${i}`],
+                )
               : [],
         );
         if (ids.length) {
@@ -783,7 +543,7 @@ export function Stream({ ask }: { ask?: Ask }) {
           window.clearTimeout(notice);
           notice = window.setTimeout(() => {
             it.theirs = new Set();
-            redraw();
+            look();
           }, NOTICED_MS);
         }
         for (const op of theirs)
@@ -797,14 +557,11 @@ export function Stream({ ask }: { ask?: Ask }) {
           }
         refold(ids[0]);
       },
-      (why) => {
-        setRemark(why);
-        window.setTimeout(() => setRemark(null), REMARK_MS);
-      },
+      say,
     ));
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       // Something to look at, all the same.
-      it.playing = live.playing = false;
+      it.playing = here.playing = false;
       it.stopped = Infinity;
     }
 
@@ -834,7 +591,7 @@ export function Stream({ ask }: { ask?: Ask }) {
 
       if (it.playing) {
         // It does not wait for whoever is holding a word: it is everybody's.
-        const by = live.now();
+        const by = here.now();
         let to = it.tokens.length;
         while (it.all[to] && it.all[to].at <= by) to++;
         if (to > it.tokens.length) {
@@ -857,20 +614,37 @@ export function Stream({ ask }: { ask?: Ask }) {
       cancelAnimationFrame(frame);
       watch.disconnect();
       window.clearTimeout(notice);
-      live.close();
+      here.close();
       painter.current = null;
     };
-  }, [it, look, refold, ask]);
+  }, [it, look, refold, say, ask]);
 
-  /* Keeps up with the last word, unless somebody has scrolled back. */
-  React.useLayoutEffect(() => {
-    const el = words.current;
-    if (el && it.following && !it.hold) el.scrollTop = el.scrollHeight;
-  });
+  /* The keyboard of a phone covers the page and says nothing of it. */
+  React.useEffect(() => {
+    const view = window.visualViewport;
+    const page = words.current!.closest<HTMLElement>(".str-page");
+    if (!view || !page) return;
+    const fit = () => {
+      const keys =
+        view.scale < 1.05 &&
+        !!sheet.current?.focused &&
+        view.height < document.documentElement.clientHeight - 120;
+      page.style.height = keys ? `${view.height}px` : "";
+      page.toggleAttribute("data-keys", keys);
+      if (keys) window.scrollTo(0, 0);
+      keepUp();
+    };
+    view.addEventListener("resize", fit);
+    const el = live.current!;
+    el.addEventListener("blur", fit);
+    return () => {
+      view.removeEventListener("resize", fit);
+      el.removeEventListener("blur", fit);
+    };
+  }, [keepUp]);
 
   const onScroll = () => {
     const el = words.current!;
-    if (it.hold) return;
     const end = el.scrollHeight - el.clientHeight - el.scrollTop;
     const following = end < 30;
     if (following && it.following) return;
@@ -878,179 +652,93 @@ export function Stream({ ask }: { ask?: Ask }) {
     if (!following) {
       // The picture is of the last word that is still in view.
       const bottom = el.getBoundingClientRect().bottom - 20;
-      const all = el.querySelectorAll("[data-i]");
+      const all = el.querySelectorAll<HTMLElement>("[data-id]");
       let [lo, hi] = [0, all.length - 1];
       while (lo < hi) {
         const mid = (lo + hi + 1) >> 1;
         if (all[mid].getBoundingClientRect().top < bottom) lo = mid;
         else hi = mid - 1;
       }
-      it.gaze = Number(all[lo]?.getAttribute("data-i") ?? it.gaze);
+      const id = all[lo]?.dataset.id;
+      const at = it.tokens.findIndex((t) => t.id === id);
+      if (at >= 0) it.gaze = at;
     }
     look();
   };
 
   /* --- all of it -------------------------------------------------------------------- */
 
-  const { tokens, hold, playing } = it;
-  const single = hold && (hold.grip === "word" || hold.grip === "letter");
-  const option = (by: number) => {
-    if (!hold || !single) return undefined;
-    const n = hold.options.length;
-    return hold.options[(hold.turned + by + n) % n][0].text;
-  };
+  const { tokens, playing } = it;
+  /** So that a button does not take the caret away. */
+  const stay = (event: React.PointerEvent) => event.preventDefault();
 
   return (
     <div className="str-piece">
-      <div className="str-side" onKeyDown={onKey}>
+      <div className="str-side">
         <div
           ref={words}
           className="str-words"
-          role="group"
-          tabIndex={0}
-          aria-label="The stream. Arrow keys take hold of a word: up and down turn it, left and right move along, typing replaces it, Backspace strikes it out, Escape lets go. Space stops and starts the stream."
-          onPointerDown={onWordDown}
-          onClick={onWordTap}
+          onClick={onWords}
           onScroll={onScroll}
         >
           <div className="str-flow">
             <p>
-              {tokens.map((t, i) => {
-                const held = !!hold && i >= hold.from && i <= hold.to;
-                if (held && draft !== null)
-                  return i === hold.from ? (
-                    <input
-                      key="rewrite"
-                      className="str-rewrite"
-                      aria-label="Say this instead"
-                      autoFocus
-                      value={draft}
-                      maxLength={300}
-                      onChange={(e) => setDraft(e.target.value)}
-                      onBlur={() => draft !== null && rewrite(draft)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") rewrite(draft);
-                        if (e.key === "Escape") setDraft(null);
-                      }}
-                    />
-                  ) : null;
-                if (isMark(t.text)) return <span key={t.id}>{t.text}</span>;
-                return (
-                  <React.Fragment key={t.id}>
-                    {i > 0 ? " " : null}
-                    <Word
-                      at={i}
-                      text={t.text}
-                      weight={t.weight}
-                      hand={t.hand}
-                      seen={it.seen.has(t.id)}
-                      lit={over?.id === t.id}
-                      theirs={it.theirs.has(t.id)}
-                      held={held}
-                      letter={held ? hold.letter : -1}
-                      before={held ? option(-1) : undefined}
-                      after={held ? option(1) : undefined}
-                    />
-                  </React.Fragment>
-                );
-              })}
-              {playing && !hold ? <span className="str-caret" /> : null}
+              <span ref={old} className="str-old" />
+              <span
+                ref={live}
+                className="str-live"
+                role="textbox"
+                aria-multiline="true"
+                aria-label="The stream. Type into it anywhere."
+                autoCapitalize="none"
+                spellCheck={false}
+                enterKeyHint="done"
+              />
+              {playing ? <span className="str-caret" /> : null}
             </p>
           </div>
         </div>
 
-        <div className="str-tools">
-          {hold ? (
-            <>
-              <button onClick={() => turn(-1)} aria-label="Turn it back">
-                <ChevronUp className="size-4" />
-              </button>
-              <button onClick={() => turn(1)} aria-label="Turn it on">
-                <ChevronDown className="size-4" />
-              </button>
-              <button
-                onClick={() => weigh((w) => clamp(w - 0.4, 0.3, HEAVIEST))}
-                aria-label="Make it matter less"
-              >
-                <Minus className="size-4" />
-              </button>
-              <button
-                onClick={() => weigh((w) => clamp(w + 0.4, 0.3, HEAVIEST))}
-                aria-label="Make it matter more"
-              >
-                <Plus className="size-4" />
-              </button>
-              <button onClick={() => setDraft(heldText())}>Rewrite</button>
-              <button
-                onClick={() => {
-                  weigh((w) => (w ? 0 : 1));
-                  letGo();
-                }}
-              >
-                {tokens[hold.from]?.weight === 0 ? "Bring back" : "Strike out"}
-              </button>
-              {canGoBackTo(tokens[hold.to], room.current?.log ?? []) ? (
-                <button onClick={goOn}>Go on from here</button>
-              ) : null}
-              <button onClick={letGo} aria-label="Let go">
-                <Check className="size-4" />
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                onClick={() => {
-                  stir();
-                  play(!playing);
-                }}
-                aria-label={playing ? "Stop the stream" : "Start the stream"}
-              >
-                {playing ? (
-                  <Pause className="size-4" />
-                ) : (
-                  <Play className="size-4" />
-                )}
-              </button>
-              <span
-                className="str-grips"
-                role="group"
-                aria-label="Take hold of"
-              >
-                {GRIPS.map((g) => (
-                  <button
-                    key={g}
-                    aria-pressed={grip === g}
-                    onClick={() => regrip(g)}
-                  >
-                    {g[0].toUpperCase() + g.slice(1)}
-                  </button>
-                ))}
-              </span>
-              <button
-                onClick={undo}
-                disabled={!it.past.length}
-                aria-label="Undo"
-              >
-                <Undo2 className="size-4" />
-              </button>
-              {it.following ? null : (
-                <button
-                  onClick={() => {
-                    it.following = true;
-                    look();
-                  }}
-                >
-                  <ArrowDown className="size-4" /> Now
-                </button>
-              )}
-            </>
+        <div className="str-tools" onPointerDown={stay}>
+          <button
+            onClick={() => {
+              stir();
+              play(!playing);
+            }}
+          >
+            {playing ? (
+              <Pause className="size-4" />
+            ) : (
+              <Play className="size-4" />
+            )}
+            {playing ? "Pause" : "Play"}
+          </button>
+          <button onClick={undo} disabled={!it.past.length}>
+            <Undo2 className="size-4" /> Undo
+          </button>
+          {it.at ? (
+            <button onClick={goOn}>Go on from here</button>
+          ) : it.following ? null : (
+            <button
+              onClick={() => {
+                it.following = true;
+                look();
+              }}
+            >
+              <ArrowDown className="size-4" /> Now
+            </button>
           )}
-          <p className="str-hint">
-            {remark
-              ? remark
-              : hold
-                ? "Drag it up or down to turn it into something else, sideways to make it matter more or less. Or just type."
-                : `${room.current?.byItself ? "" : "Everybody here has this one stream, and sees what you do to it. "}Take hold of any word, or anything in the picture. Touch an empty part of the picture to put something there.`}
+          <p className="str-hint" role="status">
+            {remark ??
+              (it.at
+                ? "Type, and it is painted. “Go on from here” drops what comes after and carries on from your words."
+                : !it.wet
+                  ? "All of this has set. Press Play to catch up."
+                  : `Touch the dark words and type. The pale ones have set.${
+                      room.current?.byItself
+                        ? ""
+                        : " Everybody here has this one stream."
+                    }`)}
           </p>
         </div>
       </div>
@@ -1068,7 +756,11 @@ export function Stream({ ask }: { ask?: Ask }) {
           data-over={over?.thing || undefined}
           onPointerDown={onPictureDown}
           onPointerMove={onPictureOver}
-          onPointerLeave={() => setOver(null)}
+          onPointerLeave={() => {
+            setOver(null);
+            it.lit = undefined;
+            look();
+          }}
         />
         {over && !plant ? (
           <span className="str-label" style={{ left: over.px, top: over.py }}>

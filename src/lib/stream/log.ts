@@ -11,7 +11,6 @@ import type { Spot, Token } from "./mind";
  */
 export interface Word {
   text: string;
-  turns?: string[];
   hand?: boolean;
   typed?: boolean;
   weight?: number;
@@ -93,10 +92,9 @@ export function recent(entries: Entry[]): Entry[] {
 
 /* --- what it all comes to ------------------------------------------------------- */
 
-const token = (word: Word, id: string, phrase: string, at: number): Token => ({
-  ...{ id, phrase, at },
+const token = (word: Word, id: string, at: number): Token => ({
+  ...{ id, at },
   text: word.text,
-  turns: word.turns ?? [],
   weight: word.weight ?? 1,
   hand: word.hand ?? false,
   typed: word.typed ?? false,
@@ -117,13 +115,11 @@ export function fold(ops: Op[]): Token[] {
       while (tokens.length && tokens[tokens.length - 1].at >= op.at)
         tokens.pop();
       let { at } = op;
-      let phrase = 0;
       op.words.forEach((word, i) => {
         // Two stops in a row, or one before anything was said, is a slip.
         const last = tokens[tokens.length - 1];
         if (isMark(word.text) && (!last || isMark(last.text))) return;
-        tokens.push(token(word, `${op.id}.${i}`, `${op.id}/${phrase}`, at));
-        if (isMark(word.text)) phrase++;
+        tokens.push(token(word, `${op.id}.${i}`, at));
         at += lasts(word.text);
       });
     } else if (op.k === "set") {
@@ -133,21 +129,19 @@ export function fold(ops: Op[]): Token[] {
     } else if (op.k === "swap") {
       const [from, to] = [find(op.from), find(op.to)];
       if (from < 0 || to < from) continue;
-      const { at, phrase } = tokens[from];
-      const words = op.words.map((word, i) =>
-        token(word, `${op.id}.${i}`, phrase, at),
-      );
+      const { at } = tokens[from];
+      const words = op.words.map((word, i) => token(word, `${op.id}.${i}`, at));
       tokens = [...tokens.slice(0, from), ...words, ...tokens.slice(to + 1)];
     } else if (op.k === "put") {
       let i = tokens.length;
       while (i > 0 && tokens[i - 1].at > op.at) i--;
       const comma = (id: string) =>
-        token({ text: "," }, `${op.id}.${id}`, op.id, op.at);
+        token({ text: "," }, `${op.id}.${id}`, op.at);
       const [before, after] = [tokens[i - 1], tokens[i]];
       tokens = [
         ...tokens.slice(0, i),
         ...(before && !isMark(before.text) ? [comma("a")] : []),
-        ...op.words.map((w, n) => token(w, `${op.id}.${n}`, op.id, op.at)),
+        ...op.words.map((w, n) => token(w, `${op.id}.${n}`, op.at)),
         ...(after && !isMark(after.text) ? [comma("b")] : []),
         ...tokens.slice(i),
       ];

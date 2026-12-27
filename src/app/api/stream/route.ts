@@ -63,7 +63,9 @@ export async function POST(request: Request) {
     return Response.json(news, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof No)
-      return no({ bad: 400, unfit: 422, full: 429 }[error.why]);
+      return no(
+        { bad: 400, gone: 409, late: 410, unfit: 422, full: 429 }[error.why],
+      );
     console.error("The stream could not be changed:", error);
     return no(503);
   }

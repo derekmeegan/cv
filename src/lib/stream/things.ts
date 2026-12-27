@@ -110,7 +110,7 @@ function legs(b: Brush, colour: string, xs: number[], top: number, w: number) {
 
 export const MODELS: Record<Thing, Model> = {
   sun: {
-    size: 0.2,
+    size: 0.115,
     wide: 1,
     stands: false,
     depth: 0,
@@ -120,13 +120,13 @@ export const MODELS: Record<Thing, Model> = {
       [0.52, 0.5],
     ],
     draw: ({ c, dark }) => {
-      glow(c, "255,214,130", 0, 0, 2.2, 0.75);
-      oval(c, dark > 0.5 ? "#f0703c" : "#ffe08a", 0, 0, 0.5);
-      oval(c, dark > 0.5 ? "#ff9d56" : "#fff6cf", -0.06, -0.06, 0.34);
+      glow(c, "255,196,130", 0, 0, 5, 0.6);
+      oval(c, dark > 0.3 ? "#ee5c34" : "#ffc858", 0, 0, 0.5);
+      oval(c, dark > 0.3 ? "#ff7c44" : "#fff0b8", -0.05, -0.05, 0.36);
     },
   },
   moon: {
-    size: 0.17,
+    size: 0.115,
     wide: 1,
     stands: false,
     depth: 0,
@@ -136,11 +136,9 @@ export const MODELS: Record<Thing, Model> = {
       [0.5, 0.32],
     ],
     draw: ({ c }) => {
-      glow(c, "214,224,255", 0, 0, 2, 0.6);
-      oval(c, "#f4efd9", 0, 0, 0.5);
-      oval(c, "#d9d3bd", 0.14, 0.08, 0.13);
-      oval(c, "#dcd6c1", -0.16, -0.12, 0.09);
-      oval(c, "#d5cfba", -0.06, 0.24, 0.07);
+      glow(c, "206,220,240", 0, 0, 4.5, 0.55);
+      oval(c, "#f6efd2", 0, 0, 0.5);
+      oval(c, "#e6dcb8", 0.12, 0.08, 0.2);
     },
   },
   stars: {
@@ -153,10 +151,10 @@ export const MODELS: Record<Thing, Model> = {
       [0.4, 0.22],
     ],
     draw: ({ c, t }) => {
-      for (let i = 0; i < 26; i++) {
+      for (let i = 0; i < 17; i++) {
         const x = (scatter(i) - 0.5) * 1.9;
         const y = (scatter(i, 2) - 0.5) * 0.95;
-        const r = 0.012 + scatter(i, 3) * 0.02;
+        const r = 0.012 + scatter(i, 3) * 0.013;
         const on = 0.7 + 0.3 * Math.sin(t * 1.5 + i * 3);
         glow(c, "255,240,190", x, y, r * 4.5, 0.7 * on);
         oval(c, "#fff8dc", x, y, r * on);
@@ -427,18 +425,19 @@ export const MODELS: Record<Thing, Model> = {
       poly(c, bark, -0.06, 0.02, -0.03, -0.5, 0.03, -0.5, 0.07, 0.02);
       line(c, bark, 0.035, 0, -0.35, -0.1, -0.5, -0.2, -0.58);
       line(c, bark, 0.03, 0, -0.42, 0.1, -0.52, 0.18, -0.62);
-      for (const [fill, dx, dy, k] of [
-        [lit("#1f4030"), 0.03, 0.04, 1],
-        [lit("#3d7040"), 0, 0, 0.9],
-        [lit("#86a848"), -0.05, -0.06, 0.55],
-      ] as const)
-        for (const [x, y, r] of [
-          [-0.2, -0.58, 0.17],
-          [0.19, -0.6, 0.18],
-          [0, -0.78, 0.21],
-          [-0.02, -0.58, 0.18],
-        ])
-          oval(c, fill, x + dx + sway * -y * 2, y + dy, r * k);
+      // Leaves: dark ones first, the ones in the sun last, and the sky
+      // showing through where there are none.
+      const greens = ["#38565c", "#3f6b48", "#6a9150", "#a9b858", "#e0cf7c"];
+      for (let i = 0; i < 64; i++) {
+        const a = scatter(i, 5) * 6.283;
+        const r = Math.sqrt(scatter(i, 6)) * (0.25 + 0.06 * Math.sin(a * 3));
+        const [x, y] = [Math.cos(a) * r * 1.2, -0.68 + Math.sin(a) * r];
+        const sunny =
+          (i / 64) * 2.6 + (-x * 2 - (y + 0.68) * 3) + scatter(i, 7);
+        const fill = greens[Math.max(0, Math.min(4, Math.floor(sunny)))];
+        const size = 0.035 + scatter(i, 8) * 0.05;
+        oval(c, lit(fill), x + sway * -y * 2, y, size * 1.3, size, a);
+      }
     },
   },
   boat: {
@@ -542,18 +541,19 @@ export const MODELS: Record<Thing, Model> = {
       legs(b, lit("#23222c"), [-0.05, 0.06], -0.34, 0.075);
       poly(
         c,
-        lit("#7d3040"),
-        ...[-0.1 + sway, -0.8, 0.1 + sway, -0.8, 0.19, -0.26, -0.18, -0.26],
+        lit("#e6dfe4"),
+        ...[-0.1 + sway, -0.8, 0.1 + sway, -0.8, 0.21, -0.08, -0.2, -0.08],
       );
       poly(
         c,
-        lit("#4f1f30"),
-        ...[0.03 + sway, -0.8, 0.1 + sway, -0.8, 0.19, -0.26, 0.06, -0.26],
+        lit("#9a9cc4"),
+        ...[0.03 + sway, -0.8, 0.1 + sway, -0.8, 0.21, -0.08, 0.05, -0.08],
       );
-      line(c, lit("#7d3040"), 0.06, -0.09, -0.74, -0.2, -0.6, -0.14, -0.43);
-      line(c, lit("#4f1f30"), 0.06, 0.1, -0.74, 0.2, -0.6, 0.16, -0.43);
+      line(c, lit("#e6dfe4"), 0.06, -0.09, -0.74, -0.2, -0.6, -0.14, -0.43);
+      line(c, lit("#9a9cc4"), 0.06, 0.1, -0.74, 0.2, -0.6, 0.16, -0.43);
       oval(c, lit("#e0b08c"), sway, -0.89, 0.075, 0.09);
-      oval(c, lit("#2c1f1c"), sway + 0.01, -0.95, 0.09, 0.06);
+      oval(c, lit("#d8b068"), sway, -0.95, 0.13, 0.045);
+      oval(c, lit("#c4574a"), sway, -0.97, 0.075, 0.045);
     },
   },
   horse: {
@@ -718,7 +718,7 @@ export const MODELS: Record<Thing, Model> = {
       c.rotate(Math.sin(t * 0.6) * 0.14);
       line(c, lit("#2a2422"), 0.03, 0, -0.45, 0, 0.42);
       line(c, lit("#2a2422"), 0.035, 0, 0.4, 0.01, 0.52, 0.1, 0.44);
-      const reds = ["#c22f3a", "#e14a48", "#a02434", "#d63c40"];
+      const reds = ["#4d7a4e", "#8aa862", "#3d6656", "#6d9a58"];
       reds.forEach((red, i) => {
         const x = -0.5 + i * 0.25;
         c.fillStyle = lit(red);

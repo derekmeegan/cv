@@ -84,7 +84,8 @@ export function settle(before: Token[], words: Word[]): Word[] {
         .filter(([other, o]) => other !== key && n - o.n < FADED)
         .map(([other, o]) => [other, o.at]),
     );
-    const home = was && n - was.n < REACH ? was.at : spot(key, others);
+    const home =
+      word.home ?? (was && n - was.n < REACH ? was.at : spot(key, others));
     there.set(key, { at: word.place ?? home, n });
     return { ...word, home };
   });

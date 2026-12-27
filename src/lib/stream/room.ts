@@ -12,10 +12,20 @@ export interface Way {
   act(op: Op, since: string): Promise<News>;
 }
 
+const NOS: Record<number, No["why"]> = {
+  ...{ 400: "bad", 409: "gone", 410: "late", 422: "unfit", 429: "full" },
+};
+const REMARKS: Record<No["why"], string> = {
+  bad: "That did not get through.",
+  gone: "Somebody else got to that word first.",
+  late: "That was too long ago to change now.",
+  unfit: "Not that, please. Everybody sees this.",
+  full: "That is a lot at once. Give it a few minutes.",
+};
+
 async function heard(answer: Response): Promise<News> {
-  if (answer.status === 422) throw new No("unfit");
-  if (answer.status === 429) throw new No("full");
-  if (answer.status === 400) throw new No("bad");
+  const why = NOS[answer.status];
+  if (why) throw new No(why);
   if (!answer.ok) throw new Error(`${answer.status}`);
   return answer.json();
 }
@@ -205,13 +215,7 @@ export class Room {
         tries = 0;
         this.pending = this.pending.filter((o) => o !== op);
         this.onNews([]);
-        this.onNo(
-          why === "unfit"
-            ? "Not that, please. Everybody sees this."
-            : why === "full"
-              ? "That is a lot at once. Give it a few minutes."
-              : "That did not get through.",
-        );
+        this.onNo(REMARKS[why ?? "bad"]);
       }
     }
     this.sending = false;

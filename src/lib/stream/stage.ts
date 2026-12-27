@@ -24,10 +24,10 @@ const css = (c: RGB, a = 1) =>
 
 /** Midnight, dawn, noon, dusk: the sky from the top down, and the light. */
 const HOURS = [
-  { sky: ["#0c1230", "#1f2f66", "#4c5c9c"], light: "#7484c8", sea: "#16285a" },
-  { sky: ["#5c7eb4", "#dfa3a6", "#fbdca8"], light: "#ffe2cc", sea: "#6f8fae" },
-  { sky: ["#3c7cc4", "#86b8e0", "#dcebe8"], light: "#fffdf2", sea: "#2f76a4" },
-  { sky: ["#3b2d6c", "#c6556a", "#f9a548"], light: "#ffc198", sea: "#5a4678" },
+  { sky: ["#1c2a5e", "#34508f", "#6f8fb4"], light: "#8a9cd2", sea: "#2a4a80" },
+  { sky: ["#7f9cc0", "#d9adb0", "#f6d3a6"], light: "#ffe4cc", sea: "#7d9fae" },
+  { sky: ["#5b92cc", "#97bfe0", "#dfe6da"], light: "#fff9e6", sea: "#4d8cab" },
+  { sky: ["#6a6ba6", "#cf8088", "#f5b068"], light: "#ffcfa6", sea: "#7a7298" },
 ].map((h) => ({ sky: h.sky.map(rgb), light: rgb(h.light), sea: rgb(h.sea) }));
 
 const STORMY: RGB = [70, 82, 98];
@@ -77,6 +77,8 @@ export class Stage {
   private hours = [0.05, 0.1, 0.75, 0.1];
   storm = 0;
   private tint = { rgb: [128, 128, 128] as RGB, amount: 0 };
+  /** How much the air takes from the colour of what is being drawn. */
+  private air = 0;
   private now = 0;
   private t = Math.random() * 100;
   /** The thing in someone's hand goes where the hand goes, at once. */
@@ -220,6 +222,11 @@ export class Stage {
     while (this.news[0]?.until < this.now) this.news.shift();
   }
 
+  /** Where the ground begins, and how much of it is grass. */
+  get ground() {
+    return [HORIZON, this.amount("field")];
+  }
+
   private amount(place: Place) {
     const here = this.actors.get(place)?.here ?? 0;
     return here * here * (3 - 2 * here);
@@ -258,13 +265,15 @@ export class Stage {
       gloom,
     );
     const dark = Math.min(1, this.hours[0] * 1.2 + this.hours[3] * 0.45);
+    // There is air between here and everything else, and it has a colour.
     const lit = (hex: string, bright = 1) => {
       const v = rgb(hex);
-      return css([
+      const near: RGB = [
         (v[0] * light[0] * bright) / 255,
         (v[1] * light[1] * bright) / 255,
         (v[2] * light[2] * bright) / 255,
-      ]);
+      ];
+      return css(mix(near, sky[1], this.air));
     };
     const ground = (hex: string, k = 0.3) => {
       const v = rgb(hex);
@@ -295,22 +304,28 @@ export class Stage {
       HORIZON,
     );
     c.fillRect(0, 0, W, H);
-    for (let i = 0; i < 9; i++) {
-      const y = (0.05 + rand(i) * 0.48) * H;
-      const x = ((rand(i, 2) * 1.6 + t * (0.004 + storm * 0.03)) % 1.6) - 0.3;
-      const tone = mix(sky[i % 3], i % 2 ? light : sky[2], 0.3);
-      c.fillStyle = css(tone, 0.28 + storm * 0.2);
-      c.beginPath();
-      c.ellipse(
-        x * W,
-        y,
-        W * (0.16 + rand(i, 3) * 0.2),
-        H * 0.022,
-        -0.05,
-        0,
-        7,
-      );
-      c.fill();
+    // Heaps of broken cloud, lit from above and violet underneath.
+    const cloudy = 0.5 + storm * 0.4 - this.hours[0] * 0.3;
+    const under = mix(sky[1], [128, 118, 160], 0.35);
+    const over = mix(light, [255, 250, 240], 0.45);
+    for (let i = 0; i < 11; i++) {
+      const y = 0.06 + rand(i, 21) * 0.4;
+      const drift = t * (0.003 + storm * 0.02) * (1.3 - y);
+      const x = ((rand(i, 22) * 1.5 + drift) % 1.5) - 0.25;
+      const wide = (0.07 + rand(i, 23) * 0.1) * (1.4 - y);
+      for (let k = 0; k < 9; k++) {
+        const up = k > 3;
+        c.fillStyle = css(up ? over : under, cloudy * (up ? 0.75 : 0.6));
+        c.beginPath();
+        c.ellipse(
+          (x + (rand(i * 9 + k, 24) - 0.5) * 2 * wide) * W,
+          (y + (rand(i * 9 + k, 25) - (up ? 0.9 : 0.2)) * 0.045) * H,
+          (0.02 + rand(i * 9 + k, 26) * 0.045) * W,
+          (0.008 + rand(i * 9 + k, 27) * 0.014) * H,
+          ...([-0.12, 0, 7] as const),
+        );
+        c.fill();
+      }
     }
     this.things(brush, 0);
 
@@ -345,18 +360,39 @@ export class Stage {
       }
 
     // Ground. Never nothing: the bare plain takes its colour from the sky.
-    const plain = mix(ground("#a39a78", 0.35), sky[2], 0.2);
+    const plain = mix(ground("#a8a878", 0.3), sky[2], 0.2);
     c.fillStyle = down(
       [
         [0, plain],
-        [1, mix(plain, [30, 34, 40], 0.4)],
+        [1, mix(plain, [70, 78, 110], 0.45)],
       ],
       HORIZON,
       1,
     );
     c.fillRect(0, horizon, W, H - horizon);
 
+    // Trees a long way off, all one blue-green.
     const city = this.amount("city");
+    const far = 1 - Math.max(city, mountain * 0.6, this.amount("room"));
+    if (far > 0)
+      for (let i = 0; i < 44; i++) {
+        const x = i / 43;
+        const sea = this.amount("sea");
+        // Across the water there is only a headland, on one side.
+        const high = 0.03 + rand(i, 31) * 0.03 + 0.018 * Math.sin(x * 9);
+        const there = far * (1 - sea * Math.min(1, 0.45 + x * 0.9));
+        c.fillStyle = css(
+          mix(ground(i % 3 ? "#4f7a6c" : "#6d7fa0", 0.45), sky[2], 0.12),
+          Math.min(1, there * 1.3),
+        );
+        c.beginPath();
+        c.ellipse(
+          ...([x * W, horizon, W * 0.026, H * high * there] as const),
+          ...([0, 0, 7] as const),
+        );
+        c.fill();
+      }
+
     if (city > 0)
       for (let i = 0; i < 26; i++) {
         const row = i % 2;
@@ -365,9 +401,7 @@ export class Stage {
         const tall =
           (0.09 + rand(i, 6) ** 2 * 0.27) * H * city * (row ? 0.8 : 1);
         const base = horizon + H * 0.03;
-        c.fillStyle = css(
-          ground(row ? "#4d5268" : "#7f7f92", row ? 0.12 : 0.4),
-        );
+        c.fillStyle = css(ground(row ? "#4a5080" : "#7c80a8", row ? 0.1 : 0.4));
         c.fillRect(x, base - tall, w, tall);
         c.fillStyle = css(mix(light, sky[1], 0.4), 0.5);
         c.fillRect(x, base - tall, w * 0.2, tall);
@@ -395,19 +429,30 @@ export class Stage {
         [
           [0, mix(sea, sky[2], 0.55)],
           [0.3, sea],
-          [1, mix(sea, [8, 16, 34], 0.45)],
+          [1, mix(sea, [34, 58, 92], 0.5)],
         ],
         HORIZON,
         1,
       );
       c.fillRect(0, horizon, W, H - horizon);
+      // The sky and the far side, upside down.
+      c.save();
+      c.globalAlpha = seaHere * 0.42;
+      c.translate(0, horizon * 2);
+      c.scale(1, -1);
+      c.drawImage(
+        this.canvas,
+        ...([0, 0, W, horizon, 0, horizon - (H - horizon), W] as const),
+        H - horizon,
+      );
+      c.restore();
       for (let i = 0; i < 26; i++) {
         const near = (i + ((t * (0.12 + storm * 0.2)) % 1)) / 26;
         const y = horizon + near ** 1.6 * (H - horizon);
         const high = (0.002 + near * 0.012) * H * (1 + storm * 3);
         c.strokeStyle = css(
-          i % 3 ? mix(sea, light, 0.3) : mix(sea, [10, 20, 44], 0.5),
-          0.75,
+          i % 3 ? mix(sea, light, 0.4) : mix(sea, [40, 72, 96], 0.6),
+          0.6,
         );
         c.lineWidth = 1 + near * 5;
         c.beginPath();
@@ -429,19 +474,19 @@ export class Stage {
       for (const key of ["moon", "sun"]) {
         const a = this.actors.get(key);
         if (!a || a.y > HORIZON) continue;
-        for (let i = 0; i < 16; i++) {
-          const near = i / 16;
-          const w = (0.02 + near * 0.06) * W * a.scale;
+        for (let i = 0; i < 22; i++) {
+          const near = i / 22;
+          const w = (0.03 + near * 0.05) * W * a.scale;
           const x = a.x * W + Math.sin(t * 1.4 + i * 1.9) * w * 0.6;
           c.fillStyle =
             key === "moon"
               ? `rgba(240,240,220,${0.75 * a.here})`
-              : `rgba(255,214,130,${0.8 * a.here})`;
+              : `rgba(255,158,84,${0.95 * a.here})`;
           c.fillRect(
             x - w / 2,
             horizon + near * (H - horizon),
             w,
-            2 + near * 4,
+            3 + near * 4,
           );
         }
       }
@@ -468,26 +513,34 @@ export class Stage {
       return top;
     };
     if (field > 0) {
-      const top = land(field, "#5f8a34", "#c9b45a", 1);
-      for (let i = 0; i < 150; i++) {
-        const near = rand(i, 9);
-        const y = (top + 0.02 + near * (1 - top)) * H;
+      const top = land(field, "#6b9040", "#c8bd72", 1);
+      // Patches of light and of shadow, then grass, then poppies.
+      for (let i = 0; i < 260; i++) {
+        const near = rand(i, 9) ** 1.3;
+        const y = (top + 0.015 + near * (1 - top)) * H;
         const x = rand(i, 10) * W;
-        const h = (0.012 + near * 0.05) * H;
+        const h = (0.01 + near * 0.045) * H;
+        const flower = i > 205;
         const lean = Math.sin(t * 1.3 + x * 0.02) * h * (0.25 + storm);
-        c.strokeStyle = css(ground(i % 3 ? "#e0c65c" : "#7ba23f", 0));
-        c.lineWidth = 1 + near * 2.4;
+        const which = flower
+          ? rand(i, 28) < 0.75
+            ? "#dc5038"
+            : "#f3e6c8"
+          : ["#e2cf74", "#87ab48", "#4f8156", "#7d7fae", "#a9bd5c"][i % 5];
+        c.fillStyle = css(ground(which, 0.05), flower ? 1 : 0.65);
         c.beginPath();
-        c.moveTo(x, y);
-        c.lineTo(x + lean, y - h);
-        c.stroke();
+        c.ellipse(
+          ...([x + lean, y - h / 2, h * (flower ? 0.3 : 0.75)] as const),
+          ...([h * (flower ? 0.22 : 0.4), 0, 0, 7] as const),
+        );
+        c.fill();
       }
     }
-    if (snow > 0) land(snow, "#f4f6fb", "#d5e0f0", 3);
+    if (snow > 0) land(snow, "#f3f1f6", "#c9d3ea", 3);
     if (road > 0) {
       const top = seaHere > 0.2 ? shore : HORIZON;
       c.globalAlpha = road;
-      c.fillStyle = css(ground("#cbb394", 0.1));
+      c.fillStyle = css(ground("#e2cdb4", 0.05));
       c.beginPath();
       const middle = (k: number) =>
         0.5 + Math.sin(k * 3.4) * 0.12 * (1 - k * 0.6);
@@ -512,16 +565,22 @@ export class Stage {
         const h = (0.17 + rand(i, 12) * 0.13) * H * forest * (row ? 1 : 1.2);
         const y = (base + row * 0.035) * H;
         const sway = Math.sin(t + i) * storm * 6;
-        const tone = ground(row ? "#24503a" : "#4d7a5c", row ? 0 : 0.35);
-        for (const [fill, dx] of [
-          [css(tone), 0],
-          [css(mix(tone, light, 0.28)), -0.3],
-        ] as const) {
-          c.fillStyle = fill;
+        const tone = ground(row ? "#34604a" : "#5f8a78", row ? 0.06 : 0.4);
+        const shade = mix(tone, [62, 74, 128], 0.4);
+        const sun = mix(tone, [232, 214, 120], 0.42);
+        c.fillStyle = css(shade);
+        c.fillRect(x - h * 0.02, y - h * 0.4, h * 0.04, h * 0.42);
+        for (let k = 0; k < 13; k++) {
+          // Poplars: tall, narrow, and never still.
+          const at = rand(i * 13 + k, 32);
+          const w = h * (0.05 + 0.1 * Math.sin(Math.min(1, at + 0.2) * 3));
+          c.fillStyle = css(k % 3 ? (k % 3 > 1 ? sun : tone) : shade);
           c.beginPath();
-          c.moveTo(x + sway, y - h);
-          c.lineTo(x + h * 0.27 * (dx ? 0 : 1), y);
-          c.lineTo(x - h * 0.27, y);
+          c.ellipse(
+            x + sway * at + (rand(i * 13 + k, 33) - 0.55) * w * 1.6,
+            y - h * (0.16 + at * 0.86),
+            ...([w * 0.7, w * 0.85, 0, 0, 7] as const),
+          );
           c.fill();
         }
       }
@@ -613,8 +672,35 @@ export class Stage {
     const here = [...this.actors.values()]
       .filter((a) => (a.motif ? a.model?.depth === depth : depth === 2))
       .sort((a, b) => Number(!a.motif) - Number(!b.motif) || a.y - b.y);
+    this.air = [0.05, 0.24, 0.1][depth];
+    const wet = this.amount("sea");
+    const light = this.actors.get("sun") ?? this.actors.get("moon");
     for (const a of here) {
       const come = Math.min(1, a.here * 1.5);
+      if (a.model?.stands && a.y > HORIZON) {
+        const s = a.model.size * unit * a.scale;
+        const [x, y] = [a.x * W, a.y * H];
+        const afloat = wet * (a.key === "boat" || a.y < 0.77 ? 1 : 0.2);
+        // Standing on the water it is in it as well, broken and longer.
+        if (afloat > 0.05) {
+          c.save();
+          c.globalAlpha = come * 0.5 * afloat;
+          c.translate(x, y);
+          c.scale(s, -s * 0.8);
+          a.model.draw(brush);
+          c.restore();
+        }
+        // On land it has a shadow, away from the light, and it is not black.
+        const side = light ? Math.sign(a.x - light.x) || 1 : 1;
+        c.fillStyle = `rgba(74,72,132,${0.42 * come * (1 - afloat)})`;
+        c.beginPath();
+        c.ellipse(
+          x + side * s * a.model.wide * 0.35,
+          y,
+          ...([s * a.model.wide * 0.62, s * 0.06, 0, 0, 7] as const),
+        );
+        c.fill();
+      }
       c.save();
       c.globalAlpha = come;
       c.translate(a.x * W, a.y * H);
@@ -635,6 +721,7 @@ export class Stage {
       }
       c.restore();
     }
+    this.air = 0;
     if (depth === 0 && brush.dark > 0.5)
       glow(c, "120,140,220", W / 2, HORIZON * H, W * 0.6, 0.1 * brush.dark);
   }

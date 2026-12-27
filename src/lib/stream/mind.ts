@@ -12,9 +12,6 @@ import { bare, isMark, isThing, moodOf, motifOf, type Motif } from "./lexicon";
 export interface Token {
   id: string;
   text: string;
-  turns: string[];
-  /** Words that were said in one breath share one. */
-  phrase: string;
   /** 1 as it was said, more if made to matter, 0 if struck out. */
   weight: number;
   /** It came of a hand, not of the stream. */
@@ -35,28 +32,6 @@ export interface Spot {
 }
 
 export const HEAVIEST = 3;
-
-/* --- how much is held ------------------------------------------------------ */
-
-export const GRIPS = ["letter", "word", "phrase", "sentence"] as const;
-export type Grip = (typeof GRIPS)[number];
-
-/** The first and last word of whatever is held at `at`. */
-export function span(tokens: Token[], at: number, grip: Grip) {
-  let from = at;
-  let to = at;
-  if (grip === "phrase") {
-    const same = (i: number) =>
-      tokens[i]?.phrase === tokens[at].phrase && !isMark(tokens[i].text);
-    while (same(from - 1)) from--;
-    while (same(to + 1)) to++;
-  } else if (grip === "sentence") {
-    const stops = (i: number) => /[.?!]$/.test(tokens[i].text);
-    while (from > 0 && !stops(from - 1)) from--;
-    while (to < tokens.length - 1 && !stops(to)) to++;
-  }
-  return { from, to };
-}
 
 /* --- what the words add up to ---------------------------------------------- */
 

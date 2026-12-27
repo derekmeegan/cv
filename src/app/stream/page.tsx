@@ -9,7 +9,7 @@ import "@/components/stream/stream.css";
 export const metadata: Metadata = {
   title: `Stream | ${PROFILE.name}`,
   description:
-    "A stream of words that does not end, and a painting of whatever it is saying. Take hold of either one and the other changes.",
+    "A stream of words that does not end, and a painting of whatever it is saying. Type into the words and the painting changes.",
 };
 
 export default function StreamPage() {
