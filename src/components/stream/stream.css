@@ -1,0 +1,319 @@
+/* ==========================================================================
+   /stream — words that do not end on the left, a painting of them on the
+   right. This is how they look; the hands are in stream.tsx.
+   ========================================================================== */
+
+.str-page {
+  --ink: #1d1d1f;
+  --soft: #6e6e73;
+  --line: rgba(0, 0, 0, 0.14);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+}
+
+.str-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* On a phone the painting is above and the words run up to it. */
+.str-piece {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) minmax(0, 1.1fr) / minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px 16px max(12px, env(safe-area-inset-bottom));
+  color: var(--ink);
+}
+
+.str-picture {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.str-picture canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.str-picture canvas[data-over] {
+  cursor: grab;
+}
+
+.str-picture canvas[data-carrying] {
+  cursor: grabbing;
+}
+
+/* The word for what is under the pointer. */
+.str-label {
+  position: absolute;
+  z-index: 1;
+  padding: 1px 8px 2px;
+  background: #fff;
+  font-size: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(14px, 18px);
+}
+
+.str-plant {
+  position: absolute;
+  z-index: 2;
+  width: 190px;
+  padding: 5px 10px;
+  outline: 2px solid var(--ink);
+  background: #fff;
+  font-size: 17px;
+}
+
+/* --- the words ------------------------------------------------------------- */
+
+.str-side {
+  order: 2;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.str-words {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  outline: none;
+  scrollbar-width: none;
+  mask-image: linear-gradient(transparent, #000 22%);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.str-flow {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.str-flow p {
+  margin: 0;
+  padding: 1.4em 0.5em 1.2em 0;
+  font-size: clamp(21px, 2.05vw, 31px);
+  line-height: 1.5;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+.str-word {
+  /* so a word that has grown does not push the lines apart */
+  line-height: 1;
+  cursor: grab;
+  border-radius: 2px;
+  transition:
+    font-weight 0.25s,
+    color 0.4s;
+  animation: str-say 0.5s ease-out;
+}
+
+@keyframes str-say {
+  from {
+    opacity: 0;
+  }
+}
+
+/* It is in the painting at the moment. */
+.str-word[data-seen] {
+  color: var(--ink);
+}
+
+/* It came of somebody's hand. */
+.str-word[data-hand] {
+  font-style: italic;
+}
+
+.str-word[data-struck] {
+  text-decoration: line-through 0.09em;
+  opacity: 0.55;
+}
+
+.str-word:hover,
+.str-word[data-lit] {
+  color: var(--ink);
+  background: #ece9e2;
+}
+
+.str-word[data-held] {
+  background: var(--ink);
+  color: #fff;
+  opacity: 1;
+  touch-action: none;
+  cursor: move;
+  transition: none;
+}
+
+.str-word mark {
+  background: #fff;
+  color: var(--ink);
+}
+
+/* What it would be if it were turned one further, either way. */
+.str-dial {
+  position: relative;
+}
+
+.str-dial::before,
+.str-dial::after {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  padding: 0 0.35em;
+  font-size: 0.72em;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.5;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--soft);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.str-dial::before {
+  content: attr(data-before);
+  bottom: 100%;
+}
+
+.str-dial::after {
+  content: attr(data-after);
+  top: 100%;
+}
+
+.str-rewrite {
+  width: 100%;
+  padding: 0.1em 0.3em;
+  outline: 2px solid var(--ink);
+  font: inherit;
+  color: var(--ink);
+}
+
+.str-caret {
+  display: inline-block;
+  width: 0.09em;
+  height: 1em;
+  margin-left: 0.18em;
+  vertical-align: -0.14em;
+  background: var(--ink);
+  animation: str-blink 1.1s steps(2, jump-none) infinite;
+}
+
+@keyframes str-blink {
+  to {
+    opacity: 0;
+  }
+}
+
+/* --- what can be done -------------------------------------------------------- */
+
+.str-tools {
+  flex: none;
+  min-height: 84px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.str-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  background: #fff;
+  white-space: nowrap;
+}
+
+.str-tools button:hover {
+  background: #f4f2ee;
+}
+
+.str-tools button:disabled {
+  opacity: 0.4;
+}
+
+.str-page :is(button, canvas):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.str-words:focus-visible {
+  box-shadow: inset 2px 0 0 var(--ink);
+}
+
+.str-grips {
+  display: inline-flex;
+}
+
+.str-tools .str-grips button {
+  border-radius: 0;
+  margin-left: -1px;
+}
+
+.str-tools .str-grips button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.str-tools .str-grips button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.str-tools button[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.str-hint {
+  flex-basis: 100%;
+  margin: 0;
+  line-height: 1.4;
+}
+
+@media (min-width: 900px) {
+  .str-piece {
+    grid-template: minmax(0, 1fr) / minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(32px, 4vw, 72px);
+    padding: clamp(20px, 2.4vw, 36px) clamp(24px, 4vw, 64px)
+      clamp(24px, 3vw, 48px);
+  }
+
+  .str-side {
+    order: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .str-word,
+  .str-caret {
+    animation: none;
+    transition: none;
+  }
+}

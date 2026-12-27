@@ -222,3 +222,38 @@ steadier camera.
 `pnpm fledge:film` makes a video of it from the dev server: a shorter way
 through the same world, in one shot that never leaves the one bird. See the top
 of `scripts/fledge/film.mjs`; where it flies is in `take.mjs`, beside it.
+
+## Stream
+
+`/stream` is a stream of words that does not end and, beside it, a painting of
+whatever it is saying. They are one thing: the picture is worked out from the
+words, so changing either changes the other. Nothing links to it yet.
+
+What a hand can do to the words, a letter, a word, a phrase or a sentence at a
+time: drag up or down to turn it into something else, sideways to make it
+matter more or less, type over it, strike it out, or go on from there and
+forget the rest. Scrolling back brings back the picture as it was. And to the
+picture: move a thing, scroll over it to make it more or less, throw it off
+the edge, smear the paint, or press an empty part and say what goes there. A
+word it has no picture for, it paints as the word. Whatever is done, the
+stream takes up in its next thought.
+
+It is all in `src/lib/stream`:
+
+- `lexicon.ts` is where to start: which words paint which things, and which
+  change the hour, the weather or the colour. A new word is one more on a line.
+- `mind.ts` is the words, and `sceneAt`, which turns them into a scene. Weight
+  and place are kept on each word; the picture remembers nothing by itself.
+- `things.ts` and `stage.ts` draw what the painter looks at, small and plain,
+  and `paint.ts` copies it in strokes, on a canvas that is never wiped. It
+  lays paint only where the canvas is wrong. (WebGL2, and no image model.)
+- `voice.ts` is who is talking: Claude, or, when Claude cannot be reached or
+  nobody has touched anything for ten minutes, lines from `fragments.ts`.
+- `brief.ts` is what Claude is told, and `writer.ts` asks it, on the server.
+
+Claude (Sonnet 5.6) needs `ANTHROPIC_API_KEY` in the environment. There are
+limits on how much it says: `STREAM_DAILY_PASSAGES` for everybody together
+(1500 if it is not set; a passage is about 70 words) and 90 for one visitor in
+ten minutes. They are counted in the same Redis as the leaderboard. Without
+one each server counts for itself, which is only rough, so put a spending
+limit on the key as well.
