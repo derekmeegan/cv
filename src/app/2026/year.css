@@ -1,0 +1,1719 @@
+/* ==========================================================================
+   /2026 — a year, and how long we had waited for it.
+
+   There are two layouts. With room beside it, a picture has the right of the
+   window, all the way to the edges, and the words are on the sky to the left.
+   Without, it has the top, and the words come up over it. Where it is, and how
+   much of it shows, is worked out here and only here (--pic-w, --show): the
+   photographs are put there, and the flock looks to see where that is.
+
+   All of it works before any script has run, and without one. Once the flock
+   is flying ([data-live]) there is one sky behind everything, instead of each
+   thing having its own, and the photographs make way for the birds.
+   ========================================================================== */
+
+.yr {
+  /* from the edge of the window to the words */
+  --margin: clamp(20px, 5.4vw, 44px);
+  /* how much of the window a picture has, above the words */
+  --show: min(125vw, 62vh);
+  --show: min(125vw, 62svh);
+  --pic-w: 100vw;
+  --window: 100vh;
+  --window: 100svh;
+  /* how long a wait is */
+  --wait: var(--window);
+  --foot: calc(52px + env(safe-area-inset-bottom));
+  position: relative;
+  font-size: 17px;
+  line-height: 1.58;
+  /* nothing in it may make the window wider */
+  overflow-x: clip;
+}
+
+/* (What is behind the line along the bottom is not to be tabbed to there.) */
+html:has(.yr) {
+  scroll-padding-bottom: 84px;
+}
+
+/* A tablet, upright: a picture as wide as this would be mostly cut off, so it
+   has sky on both sides of it. */
+@media (min-width: 600px) {
+  .yr {
+    --pic-w: min(100vw, calc(var(--show) * 0.94));
+    --margin: max(44px, calc((100vw - 600px) / 2));
+    font-size: 18px;
+  }
+}
+
+@media (min-aspect-ratio: 4/3) and (min-width: 560px) {
+  .yr {
+    --margin: max(
+      clamp(24px, 6.6vw, 168px),
+      calc(env(safe-area-inset-left) + 16px)
+    );
+    --show: 100vh;
+    --pic-w: min(max(80vh, 44vw), 96vh, 60vw);
+    font-size: 17px;
+  }
+}
+
+@media (min-aspect-ratio: 4/3) and (min-width: 1900px) {
+  .yr {
+    font-size: 20px;
+  }
+}
+
+/* Whatever has a sky of its own has it as variables, along with the colors
+   words can be on it (see lib/year/ink.ts). */
+.yr-open,
+.yr-thing,
+.yr-days,
+.yr-turn,
+.yr-end,
+.yr-lot,
+.yr-rest,
+.yr-foot,
+.yr-contents {
+  color: rgb(var(--ink));
+}
+
+.yr a {
+  color: inherit;
+}
+
+.yr :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 1px;
+}
+
+/* (All of a window of it: where the arrow keys have got to.) */
+.yr [data-beat]:focus {
+  outline: none;
+}
+
+/* (As wide as the window already: these are not to be made any larger.) */
+.yr :is(.yr-title h1, .yr-long, .yr-turn h2, .yr-far) {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.yr-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- where the flock flies ----------------------------------------------- */
+
+.yr-stage {
+  position: fixed;
+  inset: 0 0 auto;
+  /* As tall as the window ever gets. An address bar that comes and goes as you
+     scroll must not make it any other size, or it would have to be redrawn. */
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.yr-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Where pictures are shown. Only for looking up. */
+.yr-view {
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--pic-w) / 2);
+  width: var(--pic-w);
+  height: var(--show);
+  visibility: hidden;
+}
+
+/* --- the opening --------------------------------------------------------- */
+
+.yr-open {
+  position: relative;
+  z-index: 1;
+  min-height: var(--window);
+  display: grid;
+  grid-template: auto minmax(150px, 1fr) auto / minmax(0, 1fr);
+  background: linear-gradient(rgb(var(--top)), rgb(var(--low)));
+}
+
+.yr-nav {
+  position: relative;
+}
+
+/* What the words leave of the window. The photograph of the flock has all of it:
+   as wide as a phone and a bit over, or as tall as there is room for. */
+.yr-air {
+  position: relative;
+  grid-row: 2;
+  container-type: size;
+  pointer-events: none;
+  /* It is ink on white; and there is a sky. */
+  mix-blend-mode: multiply;
+}
+
+.yr-first {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(106vw, 100vh);
+  width: min(106cqw, 162cqh);
+  max-width: none;
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+
+.yr[data-live] :is(.yr-first, .yr-alone) {
+  visibility: hidden;
+}
+
+.yr-title {
+  position: relative;
+  grid-row: 3;
+  padding: 0 var(--margin) calc(var(--foot) + 8px);
+}
+
+.yr-title h1 {
+  font-size: clamp(76px, 25vw, 260px);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 0.86;
+  margin: 0 0 0.16em -0.05em;
+}
+
+.yr-lede {
+  max-width: 26em;
+  font-size: 19px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.yr-lede + .yr-lede {
+  margin-top: 0.7em;
+}
+
+/* The smallest of phones: the way to the film should be on the first of it. */
+@media (max-width: 350px) {
+  .yr-open {
+    grid-template-rows: auto minmax(104px, 1fr) auto;
+  }
+
+  .yr-lede {
+    font-size: 17px;
+    line-height: 1.36;
+  }
+}
+
+.yr-lede a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgb(var(--soft));
+  text-underline-offset: 0.2em;
+}
+
+.yr-lede a:hover {
+  text-decoration-color: currentColor;
+}
+
+.yr-doors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 min(28px, 5vw);
+  margin-top: 10px;
+}
+
+/* (Both of them on one line, or the second is behind the bar.) */
+@media (max-width: 380px) {
+  .yr-doors {
+    font-size: 0.93em;
+  }
+}
+
+.yr-doors > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+/* As wide as its words, so that the flock knows how much to keep clear of. */
+.yr-clear {
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* --- the wait ------------------------------------------------------------ */
+
+.yr-thing {
+  position: relative;
+  z-index: 1;
+  background: rgb(var(--sky));
+}
+
+.yr-wait,
+.yr-turn,
+.yr-end {
+  position: relative;
+  min-height: var(--wait);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 88px var(--margin) calc(var(--foot) + 5vh);
+}
+
+.yr-long,
+.yr-turn h2 {
+  font-size: clamp(60px, 20.5vw, 240px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.88;
+  margin: 0 0 0.22em -0.045em;
+  text-wrap: balance;
+}
+
+/* (Most of the days to come are on two lines, and one of them is a December.) */
+.yr-long {
+  line-height: 0.95;
+}
+
+:where(h3).yr-long {
+  font-size: clamp(60px, 19.4vw, 240px);
+}
+
+.yr-long a {
+  text-decoration: none;
+}
+
+.yr-before {
+  max-width: 21em;
+  font-size: 21px;
+  line-height: 1.34;
+  text-wrap: pretty;
+}
+
+.yr-few {
+  margin-top: 0.9em;
+  max-width: 32em;
+  font-size: 15px;
+  line-height: 1.45;
+  color: rgb(var(--soft));
+}
+
+.yr-left {
+  color: rgb(var(--ink));
+}
+
+/* --- what ended it ------------------------------------------------------- */
+
+.yr-came {
+  position: relative;
+  display: grid;
+  /* the picture; how else to see it (which is only there once they fly, but has
+     its place from the start: nothing is to move when they do); what happened;
+     whose picture it is; and the rest of the words */
+  grid-template: calc(var(--show) - 6px) 16px repeat(3, auto) / minmax(0, 1fr);
+}
+
+.yr-head,
+.yr-words {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  padding: 0 var(--margin);
+}
+
+.yr-head {
+  grid-area: 3 / 1;
+  padding-top: 12px;
+}
+
+.yr-words {
+  grid-area: 5 / 1;
+  padding-bottom: 14vh;
+}
+
+/* What the words are on, as they come up over the picture. */
+.yr-came::before {
+  content: "";
+  position: relative;
+  z-index: 1;
+  grid-area: 2 / 1 / 6 / 2;
+  margin-top: -78px;
+  background: rgb(var(--sky));
+  mask-image: linear-gradient(
+    transparent,
+    #000 84px,
+    #000 calc(100% - 18vh),
+    transparent
+  );
+}
+
+.yr-text {
+  max-width: 34em;
+}
+
+.yr-text > p {
+  text-wrap: pretty;
+}
+
+.yr-text > p + p {
+  margin-top: 0.95em;
+}
+
+.yr-text > .yr-line {
+  max-width: 15em;
+  font-size: clamp(30px, 8.3vw, 46px);
+  font-weight: 600;
+  letter-spacing: -0.026em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.yr-text > .yr-when {
+  margin: 0.95em 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: rgb(var(--soft));
+}
+
+.yr-aside {
+  color: rgb(var(--soft));
+}
+
+.yr-from {
+  position: relative;
+  margin-top: 1.4em;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.yr-from li + li {
+  margin-top: 0.6em;
+}
+
+.yr-from summary {
+  display: block;
+  /* (The way to copy a link to it is beside it, in letters of this size.) */
+  padding: 12px 6.2em 11px 0;
+  color: rgb(var(--soft));
+  cursor: pointer;
+}
+
+.yr-from summary::-webkit-details-marker {
+  display: none;
+}
+
+.yr-from summary span {
+  color: rgb(var(--ink));
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgb(var(--soft) / 0.6);
+  text-underline-offset: 0.2em;
+}
+
+.yr-from summary:hover span {
+  text-decoration-color: currentColor;
+}
+
+.yr-from details[open] summary span {
+  text-decoration-color: transparent;
+}
+
+.yr-from ul {
+  padding: 4px 0 12px;
+}
+
+.yr-from li a,
+.yr-credit a,
+.yr-rest a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgb(var(--soft) / 0.6);
+  text-underline-offset: 0.2em;
+}
+
+.yr-from li a:hover,
+.yr-credit a:hover,
+.yr-rest a:hover {
+  text-decoration-color: currentColor;
+}
+
+.yr-by {
+  color: rgb(var(--soft));
+}
+
+.yr-copy {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: rgb(var(--soft));
+}
+
+.yr-copy:hover {
+  color: rgb(var(--ink));
+}
+
+/* --- its picture --------------------------------------------------------- */
+
+/* (These have no box, so that what happened can come between a picture and whose
+   it is, and each take as much room as it needs.) */
+.yr-figure,
+.yr-cap {
+  display: contents;
+}
+
+.yr-pic {
+  position: sticky;
+  top: 0;
+  grid-area: 1 / 1 / 6 / 2;
+  align-self: start;
+  height: var(--show);
+  width: var(--pic-w);
+  margin-inline: auto;
+  overflow: hidden;
+}
+
+.yr-pic-in {
+  position: absolute;
+  inset: 0;
+}
+
+.yr-photo {
+  object-fit: cover;
+  object-position: 50% var(--focus, 40%);
+}
+
+.yr-cap .yr-credit {
+  position: relative;
+  z-index: 1;
+  grid-area: 4 / 1;
+  max-width: 34rem;
+  margin: 16px var(--margin) 22px;
+  font-size: 13px;
+  line-height: 1.38;
+  color: rgb(var(--soft));
+  text-wrap: pretty;
+}
+
+/* Only until somebody has; and it is in the way of nothing, for whoever does. */
+.yr-hint {
+  color: rgb(var(--ink));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.yr-hint[data-due] {
+  opacity: 1;
+  transition: opacity 0.9s ease 2.6s;
+}
+
+.yr-hint > :last-child,
+.yr-cap > .yr-hint {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .yr-hint > :first-child {
+    display: none;
+  }
+
+  .yr-hint > :last-child {
+    display: inline;
+  }
+}
+
+.yr-sight {
+  position: relative;
+  z-index: 2;
+  grid-area: 2 / 1;
+  justify-self: end;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  /* (Half on the last of the picture, where that is nearly sky.) */
+  margin: -20px var(--margin) -8px;
+  font-size: 13px;
+  line-height: 1.38;
+  color: rgb(var(--ink));
+  font-weight: 600;
+}
+
+/* --- with room beside it ------------------------------------------------- */
+
+@media (min-aspect-ratio: 4/3) and (min-width: 560px) {
+  .yr-view {
+    left: auto;
+    right: 0;
+  }
+
+  .yr-title,
+  .yr-wait,
+  .yr-turn,
+  .yr-end {
+    padding-bottom: max(72px, 13vh);
+  }
+
+  .yr-open {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .yr-air {
+    position: absolute;
+    inset: 1vh 0 35vh 45vw;
+  }
+
+  .yr-title h1 {
+    font-size: clamp(84px, min(17vw, 31vh), 400px);
+  }
+
+  .yr-long,
+  .yr-turn h2 {
+    font-size: clamp(64px, min(13vw, 27vh), 340px);
+    line-height: 0.88;
+    margin-bottom: 0.18em;
+  }
+
+  .yr-lede,
+  .yr-before {
+    font-size: clamp(19px, 1.75vw, 32px);
+  }
+
+  .yr-came {
+    grid-template: auto 1fr / minmax(0, 1fr) var(--pic-w);
+    min-height: 130vh;
+  }
+
+  .yr-head {
+    grid-area: 1 / 1;
+    padding: max(18vh, 96px) clamp(24px, 3.5vw, 88px) 0 var(--margin);
+  }
+
+  .yr-words {
+    grid-area: 2 / 1;
+    padding: 1.5em clamp(24px, 3.5vw, 88px) 34vh var(--margin);
+  }
+
+  .yr-came::before {
+    content: none;
+  }
+
+  .yr-text > .yr-line {
+    font-size: clamp(32px, 3.5vw, 72px);
+  }
+
+  .yr-figure {
+    grid-area: 1 / 2 / 3 / 3;
+    display: grid;
+  }
+
+  .yr-pic,
+  .yr-cap {
+    grid-area: 1 / 1;
+  }
+
+  .yr-pic {
+    height: 100vh;
+  }
+
+  /* On its last inch the picture gives way to the sky, for whose it is. (All
+     of the way, by the first line of it: some of them are pale there.) */
+  .yr-pic::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 200px;
+    background: linear-gradient(transparent, rgb(var(--sky)) 50%);
+  }
+
+  .yr-cap {
+    position: sticky;
+    top: calc(100vh - 96px);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    align-self: start;
+    column-gap: 20px;
+    height: 96px;
+    margin: calc(100vh - 96px) 0 0;
+    padding: 0 28px 22px 12%;
+    font-size: 13px;
+    line-height: 1.38;
+    color: rgb(var(--soft));
+  }
+
+  .yr-cap .yr-credit {
+    max-width: 30rem;
+    margin: 0;
+  }
+
+  /* (Lined up with the last line of whatever is said beside it.) */
+  .yr-sight {
+    order: 1;
+    min-height: 0;
+    padding: 14px 0;
+    margin: -14px 0;
+  }
+
+  .yr-cap > .yr-hint {
+    display: inline;
+    flex: none;
+    width: 102px;
+    margin-left: auto;
+  }
+}
+
+/* A laptop zoomed in to twice the size, or a phone on its side: whose it is has
+   all of the width there is, and what can be done with it is under that. */
+@media (min-aspect-ratio: 4/3) and (min-width: 560px) and (max-width: 1000px) {
+  .yr-cap {
+    flex-wrap: wrap;
+    align-content: flex-end;
+    row-gap: 14px;
+    padding: 0 20px 18px 12%;
+  }
+
+  .yr-cap .yr-credit {
+    flex: 1 0 100%;
+  }
+
+  .yr-cap > .yr-hint {
+    display: none;
+  }
+}
+
+/* The flock's picture stays where it is while the words go by; so whose it is
+   comes and goes with it, on the same last inch of sky. */
+@media (min-aspect-ratio: 4/3) and (min-width: 560px) {
+  .yr-stage::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: calc(var(--pic-w) * 1.2);
+    height: 200px;
+    background: rgb(var(--low));
+    mask-image:
+      linear-gradient(transparent, #000 40%),
+      linear-gradient(to right, transparent, #000 30%);
+    mask-composite: intersect;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  /* (Not when there is nothing down there to be read.) */
+  .yr:has(.yr-cap[data-on]) .yr-stage::after,
+  html.yr-reading .yr-stage::after {
+    opacity: 1;
+  }
+
+  .yr[data-live] .yr-pic::after {
+    content: none;
+  }
+
+  .yr[data-live] .yr-cap {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.4s ease,
+      visibility 0.4s;
+  }
+
+  .yr[data-live] .yr-cap[data-on] {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+/* (And for as long: the words are over some time before it is.) */
+@media screen and (min-aspect-ratio: 4/3) and (min-width: 560px) {
+  .yr[data-live] .yr-cap {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    box-sizing: border-box;
+    width: var(--pic-w);
+    margin: 0;
+    padding-left: calc(0.12 * var(--pic-w));
+  }
+}
+
+/* --- the year, a day at a time ------------------------------------------- */
+
+.yr-days {
+  position: relative;
+  z-index: 1;
+  background: rgb(var(--sky));
+}
+
+/* A headline, where the wait would be. */
+.yr-far {
+  max-width: 9.5em;
+  margin: 0 0 0.42em -0.03em;
+  font-size: clamp(42px, 12.4vw, 88px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+/* It stays put for a while, since there is more to do than to read. */
+.yr-days-hold {
+  height: calc(var(--window) + 80vh);
+}
+
+.yr-days-in {
+  position: sticky;
+  top: 0;
+  height: var(--window);
+  container: days / size;
+}
+
+.yr-days-lay {
+  --wall: calc(100vw - 2 * var(--margin));
+  /* What the days leave of the window is for the big one. */
+  --ball: min(
+    52vw,
+    calc(var(--window) - var(--foot) - var(--wall) * 18 / 21 - 82px)
+  );
+  height: 100%;
+  display: grid;
+  grid-template:
+    "ball day" minmax(0, 1fr)
+    "wall wall" auto / auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 18px;
+  padding: max(12px, env(safe-area-inset-top)) var(--margin)
+    calc(var(--foot) + 2px);
+}
+
+.yr-globe {
+  grid-area: ball;
+  position: relative;
+  width: var(--ball);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+
+.yr-globe:active {
+  cursor: grabbing;
+}
+
+.yr-globe > img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+}
+
+.yr-globe[data-none] > img {
+  opacity: 0.22;
+}
+
+.yr-day {
+  grid-area: day;
+  font-size: 15px;
+  line-height: 1.38;
+}
+
+.yr-day > p + p {
+  margin-top: 0.6em;
+}
+
+.yr-day a {
+  display: block;
+}
+
+.yr-day a b {
+  display: block;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgb(var(--soft));
+  text-underline-offset: 0.2em;
+}
+
+/* (There is room to say what happened; or for two names.) */
+.yr-day:has(p:nth-of-type(3) > a) a span {
+  display: none;
+}
+
+.yr-day .yr-few {
+  font-size: 13px;
+}
+
+.yr-date {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.yr-date b {
+  display: block;
+  font-size: clamp(56px, 17vw, 96px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.055em;
+  line-height: 0.92;
+  margin-left: -0.05em;
+}
+
+.yr-days-wall {
+  grid-area: wall;
+  width: var(--wall);
+}
+
+/* Along it is for whoever is pointing; up and down is still for the page. */
+.yr-days-all {
+  position: relative;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+}
+
+.yr-days-pic {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.yr-days-pic .yr-photo {
+  position: absolute;
+  max-width: none;
+  height: auto;
+}
+
+.yr-marks li,
+.yr-here {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.yr-marks a {
+  position: absolute;
+  inset: 0;
+}
+
+/* On these, something happened. */
+.yr-marks a::after,
+.yr-here::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgb(255 238 205 / 0.9),
+    0 0 10px 2px rgb(255 200 120 / 0.55);
+}
+
+.yr-here {
+  pointer-events: none;
+}
+
+.yr-here::after {
+  inset: -14%;
+  box-shadow: 0 0 0 2px rgb(var(--ink));
+}
+
+.yr-marks,
+.yr-here,
+.yr-day {
+  transition: opacity 0.6s ease;
+}
+
+.yr-days-in:not([data-open]) :is(.yr-marks, .yr-here, .yr-day) {
+  opacity: 0;
+}
+
+.yr-days-all:has(.yr-steps:focus-visible) {
+  outline: 2px solid rgb(var(--ink));
+  outline-offset: 6px;
+}
+
+/* Beside the globe, on a phone, there is only room for what happened; or on a
+   small one, for what it was. */
+@container days (min-aspect-ratio: 53/100) and (max-width: 559px) {
+  .yr-day:has(a) .yr-few {
+    display: none;
+  }
+}
+
+@container days (min-aspect-ratio: 53/100) and (max-width: 559px) and ((max-width: 374px) or (max-height: 639px)) {
+  .yr-day a span {
+    display: none;
+  }
+}
+
+/* A window tall enough for a bigger one, with the day under it. */
+@container days (max-aspect-ratio: 53/100) {
+  .yr-days-lay {
+    --ball: min(
+      76vw,
+      calc(var(--window) - var(--foot) - var(--wall) * 18 / 21 - 198px)
+    );
+    grid-template:
+      "ball" minmax(0, 1fr)
+      "day" 130px
+      "wall" auto / minmax(0, 1fr);
+  }
+
+  .yr-globe {
+    justify-self: center;
+  }
+
+  .yr-day {
+    align-self: start;
+  }
+
+  .yr-date,
+  .yr-date b {
+    display: inline;
+    font-size: 34px;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+
+  .yr-day > p + p {
+    margin-top: 0.3em;
+  }
+}
+
+.yr-days-cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  color: rgb(var(--soft));
+}
+
+@media (min-aspect-ratio: 4/3) and (min-width: 560px) {
+  .yr-far {
+    font-size: clamp(48px, min(8.2vw, 15vh), 190px);
+  }
+
+  .yr-days-lay {
+    --wall: min(calc(var(--pic-w) - 28px), calc((100vh - 200px) * 21 / 18));
+    --ball: min(
+      calc(100vw - var(--pic-w) - var(--margin) - clamp(24px, 3.5vw, 88px)),
+      calc(100vh - 300px)
+    );
+    grid-template:
+      "ball wall" minmax(0, 1fr)
+      "day wall" minmax(168px, auto) / minmax(0, 1fr) auto;
+    column-gap: clamp(24px, 3.5vw, 88px);
+    padding: max(5vh, 28px) 28px calc(var(--foot) + 12px) var(--margin);
+  }
+
+  .yr-day {
+    align-self: start;
+    max-width: 30em;
+    font-size: 1em;
+  }
+
+  .yr-day .yr-few {
+    font-size: 15px;
+  }
+
+  .yr-date,
+  .yr-date b {
+    display: inline;
+    font-size: clamp(34px, 3.4vw, 64px);
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+}
+
+/* --- between the years, and at the end ----------------------------------- */
+
+.yr-turn,
+.yr-end {
+  z-index: 1;
+  background: linear-gradient(rgb(var(--top)), rgb(var(--low)));
+}
+
+/* The last of them, where nothing flies. */
+.yr-alone {
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  width: min(24vw, 24vh);
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+.yr-bye {
+  font-size: clamp(32px, 8.3vw, 72px);
+  font-weight: 600;
+  letter-spacing: -0.026em;
+  line-height: 1.08;
+}
+
+/* --- along the bottom ---------------------------------------------------- */
+
+.yr-foot {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: calc(var(--foot) + 20px);
+  padding: 20px var(--margin) env(safe-area-inset-bottom);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.yr-foot::before,
+.yr-foot::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: rgb(var(--low));
+  mask-image: linear-gradient(transparent, #000 58%);
+}
+
+.yr-foot::after {
+  opacity: 0;
+}
+
+.yr-foot > :not(.yr-hint) {
+  pointer-events: auto;
+}
+
+.yr-index {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  font-weight: 600;
+}
+
+/* Down here it takes the place of the line of waits, for a while. */
+.yr-foot > .yr-hint {
+  position: absolute;
+  left: calc(var(--margin) + 64px);
+}
+
+.yr-rail {
+  position: relative;
+  flex: 1;
+  height: 44px;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: ew-resize;
+  transition: opacity 0.5s ease;
+}
+
+.yr-foot:has(.yr-hint[data-due]) .yr-rail {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease 2s;
+}
+
+@media (min-aspect-ratio: 4/3) and (min-width: 560px) {
+  .yr-foot {
+    right: var(--pic-w);
+    padding-right: clamp(24px, 3.5vw, 88px);
+  }
+
+  .yr-foot::before,
+  .yr-foot::after {
+    --until: 80px;
+    right: -40px;
+    mask-image:
+      linear-gradient(transparent, #000 58%),
+      linear-gradient(to left, transparent, #000 var(--until));
+    mask-composite: intersect;
+    transition: opacity 1s ease;
+  }
+
+  /* (With a glow in the sky there is no one color that would go with it. So the
+     words only go out of focus, as they pass.) */
+  .yr-foot::after {
+    background: none;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+
+  .yr-foot[data-kind="turn"]::before {
+    opacity: 0;
+  }
+
+  .yr-foot[data-kind="turn"]::after {
+    opacity: 1;
+  }
+
+  /* (On the paper the words can have all of the window.) */
+  .yr-foot:is(
+      [data-kind="end"],
+      [data-kind="lot"],
+      [data-kind="rest"]
+    )::before {
+    --until: 0px;
+    right: calc(-1 * var(--pic-w));
+  }
+
+  .yr-foot > .yr-hint {
+    display: none;
+  }
+
+  .yr-foot:has(.yr-hint[data-due]) .yr-rail {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.yr-rail > i {
+  position: absolute;
+  top: 50%;
+  width: 1px;
+  height: 9px;
+  margin: -4.5px 0 0 -0.5px;
+  background: rgb(var(--ink) / 0.55);
+  transform-origin: 50% 50%;
+  transition: transform 0.2s ease;
+}
+
+.yr-rail > i[data-next] {
+  height: 5px;
+  margin-top: -2.5px;
+}
+
+.yr-rail > i[data-here] {
+  background: rgb(var(--ink));
+  transform: scale(2, 2.4);
+}
+
+.yr-over {
+  position: absolute;
+  bottom: 40px;
+  isolation: isolate;
+  white-space: nowrap;
+  line-height: 1.3;
+  pointer-events: none;
+}
+
+/* (They can be over anything.) */
+.yr-over::before,
+.yr-one-words::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -6px -14px;
+  background: rgb(var(--low));
+  filter: blur(9px);
+}
+
+.yr-over b {
+  display: block;
+  font-weight: 600;
+}
+
+.yr-over[data-side="left"] {
+  text-align: right;
+}
+
+.yr-steps {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.yr-rail:has(.yr-steps:focus-visible) {
+  outline: 2px solid rgb(var(--ink));
+  outline-offset: 2px;
+}
+
+/* --- the index ----------------------------------------------------------- */
+
+html.yr-reading {
+  overflow: hidden;
+}
+
+.yr-contents {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgb(var(--sky));
+  color: rgb(var(--ink));
+  outline: none;
+}
+
+.yr-contents::backdrop {
+  background: transparent;
+}
+
+.yr-contents-in {
+  padding: 0 var(--margin) calc(env(safe-area-inset-bottom) + 40px);
+}
+
+/* The ways out of it are always there, however long the list. */
+.yr-contents-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: clamp(14px, 5.6vw, 24px);
+  padding: max(8px, env(safe-area-inset-top)) 0 10px;
+  white-space: nowrap;
+  background: linear-gradient(rgb(var(--sky)) 80%, transparent);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.yr-contents-head > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.yr-contents-head button {
+  margin-left: auto;
+}
+
+.yr-contents h2 {
+  margin: 14px 0 4px;
+  font-size: 15px;
+  font-weight: 400;
+  color: rgb(var(--soft));
+}
+
+.yr-contents ol + h2 {
+  margin-top: 34px;
+}
+
+.yr-contents li a {
+  display: grid;
+  grid-template-columns: 7.1em minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: baseline;
+  padding: 7px 0;
+  font-size: 15px;
+  line-height: 1.32;
+}
+
+.yr-contents li b {
+  grid-row: 1 / 3;
+  font-weight: 600;
+}
+
+.yr-contents li span {
+  grid-column: 2;
+  color: rgb(var(--soft));
+}
+
+.yr-contents li a:hover span,
+.yr-contents li a:focus-visible span,
+.yr-contents li a[aria-current] span {
+  color: rgb(var(--ink));
+}
+
+.yr-whose {
+  display: none;
+}
+
+/* Beside it, the flock goes to whichever one is being looked at. */
+@media (min-aspect-ratio: 4/3) and (min-width: 560px) {
+  .yr-contents {
+    width: calc(100vw - var(--pic-w) + 40px);
+    background: linear-gradient(
+      to left,
+      transparent,
+      rgb(var(--sky)) clamp(24px, 3.5vw, 88px)
+    );
+    scrollbar-width: none;
+  }
+
+  .yr-contents-in {
+    padding-right: calc(clamp(24px, 3.5vw, 88px) + 30px);
+  }
+
+  .yr-contents li a {
+    grid-template-columns: 9.5em minmax(0, 1fr);
+    padding: 6px 0;
+    font-size: 16px;
+  }
+
+  .yr-whose {
+    display: block;
+    position: fixed;
+    right: 28px;
+    bottom: 0;
+    line-height: 60px;
+    font-size: 13px;
+    color: rgb(var(--soft));
+  }
+
+  html.yr-reading .yr > :not(.yr-stage, .yr-contents) {
+    opacity: 0;
+  }
+}
+
+/* --- all of them, at once ------------------------------------------------ */
+
+.yr-lot {
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(rgb(var(--top)), rgb(var(--low)));
+}
+
+/* While the flock makes them, they stay put for a while. */
+.yr[data-live] .yr-lot::after {
+  content: "";
+  display: block;
+  height: 60vh;
+}
+
+/* (And there is room for that from the first, wherever there is to be a flock:
+   or all that comes after them would move when it starts.) */
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .yr:not([data-still]) .yr-lot::after {
+    content: "";
+    display: block;
+    height: 60vh;
+  }
+}
+
+.yr[data-live] .yr-sheet {
+  position: sticky;
+  top: 0;
+}
+
+.yr-sheet {
+  position: relative;
+  min-height: var(--window);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+  padding: 40px var(--margin) calc(var(--foot) + 20px);
+}
+
+.yr-sheet h2,
+.yr-rest h2 {
+  font-size: clamp(28px, 7.4vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.026em;
+  line-height: 1.1;
+  scroll-margin-top: 32px;
+}
+
+.yr-sheet-words p {
+  margin-top: 0.5em;
+  max-width: 30em;
+  text-wrap: balance;
+}
+
+.yr-all {
+  --gap: 5px;
+  --cell: min(
+    calc((100vw - 2 * var(--margin) + var(--gap)) / var(--across) - var(--gap)),
+    calc(((var(--window) - 244px) / var(--down) - var(--gap)) * 0.8)
+  );
+  display: grid;
+  grid-template-columns: repeat(var(--across), var(--cell));
+  gap: var(--gap);
+}
+
+.yr-one,
+.yr-one-pic {
+  display: block;
+}
+
+.yr-one-pic {
+  position: relative;
+  aspect-ratio: 4 / 5;
+}
+
+/* Which one it is, said in the one place for all of them. */
+.yr-one-words {
+  position: absolute;
+  z-index: 1;
+  left: var(--margin);
+  right: var(--margin);
+  bottom: calc(var(--foot) + 16px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.yr-one-words b {
+  font-weight: 600;
+}
+
+.yr-one:hover .yr-one-words,
+.yr-one:focus-visible .yr-one-words {
+  opacity: 1;
+}
+
+.yr-all:has(.yr-one:focus-visible) .yr-one:not(:focus-visible) .yr-one-words {
+  opacity: 0;
+}
+
+@media (min-aspect-ratio: 4/3) and (min-width: 560px) {
+  .yr-sheet {
+    padding: 48px var(--margin) 96px;
+  }
+
+  .yr-one-words {
+    bottom: 60px;
+  }
+
+  .yr-all {
+    --gap: 8px;
+    --cell: min(
+      calc(
+        (100vw - 2 * var(--margin) + var(--gap)) / var(--across-wide) -
+          var(--gap)
+      ),
+      max(40px, calc(((100vh - 270px) / var(--down-wide) - var(--gap)) * 0.8))
+    );
+    grid-template-columns: repeat(var(--across-wide), var(--cell));
+  }
+}
+
+/* --- where it is all from ------------------------------------------------ */
+
+.yr-rest {
+  position: relative;
+  z-index: 1;
+  /* (Plain white, but not said plainly. Coming after something that has stayed
+     put, Chrome takes a plain color to cover a part of the window that it
+     doesn't, and leaves that part unpainted.) */
+  background: linear-gradient(#fff, #fff);
+  padding: 72px var(--margin) calc(var(--foot) + 72px);
+}
+
+.yr-column {
+  max-width: var(--column);
+  margin-inline: auto;
+}
+
+.yr-column > p {
+  margin-top: 0.9em;
+}
+
+.yr-column > h2 + p {
+  margin-top: 0.6em;
+}
+
+.yr-column > p + h2 {
+  margin-top: 2.2em;
+}
+
+.yr-list {
+  margin-top: 28px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.yr-list > li + li {
+  margin-top: 24px;
+}
+
+.yr-list-head {
+  font-weight: 600;
+}
+
+.yr-list-head a {
+  text-decoration: none;
+}
+
+.yr-list ul {
+  color: rgb(var(--soft));
+}
+
+/* --- once the flock is flying -------------------------------------------- */
+
+.yr[data-live] .yr-open,
+.yr[data-live] .yr-thing,
+.yr[data-live] .yr-days,
+.yr[data-live] .yr-turn,
+.yr[data-live] .yr-end,
+.yr[data-live] .yr-lot {
+  background: none;
+}
+
+.yr[data-live] .yr-photo {
+  opacity: 0;
+}
+
+/* (Its birds couldn't be had.) */
+.yr[data-live] [data-plain] .yr-photo,
+.yr[data-live] .yr-photo[data-late] {
+  opacity: 1;
+}
+
+/* --- where nothing flies ------------------------------------------------- */
+
+/* There is nobody to be left alone with: a wait is a page of a book, and not a
+   window with nothing in it. (By [data-still] once a script has found that out:
+   see components/year/year.tsx.) */
+.yr[data-still] {
+  --wait: 58vh;
+  --side: url("/images/2026/fray.webp");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yr {
+    --wait: 58vh;
+    --side: url("/images/2026/fray.webp");
+  }
+}
+
+/* And a photograph beside the words is still coming apart into birds. (Until it
+   is known that nothing flies, it is only a photograph.) */
+@media (min-aspect-ratio: 4/3) and (min-width: 560px) {
+  .yr:not([data-live]) .yr-pic-in {
+    mask:
+      var(--side, linear-gradient(#000 0 0)) left / auto 100% no-repeat,
+      linear-gradient(#000 0 0) right / calc(100% - 39vh) 100% no-repeat;
+  }
+}
+
+@media (scripting: none) {
+  .yr {
+    --wait: 58vh;
+    --side: url("/images/2026/fray.webp");
+  }
+
+  /* It could only ever have the one sky, and these all have their own. So it
+     goes by with the first of them. */
+  .yr-foot {
+    position: absolute;
+    top: calc(var(--window) - var(--foot) - 20px);
+    bottom: auto;
+  }
+}
+
+/* --- on paper ------------------------------------------------------------ */
+
+/* As it is without the flock, in black on white: each thing on a page of its
+   own, with its picture. (This has to come last.) */
+@media print {
+  .yr {
+    --wait: 0px;
+    --foot: 0px;
+    --show: 70mm;
+    --pic-w: 56mm;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* (Of a size that most of them are on one sheet.) */
+  .yr :is(.yr-long, .yr-turn h2, .yr-far) {
+    font-size: 60px;
+  }
+
+  .yr .yr-text > .yr-line {
+    font-size: 27px;
+  }
+
+  .yr .yr-before {
+    font-size: 17px;
+  }
+
+  .yr [data-sky] {
+    --ink: 0 0 0 !important;
+    --soft: 80 80 80 !important;
+    --sky: 255 255 255 !important;
+    --top: 255 255 255 !important;
+    --low: 255 255 255 !important;
+  }
+
+  .yr-stage,
+  .yr-foot,
+  .yr-lot,
+  .yr-copy,
+  .yr-sight,
+  .yr-hint {
+    display: none !important;
+  }
+
+  .yr[data-live] :is(.yr-photo, .yr-first, .yr-alone, .yr-cap) {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .yr-pic,
+  .yr-cap {
+    position: relative;
+  }
+
+  .yr-came::before {
+    content: none;
+  }
+
+  .yr-wait,
+  .yr-turn {
+    padding-block: 6mm 5mm;
+  }
+
+  .yr-days-hold {
+    height: auto;
+    min-height: 0;
+  }
+
+  .yr-words {
+    padding-bottom: 0;
+  }
+
+  .yr-end {
+    min-height: 120mm;
+  }
+
+  .yr-thing {
+    break-before: page;
+  }
+
+  .yr-pic,
+  .yr-cap,
+  .yr-end {
+    break-inside: avoid;
+  }
+
+  .yr :is(h2, h3, h4) {
+    break-inside: avoid;
+    break-after: avoid;
+  }
+}

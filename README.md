@@ -222,3 +222,75 @@ steadier camera.
 `pnpm fledge:film` makes a video of it from the dev server: a shorter way
 through the same world, in one shot that never leaves the one bird. See the top
 of `scripts/fledge/film.mjs`; where it flies is in `take.mjs`, beside it.
+
+## 2026
+
+`/2026` is 44 good things that happened that year, and ten that may happen in
+the next one. There were so many that a list of them goes numb after the
+fifth, so it isn't one: it is all the waits that ended, in order of how long
+they had been, from ten hours to always.
+
+There is one flock on the page, of 8,300 starlings: one for every million
+people alive. At each wait, only as many of them stay as there were of us when
+it began: 1,434 for the start of a church in 1882, seven for the first cows,
+one for a hand on a cave wall. At what ended it everyone comes back and makes
+a picture of it, and then they open their wings, and each is a window on to
+the photograph. Run a finger or a pointer through it and it comes apart, and
+then they put it back.
+
+Between the two years is the whole Earth, once a day, as NASA's camera saw it
+from nearly a million miles off, on a globe that turns when you do. The arrow
+keys go through all of it, a wait and then a picture at a time. The line along
+the bottom has every wait on it (each nought is as long as the last), and Index
+has them in words. Everything has its sources, first hand wherever there was
+one, and says what to be careful about. The countdowns to 2027 go by the
+reader's own clock, and say so when a date has gone by.
+
+All the words are there before any script has run. Anyone who has asked for
+less motion, or to save data, or whose browser can't do it, gets the same page
+with the photographs on it, and nothing flies.
+
+`/2026/film` is the film I posted, flown live by the same birds. (That one is
+always four by five. This fills whatever window it is in, so some of its
+photographs come in a wide and a tall version too.) Nothing on the site links
+to either of them but each other.
+
+- `src/data/2026.ts` is what is said about each thing, and who says so. What
+  goes in each part of it is in `src/types/year.ts`.
+- `src/data/film.ts` is the film: what is said, what year it is, and what the
+  flock does about it.
+
+In `src/lib/year`:
+
+- `everyone.ts` is the flock: how it holds together, and how it shares out the
+  places in a picture so that nobody crosses anyone else's path. It runs on
+  the graphics card. `bird.ts` is one starling, and `air.ts` draws them, the
+  sky, and the photograph through their wings.
+- `page.ts` tells it what to do by how far down the page you are, and
+  `film.ts` by the clock. `where.ts` is how the first knows where that is.
+- `ago.ts` is how many of us there were in any year. The old ones are guesses.
+- `hand.ts` is a finger going through them; `globe.ts` and `calendar.ts` are
+  the Earth; `sheet.ts` is all of the pictures at once, near the end.
+- `ink.ts` works out what color words can be on any sky and still be read.
+
+And in `scripts/year`:
+
+- `pnpm year:pictures <id>` makes a picture out of birds. Which photograph,
+  how it is cropped and what is worth birds in it is in `pictures.json`, and a
+  mask in `masks/` says what matters. To add something: write it in
+  `2026.ts`, put its photograph in `pictures.json`, and run that. (It is
+  Python, and needs numpy, scipy and pillow.)
+- `drawings.py` makes the ones that were never photographs, and those that
+  have to be made by exactly as many of us as there were.
+- `days.py` fetches the Earths and `earths.py` makes the globe's. Run them
+  again for the last days of December, which weren't up yet when I did.
+- `pnpm year:film` photographs the film a frame at a time and puts it together
+  with its music, in the shape X shows largest. See the top of `film.mjs`.
+- `pnpm year:score` is the music. It is worked out from what happens in the
+  film, so if the film changes it does too. The recordings it is built from
+  (singers, strings, a piano, some of the birds in Yellowstone) are fetched
+  the first time, and that takes a while; whose they are is at the top of
+  `recordings.py`.
+- `pnpm year:stills` takes the picture of the flock that is there before it
+  starts to move, and `pnpm year:card` lays every picture out for the link's
+  preview.

@@ -12,7 +12,14 @@ const LINKS = [
   { href: "/library", label: "Library" },
 ];
 
-export function SiteNav({ className }: { className?: string }) {
+export function SiteNav({
+  className,
+  prefetch,
+}: {
+  className?: string;
+  /** False where the page has enough to fetch as it is. */
+  prefetch?: false;
+}) {
   return (
     <nav
       className={cn(
@@ -21,7 +28,7 @@ export function SiteNav({ className }: { className?: string }) {
       )}
     >
       {LINKS.map((link) => (
-        <Link key={link.href} href={link.href}>
+        <Link key={link.href} href={link.href} prefetch={prefetch}>
           {link.label}
         </Link>
       ))}

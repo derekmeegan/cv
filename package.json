@@ -11,7 +11,12 @@
     "gallery:frames": "python3 scripts/gallery/frames.py",
     "articles:sync": "node scripts/articles/sync.mjs",
     "preview:render": "node scripts/preview/render.mjs",
-    "fledge:film": "node scripts/fledge/film.mjs"
+    "fledge:film": "node scripts/fledge/film.mjs",
+    "year:pictures": "python3 scripts/year/pictures.py",
+    "year:film": "node scripts/year/film.mjs",
+    "year:score": "python3 scripts/year/score.py",
+    "year:stills": "node scripts/year/stills.mjs",
+    "year:card": "node scripts/year/card.mjs"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.0.4",

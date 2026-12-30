@@ -40,3 +40,6 @@ next-env.d.ts
 
 # originals downloaded by scripts/gallery/sync.mjs
 /.cache
+
+# python
+__pycache__/

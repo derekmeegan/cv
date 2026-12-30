@@ -1,0 +1,223 @@
+/*
+ * The words on the film. Everything is measured in the same units as the
+ * pictures (see picture.ts): one is half the width of a picture, whatever the
+ * shape of the window it is in.
+ */
+.film {
+  container-type: size;
+  overflow: hidden;
+}
+
+.film canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.film-words {
+  --one: min(50cqw, 40cqh);
+  position: absolute;
+  top: calc(50% + 0.5 * var(--one));
+  left: calc(50% - 0.86 * var(--one));
+  width: calc(1.74 * var(--one));
+}
+
+.film-date {
+  height: 1.12em;
+  margin: 0 0 0 -0.04em;
+  font-size: calc(0.225 * var(--one));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+  white-space: nowrap;
+}
+
+.film-date small {
+  font-size: calc(0.121 * var(--one));
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* A number that counts, in the room it will need at the end. */
+.film-count {
+  position: relative;
+  font-weight: inherit;
+}
+
+.film-count i {
+  font-style: normal;
+  visibility: hidden;
+}
+
+.film-count span {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
+/* One figure of the year, on a wheel. */
+.film-wheel {
+  display: inline-block;
+  height: 1em;
+  margin-top: 0.06em;
+  overflow: hidden;
+  vertical-align: top;
+  font-weight: inherit;
+  line-height: 1;
+}
+
+.film-wheel i {
+  display: block;
+  font-style: normal;
+}
+
+.film-wheel span {
+  display: block;
+}
+
+.film-says {
+  min-height: 2.24em;
+  margin: calc(0.004 * var(--one)) 0 0;
+  font-size: calc(0.121 * var(--one));
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.film-says span {
+  display: inline-block;
+}
+
+/* With who it is from below it, both of them are clear of what a player puts
+   along the bottom when it is touched. */
+.film-says.is-high {
+  transform: translateY(calc(-0.165 * var(--one)));
+}
+
+.film-signed {
+  position: absolute;
+  top: calc(0.275 * var(--one));
+  margin: 0;
+  font-size: calc(0.078 * var(--one));
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+/* --- and what is round it, on the page ------------------------------------ */
+
+.film-page {
+  position: fixed;
+  inset: 0;
+  background: rgb(1 1 3);
+  color: #fff;
+}
+
+.film-page:not([data-state="playing"]:not([data-near])) canvas {
+  cursor: pointer;
+}
+
+.film-back,
+.film-bar {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+}
+
+.film-back {
+  top: max(0.75rem, env(safe-area-inset-top));
+  left: max(0.75rem, env(safe-area-inset-left));
+}
+
+.film-bar {
+  right: max(0.75rem, env(safe-area-inset-right));
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  left: max(0.75rem, env(safe-area-inset-left));
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.film-back,
+.film-bar > :is(a, button) {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  gap: 0.5rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  background: rgb(16 18 24 / 72%);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  backdrop-filter: blur(8px);
+  transition: opacity 400ms;
+}
+
+.film-bar > :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.film-bar > button[aria-label] {
+  padding: 0;
+}
+
+.film-page :is(a, button):is(:hover, :focus-visible) {
+  background: rgb(16 18 24 / 92%);
+}
+
+.film-page :is(a, button):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.film-page svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.film-line {
+  position: absolute;
+  right: 0;
+  bottom: -0.45rem;
+  left: 0;
+  height: 2px;
+  background: currentcolor;
+  mix-blend-mode: difference;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* While it plays, only the film; until somebody reaches for something. */
+.film-page[data-state="playing"]:not([data-near]) {
+  cursor: none;
+}
+
+.film-page[data-state="playing"]:not([data-near])
+  :is(.film-back, .film-bar > :is(a, button)) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.film-sorry {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 2rem;
+  left: 1.25rem;
+  max-width: 26rem;
+}
+
+@media (scripting: none) {
+  .film-bar {
+    display: none;
+  }
+}
+
+.film-sorry a {
+  text-decoration: underline;
+}
