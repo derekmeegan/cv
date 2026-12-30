@@ -12,7 +12,14 @@ import { DUSK, PAPER, SPACE, type Sky } from "./ink";
  * reader got there, and however fast.
  */
 
-export interface Beat {
+interface Spot {
+  /** How far down the page it starts. */
+  top: number;
+  /** And how much of the page it has. */
+  long: number;
+}
+
+export interface Beat extends Spot {
   kind: Kind;
   /** Which thing it belongs to. */
   id: string | null;
@@ -20,8 +27,6 @@ export interface Beat {
   sky: Sky;
   /** Whether birds are pale on it, or ink. */
   night: 0 | 1;
-  /** How far down the page it starts. */
-  top: number;
 }
 
 /** How far down the window the line is. */
@@ -37,38 +42,57 @@ const DARK: Record<string, Sky> = { days: SPACE, turn: DUSK };
 export class Where {
   beats: Beat[] = [];
   private heard = new Set<(beat: Beat) => void>();
-  private parts: { el: HTMLElement; beat: Beat }[] = [];
+  /** The lines of what comes after them all: it is long, and only words. */
+  private lines: Spot[] = [];
+  private parts: { el: HTMLElement; is: Spot }[] = [];
   private seen: ResizeObserver;
   private early = LINE;
   private frame = 0;
   private last: Beat | null = null;
-  /** What was being read, how far into it, and in a window of what shape. */
-  private place = { beat: null as Beat | null, into: 0, wide: 0, tall: 0 };
+  /** How long the page was when all of that was measured. */
+  private long = 0;
+  /**
+   * What was being read, where that was, how far into it, and in a window of
+   * what shape.
+   */
+  private place = {
+    by: null as Spot | null,
+    top: 0,
+    long: 1,
+    into: 0,
+    wide: 0,
+    tall: 0,
+  };
 
   constructor(
     readonly root: HTMLElement,
     things: Entry[],
   ) {
     const byId = new Map(things.map((thing) => [thing.id, thing]));
-    this.parts = [...root.querySelectorAll<HTMLElement>("[data-beat]")].map(
-      (el) => {
-        const kind = el.dataset.beat as Kind;
-        const id = el.dataset.of ?? null;
-        const thing = (id && byId.get(id)) || null;
-        const dark = DARK[id ?? kind];
-        const sky = thing?.sky ?? dark ?? PAPER;
-        const night = thing?.night ?? (dark ? 1 : 0);
-        return { el, beat: { kind, id, thing, sky, night, top: 0 } };
-      },
-    );
-    this.beats = this.parts.map(({ beat }) => beat);
+    const all = (what: string) => [...root.querySelectorAll<HTMLElement>(what)];
+    const beats = all("[data-beat]").map((el) => {
+      const kind = el.dataset.beat as Kind;
+      const id = el.dataset.of ?? null;
+      const thing = (id && byId.get(id)) || null;
+      const dark = DARK[id ?? kind];
+      const sky = thing?.sky ?? dark ?? PAPER;
+      const night: 0 | 1 = thing?.night ?? (dark ? 1 : 0);
+      return { el, is: { kind, id, thing, sky, night, top: 0, long: 1 } };
+    });
+    const lines = all("[data-beat=rest] :is(h2, p, li)").map((el) => ({
+      el,
+      is: { top: 0, long: 1 },
+    }));
+    this.beats = beats.map(({ is }) => is);
+    this.lines = lines.map(({ is }) => is);
+    this.parts = [...beats, ...lines];
     this.seen = new ResizeObserver(() => {
       this.keep();
       this.look();
     });
     this.seen.observe(root);
     window.addEventListener("scroll", this.moved, { passive: true });
-    window.addEventListener("resize", this.look);
+    window.addEventListener("resize", this.moved);
     this.measure();
     this.mark();
   }
@@ -83,16 +107,31 @@ export class Where {
   measure() {
     const { scrollY } = window;
     this.early = window.matchMedia(BESIDE).matches ? LINE : EARLY;
-    for (const { el, beat } of this.parts)
-      beat.top = el.getBoundingClientRect().top + scrollY;
+    this.long = this.root.offsetHeight;
+    for (const { el, is } of this.parts) {
+      const { top, height } = el.getBoundingClientRect();
+      is.top = top + scrollY;
+      is.long = height || 1;
+    }
   }
 
   /** Remembers where we are. */
   private mark() {
     const { scrollY, innerWidth, innerHeight } = window;
     const beat = this.at(scrollY);
-    const into = scrollY - beat.top;
-    this.place = { beat, into, wide: innerWidth, tall: innerHeight };
+    // (What comes after them all goes by the line at the top of the window.)
+    const lines = beat.kind === "rest" ? this.lines : [];
+    const first = scrollY + innerHeight / 8;
+    const by = lines.filter(({ top }) => top <= first).pop() ?? beat;
+    const { top, long } = by;
+    this.place = {
+      by,
+      top,
+      long,
+      into: scrollY - top,
+      wide: innerWidth,
+      tall: innerHeight,
+    };
   }
 
   /**
@@ -100,23 +139,24 @@ export class Where {
    * back to where we were.
    */
   private keep() {
-    const { beat, into, wide, tall } = this.place;
+    const { by, top, long, into, wide, tall } = this.place;
     const { innerWidth, innerHeight } = window;
-    const was = beat?.top;
     this.measure();
-    if (wide === innerWidth && tall === innerHeight) return;
-    if (beat && beat.top !== was) {
-      // (Only some of it had come up yet: as much of it as had.)
-      const on = into < 0 ? (into * innerHeight) / tall : into;
-      window.scrollTo({ top: beat.top + on, behavior: "instant" });
+    const turned = wide !== innerWidth || tall !== innerHeight;
+    if (turned && by && (by.top !== top || by.long !== long)) {
+      // As far through it. (Or, if only some of it had come up yet, as much of
+      // it as had.)
+      const on = into * (into < 0 ? innerHeight / tall : by.long / long);
+      window.scrollTo({ top: by.top + on, behavior: "instant" });
     }
     this.mark();
   }
 
+  /** The page has, or the window has: a phone's gets taller as you go down. */
   private moved = () => {
-    // (Unless it is about to be measured again, and this is only what became
-    // of it on the way.)
-    if (window.innerWidth === this.place.wide) this.mark();
+    // (Unless the page isn't as long as it was. Then it is about to be measured
+    // again, and this is only what became of it on the way.)
+    if (this.root.offsetHeight === this.long) this.mark();
     this.look();
   };
 
@@ -149,6 +189,6 @@ export class Where {
     cancelAnimationFrame(this.frame);
     this.seen.disconnect();
     window.removeEventListener("scroll", this.moved);
-    window.removeEventListener("resize", this.look);
+    window.removeEventListener("resize", this.moved);
   }
 }
